@@ -26,6 +26,7 @@ import './camera/processCamera'
 import './blocksHistory'
 import './update/_update'
 import './arxLib/weather'
+import './items/books'
 
 import { registerPlayerVars } from "./registerPlayerVars"
 import { checkForItem } from "./items/checkForItem"
@@ -55,6 +56,7 @@ import { RLE, BWT, str2obj } from "./arxLib/converters"
 import { ACSS } from "./sb/acss"
 import { CustomForm, ObservableString } from "@minecraft/server-ui"
 import { acssStorage } from "./sb/acssStorage"
+import { NPCManager } from "./npcManager"
 
 /**
  * Type of Arx release
@@ -395,90 +397,93 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
         if (Math.random() > 0.5) damager.runCommand('playanimation @s animation.cultist_warrior_rat.attack_slash')
         else damager.runCommand('playanimation @s animation.cultist_warrior_rat.attack_pierce')
     }
-    // По игроку, блокировка
-    if (damaged.typeId === 'minecraft:player' && damaged.getDynamicProperty('blockingResistanceCD') > 0) {
+    // По игроку
+    if (damaged.typeId === 'minecraft:player') {
+        // Блокировка
+        if (gDP(damaged, 'blockingResistanceCD', 0) > 0) {
 
-        // === ПРОВЕРКА: АТАКА СЗАДИ? ===
-        const damagedPos = damaged.location;
-        const damagerPos = damager.location;
+            // === ПРОВЕРКА: АТАКА СЗАДИ? ===
+            const damagedPos = damaged.location;
+            const damagerPos = damager.location;
 
-        // Вектор от блокирующего к атакующему (в плоскости XZ)
-        const toDamagerX = damagerPos.x - damagedPos.x;
-        const toDamagerZ = damagerPos.z - damagedPos.z;
+            // Вектор от блокирующего к атакующему (в плоскости XZ)
+            const toDamagerX = damagerPos.x - damagedPos.x;
+            const toDamagerZ = damagerPos.z - damagedPos.z;
 
-        // Направление взгляда блокирующего (уже нормализован)
-        const viewDir = damaged.getViewDirection();
+            // Направление взгляда блокирующего (уже нормализован)
+            const viewDir = damaged.getViewDirection();
 
-        // Скалярное произведение в плоскости XZ (игнорируем Y)
-        const dot = viewDir.x * toDamagerX + viewDir.z * toDamagerZ;
+            // Скалярное произведение в плоскости XZ (игнорируем Y)
+            const dot = viewDir.x * toDamagerX + viewDir.z * toDamagerZ;
 
-        // Если dot <= 0 — атакующий сзади или точно сбоку (90°+)
-        // Можно сделать порог, например, dot < -0.1 для "точно сзади", но пока просто <= 0
-        // Игроку попали в спину
-        if (dot <= 0) {
-            if (damager.getDynamicProperty('basicStrength') > 0) {
-                const damagerItem = damager.typeId === 'minecraft:player' ? damager.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand) : undefined
-                const minimalDamage = damagerItem?.getTags()?.includes('is_weapon') ? 5 : 2
+            // Если dot <= 0 — атакующий сзади или точно сбоку (90°+)
+            // Можно сделать порог, например, dot < -0.1 для "точно сзади", но пока просто <= 0
+            // Игроку попали в спину
+            if (dot <= 0) {
+                if (damager.getDynamicProperty('basicStrength') > 0) {
+                    const damagerItem = getItem(damager, 'mainhand')
+                    const minimalDamage = damagerItem?.getTags()?.includes('is_weapon') ? 5 : 2
 
-                damaged.runCommand('camera @s fade time 0 0 1.5 color 200 20 10')
-                // Дамагаем с игнором брони
-                const damageAmount = Math.max(damager.getDynamicProperty('basicStrength') ?? 0, minimalDamage)
-                damaged.applyDamage(damageAmount, { cause: "ramAttack", damagingEntity: damager })
-                damaged.addEffect('slowness', 20, { amplifier: 1, showParticles: false })
-                sDP(damaged, 'blockingResistanceCD', 1)
-                iDP(damaged, 'attackCD', 50)
+                    damaged.runCommand('camera @s fade time 0 0 1.5 color 200 20 10')
+                    // Дамагаем с игнором брони
+                    const damageAmount = Math.max(damager.getDynamicProperty('basicStrength') ?? 0, minimalDamage)
+                    damaged.applyDamage(damageAmount, { cause: "ramAttack", damagingEntity: damager })
+                    damaged.addEffect('slowness', 20, { amplifier: 1, showParticles: false })
+                    sDP(damaged, 'blockingResistanceCD', 1)
+                    iDP(damaged, 'attackCD', 50)
+                }
+                else {
+                    if (damager.typeId === 'minecraft:player') damager.sendMessage('§cВы слишком ослаблены, чтобы нанести удар в спину')
+                }
             }
+            // Игроку попали в лицо
             else {
-                if (damager.typeId === 'minecraft:player') damager.sendMessage('§cВы слишком ослаблены, чтобы нанести удар в спину')
-            }
-        }
-        // Игроку попали в лицо
-        else {
 
-            // Animate attack + give CD. Default processAttack trigger won't trigger cus it triggers only when entity deals damage.
-            if (damager.typeId === 'minecraft:player') processAttack(damager, false)
+                // Animate attack + give CD. Default processAttack trigger won't trigger cus it triggers only when entity deals damage.
+                if (damager.typeId === 'minecraft:player') processAttack(damager, false)
 
-            const damagerItem = damager.typeId === 'minecraft:player' ? damager.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand) : undefined
-            const damagedItem = damaged.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand)
+                const damagerItem = damager.typeId === 'minecraft:player' ? damager.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand) : undefined
+                const damagedItem = damaged.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand)
 
-            const damagerItemTags = damagerItem?.getTags()
-            const damagedItemTags = damagedItem?.getTags()
+                const damagerItemTags = damagerItem?.getTags()
+                const damagedItemTags = damagedItem?.getTags()
 
-            // Звук
-            const pitch = 0.7 + Math.random() * 0.6;
-            if (damagerItem) {
-                if (damagerItemTags.includes('material_wooden')) damager.runCommand(`playsound blocking.onattack.wooden @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagerItemTags.includes('material_stone')) damager.runCommand(`playsound blocking.onattack.stone @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagerItemTags.includes('material_metal')) damager.runCommand(`playsound blocking.onattack.metal @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagerItemTags.includes('material_rare_metal')) damager.runCommand(`playsound blocking.onattack.rare_metal @a ~ ~ ~ 1 ${pitch}`)
-            }
-            if (damagedItem) {
-                if (damagedItemTags.includes('material_wooden')) damaged.runCommand(`playsound blocking.onblock.wooden @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagedItemTags.includes('material_stone')) damaged.runCommand(`playsound blocking.onblock.stone @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagedItemTags.includes('material_metal')) damaged.runCommand(`playsound blocking.onblock.metal @a ~ ~ ~ 1 ${pitch}`)
-                else if (damagedItemTags.includes('material_rare_metal')) damaged.runCommand(`playsound blocking.onblock.rare_metal @a ~ ~ ~ 1 ${pitch}`)
-            }
+                // Звук
+                const pitch = 0.7 + Math.random() * 0.6;
+                if (damagerItem) {
+                    if (damagerItemTags.includes('material_wooden')) damager.runCommand(`playsound blocking.onattack.wooden @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagerItemTags.includes('material_stone')) damager.runCommand(`playsound blocking.onattack.stone @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagerItemTags.includes('material_metal')) damager.runCommand(`playsound blocking.onattack.metal @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagerItemTags.includes('material_rare_metal')) damager.runCommand(`playsound blocking.onattack.rare_metal @a ~ ~ ~ 1 ${pitch}`)
+                }
+                if (damagedItem) {
+                    if (damagedItemTags.includes('material_wooden')) damaged.runCommand(`playsound blocking.onblock.wooden @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagedItemTags.includes('material_stone')) damaged.runCommand(`playsound blocking.onblock.stone @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagedItemTags.includes('material_metal')) damaged.runCommand(`playsound blocking.onblock.metal @a ~ ~ ~ 1 ${pitch}`)
+                    else if (damagedItemTags.includes('material_rare_metal')) damaged.runCommand(`playsound blocking.onblock.rare_metal @a ~ ~ ~ 1 ${pitch}`)
+                }
 
-            damaged.runCommand('playsound on_block @a ~ ~ ~')
-            damaged.runCommand('execute positioned ~ ~1.0 ~ positioned ^ ^ ^0.5 run particle arx:blocking_sparks')
-            // Отбрасываем
-            const viewDirection = damager.getViewDirection() // Отталкиваем в направлении взгляда атакующего
-            const blockingSkill = Math.cbrt(XP.getLevel(damaged, 'blocking') + 1)
-            damaged.applyKnockback({ x: viewDirection.x * 2 / blockingSkill, z: viewDirection.z * 2 / blockingSkill }, 0.4 / blockingSkill)
-            damager.applyKnockback({ x: viewDirection.x * -1 / blockingSkill, z: viewDirection.z * -1 / blockingSkill }, 0.2 / blockingSkill)
-            // Обработка переменных
-            if (damaged.getDynamicProperty('blockingResistanceCD') > 12) {
-                iDP(damaged, 'blockingResistanceCD', -12)
-            } else {
-                sDP(damaged, 'blockingResistanceCD', 1)
+                damaged.runCommand('playsound on_block @a ~ ~ ~')
+                damaged.runCommand('execute positioned ~ ~1.0 ~ positioned ^ ^ ^0.5 run particle arx:blocking_sparks')
+                // Отбрасываем
+                const viewDirection = damager.getViewDirection() // Отталкиваем в направлении взгляда атакующего
+                const blockingSkill = Math.cbrt(XP.getLevel(damaged, 'blocking') + 1)
+                damaged.applyKnockback({ x: viewDirection.x * 2 / blockingSkill, z: viewDirection.z * 2 / blockingSkill }, 0.4 / blockingSkill)
+                damager.applyKnockback({ x: viewDirection.x * -1 / blockingSkill, z: viewDirection.z * -1 / blockingSkill }, 0.2 / blockingSkill)
+                // Обработка переменных
+                if (damaged.getDynamicProperty('blockingResistanceCD') > 12) {
+                    iDP(damaged, 'blockingResistanceCD', -12)
+                } else {
+                    sDP(damaged, 'blockingResistanceCD', 1)
+                }
+                if (damaged.getDynamicProperty('prohibit_damage') > 12) {
+                    iDP(damaged, 'prohibit_damage', -12)
+                } else {
+                    sDP(damaged, 'prohibit_damage', 1)
+                }
+                sDP(damaged, 'blockingPlayerWasAttacked', 25)
+                XP.increaseSkillProgress(damaged, 'blocking', 20)
             }
-            if (damaged.getDynamicProperty('prohibit_damage') > 12) {
-                iDP(damaged, 'prohibit_damage', -12)
-            } else {
-                sDP(damaged, 'prohibit_damage', 1)
-            }
-            sDP(damaged, 'blockingPlayerWasAttacked', 25)
-            XP.increaseSkillProgress(damaged, 'blocking', 20)
         }
     }
 })
@@ -592,12 +597,6 @@ system.beforeEvents.startup.subscribe(initEvent => {
             let executeOnBlockPosition = `execute positioned ${b.location.x} ${b.location.y} ${b.location.z} run `
             switch (b.type.id) {
 
-                // Таблички
-                case "arx:ancient_nameplate_above_military_gate_in_e19": // ЗАМЕНИТЬ НА ТАБЛУ ПОРОЧНОГО ДЕМОНА
-                    event.player.runCommand(executeOnBlockPosition + "function high_tec/nameplates/ancient_nameplate_above_military_gate_in_e19")
-                    break
-
-                // Капкан
                 case "arx:iron_trap":
                     b.setType('arx:iron_trap_collapsed')
                     playSound('armor.equip_iron', b.dimension, b.location)
@@ -607,17 +606,8 @@ system.beforeEvents.startup.subscribe(initEvent => {
                     playSound('armor.equip_iron', b.dimension, b.location)
                     break
 
-                // Меч порочного демона
                 case "arx:vicious_demon_sword":
                     interactWithViciousDemonSpawner(event.player)
-                    break
-
-                case "arx:piece_of_red_cloth":
-                    event.player.sendMessage('§c§lКлочок красной ткани\n§r§f§oИнтересно, как он тут оказался?')
-                    break
-
-                case "arx:provolocka_diary":
-                    event.player.sendMessage('§v§lРаскрытая тетрадь\n§r§fВ прошлый раз я в локациях древних нашла столько всего! Продала Фринцеру с Цугундером на 6 с половиной крайнцев. В этот раз я повышаю ставку - надо пройти через скрытый портал в Порочных Садах, там наверняка куча всего интересного.\nЯ осмотрела это загадочное дрвенее место. Оно очень необычное! Здесь есть стальная машина, я уже встречала такую - ей надо дать слиток железа, и она вернёт какую-то зеленую бумажку. Пустая трата ресурсов, да и к тому же эта машина, видать, сломана. Я нашла кучу всего, что можно вынести. Секунду, кажется я слышу шаги. Допишу позже')
                     break
 
                 // Мусорка
@@ -670,6 +660,23 @@ system.beforeEvents.startup.subscribe(initEvent => {
                     new CustomForm(p, "ACSS anchor")
                         .label('Block typeId to replace anchor with\n')
                         .textField('You can\'t enter a non-existent typeId', blockToReplaceWithText)
+                        .show()
+                    break
+
+                // Guide's terminal
+                case 'arx:guide_door_terminal':
+                    if (!p) break
+
+                    const isEnabled = b.permutation.getState('arx:enabled')
+                    const statusText = isEnabled ? '1' : '0'
+
+                    const guidesTerminalForm = new CustomForm(p, "Terminal")
+                        .label('system> Ready')
+                        .label('admin> Remote control active')
+                        .label('admin> Local control disabled')
+                        .label('')
+                        .label('')
+                        .label('Output: ' + statusText)
                         .show()
                     break
             }
@@ -982,9 +989,11 @@ system.beforeEvents.startup.subscribe(initEvent => {
                 sl(player, 'custom_commands.setName.cannot.long')
                 return
             }
-            player.sDP('name', arg0)
-            player.nameTag = arg0
-            sl(player, 'custom_commands.setName.success', [arg0])
+            system.run(() => {
+                player.sDP('name', arg0)
+                player.nameTag = arg0
+                sl(player, 'custom_commands.setName.success', [arg0])
+            })
         }
     )
     // Menu
@@ -1116,7 +1125,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
 
                 if (typeof result === 'object') result = JSON.stringify(result)
                 else if (typeof result === 'number' || result === undefined || isNaN(result)) result = String(result)
-                me.sendMessage(result)
+                me.sendMessage(String(result))
             })
         }
     )
@@ -1263,6 +1272,8 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
         }
         // Hits counter
         incScore(player, 'count_hits')
+
+        player.heartBeatFading = 0
     }
     else if (damaged.typeId === "arx:whipping_dummy") { // Если ранили куклу для битья
         world.getPlayers({ location: damaged.location, maxDistance: 8 }).forEach(p => p.sendMessage(`§cDMG >>> §l§f${hurtEvent.damage.toFixed(1)}`))

@@ -1,8 +1,8 @@
-import { EntityComponentTypes, EquipmentSlot } from "@minecraft/server"
+import { getItem } from "../items/getItem"
 
 // Анимируем бездействие
 export function animate_killing_time(player) {
-    const item = player.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand)
+    const item = getItem(player, 'mainhand')
 
     let allowAnimation = true
 
@@ -10,7 +10,7 @@ export function animate_killing_time(player) {
         item?.getTags().includes('is_umbrella') ||
         killingTimeBanItems.includes(item?.typeId) ||
         player.getProperty('arx:is_knocked') ||
-        player.hasTag('is_emoting_via_arx_command') ||
+        player.isEmotingViaArxCommand ||
         player.isRiding ||
         player.hasRiders) allowAnimation = false
 

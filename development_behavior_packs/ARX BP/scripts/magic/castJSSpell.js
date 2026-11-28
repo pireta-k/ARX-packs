@@ -3,11 +3,11 @@ import { getNearestPlayer } from '../getNearestPlayer';
 import { getEntityFamilies } from '../_main';
 import { system, MolangVariableMap } from "@minecraft/server"
 import { spellRegistry } from './spells/_spellRegistry';
-import { checkForItem } from '../items/checkForItem';
 import { gDP, sDP } from '../arxLib/dp';
 import { rayCast } from './rayCast';
 import { XP } from '../skills';
 import { spellDistanceRingsList } from '../items/lists';
+import { getItem } from '../items/getItem';
 
 // Создает и возвращает объект spellData, хранящий в себе всё, что может пригодиться в обработке заклинания
 export function prepareSpellData(player, runeSequence) {
@@ -75,8 +75,8 @@ export function defineCastDistance(p) {
     const feetItemId = getItem(p, 'feet')?.typeId
     const offhandItemId = getItem(p, 'offhand')?.typeId
 
-    if (feetItemId in spellDistanceRingsList) weighLimit += spellDistanceRingsList[feetItemId]
-    if (offhandItemId in spellDistanceRingsList) weighLimit += spellDistanceRingsList[offhandItemId]
+    if (feetItemId in spellDistanceRingsList) distance += spellDistanceRingsList[feetItemId]
+    if (offhandItemId in spellDistanceRingsList) distance += spellDistanceRingsList[offhandItemId]
 
     distance += XP.getLevel(p, 'mp_range')
 

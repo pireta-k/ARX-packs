@@ -1,5 +1,4 @@
 import { setScore } from "../arxLib/scoresOperations"
-import { createProspectionTarget, runProspection, validateTickingAreaLoading } from "../sb/prospect"
 import { ACSS } from "../sb/acss"
 import { acssStorage } from "../sb/acssStorage"
 import { isPlayerCompletelyLoaded } from "../isPlayerCompletelyLoaded"

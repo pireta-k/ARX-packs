@@ -11,7 +11,6 @@ import { clearTraits, acquireTrait } from '../traits/traitsOperations'
 import { iDP, sDP, gDP } from "../arxLib/dp";
 import { sl } from "../lang/fetchLocalization";
 import { onUseSBHammer, SB } from "../sb/structureBuilder";
-import { prospect, runProspection } from '../sb/prospect'
 import { consumeFiolix } from "../food/fiolix";
 import { random } from "../arxLib/random";
 import { getItem } from "./getItem";
@@ -114,6 +113,55 @@ world.afterEvents.itemUse.subscribe(async (event) => {
         case 'arx:book_case_d':
             player.runCommand('clear @s arx:book_case_d')
             player.runCommand('loot give @s loot "custom/book_case_d"')
+            break
+
+        case 'book_about_ancients': 
+            break
+        case 'book_about_march':
+            break
+        case 'book_about_tsaskhin':
+            break
+        case 'book_asarocchi_i':
+            break
+        case 'book_asarocchi_ii':
+            break
+        case 'book_asarocchi_iii':
+            break
+        case 'book_asarocchi_iv':
+            break
+        case 'book_asarocchi_ix':
+            break
+        case 'book_asarocchi_v':
+            break
+        case 'book_asarocchi_vi':
+            break
+        case 'book_asarocchi_vii':
+            break
+        case 'book_asarocchi_viii':
+            break
+        case 'book_asarocchi_x':
+            break
+        case 'book_dext':
+            break
+        case 'book_dragon_artifacts':
+            break
+        case 'book_golfari':
+            break
+        case 'book_holy_sakura':
+            break
+        case 'book_legend_of_fallen_god':
+            break
+        case 'book_mage_notes':
+            break
+        case 'book_nameless_paladin':
+            break
+        case 'book_of_immortal_eagle':
+            break
+        case 'book_philosophy':
+            break
+        case 'book_thinking_about_gods':
+            break
+        case 'book_wandering_puppet':
             break
 
         // Особые 

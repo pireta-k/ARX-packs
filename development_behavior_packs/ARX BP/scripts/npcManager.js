@@ -1257,12 +1257,12 @@ export class NPCManager {
     /**
      * Add entity's offset to a vector
      * @param {Entity} e 
-     * @param {import("@minecraft/server").Vector3} vector 
+     * @param {import("@minecraft/server").Vector3} vector3 
      * @returns {import("@minecraft/server").Vector3}
      */
-    static addOffset(e, vector) {
+    static addOffset(e, vector3) {
         const offset = e.gDP(dPPrefix + 'offset') ?? { x: 0, y: 0, z: 0 }
-        return vector.sum(vector, offset)
+        return vector.sum(vector3, offset)
     }
 
     /**

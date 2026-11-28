@@ -182,8 +182,8 @@ export class Chat {
             const messSymbols = [...'■.?-']
 
             for (let i = 0; i < text.length; i++) {
-                if (spoilFactor > random.random_0_to_1()) {
-                    const desiredSymbol = random.element(messSymbols)
+                if (spoilFactor > Math.random()) {
+                    const desiredSymbol = random.choice(messSymbols)
                     text = text.slice(0, i) + desiredSymbol + text.slice(i + 1)
                 }
             }
@@ -196,7 +196,7 @@ export class Chat {
          * Sends this message to chat
          */
         send() {
-            speechEmote(this.#sourceEntity, this.rawText)
+            if (this.#sourceEntity instanceof Player && !this.#sourceEntity.isEmotingViaArxCommand) speechEmote(this.#sourceEntity, this.rawText)
 
             for (const [listener, { text, isClear }] of this.#entitiesMap) {
                 if (this.options.debug) console.warn(`Processing a chat for ${listener.typeId}`)

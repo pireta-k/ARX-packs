@@ -8,7 +8,7 @@ import { isArxWorldReady } from "./update/_update"
 
 const thirstRegStep = 10
 
-// Register character
+// Register character (Old version)
 export async function registerCharacter(player) {
     // Migrations still running (e.g. first-time 0.0.0 setup)
     if (!isArxWorldReady()) {
@@ -308,7 +308,7 @@ export async function registerCharacter(player) {
                     .then((response) => {
                         if (response.selection != undefined) { // Игрок нажал хоть что-то
                             if (response.selection === 0) {
-                                player.teleport(gDP(world, 'worldSpawnPoint'), { dimension: world.getDimension('minecraft:overworld'), checkForBlocks: false, keepVelocity: false })
+                                // player.teleport(gDP(world, 'worldSpawnPoint'), { dimension: world.getDimension('minecraft:overworld'), checkForBlocks: false, keepVelocity: false })
 
                                 sDP(player, "registerCharacterStage", thirstRegStep)
                                 sDP(player, "hasRegisteredCharacter", true)

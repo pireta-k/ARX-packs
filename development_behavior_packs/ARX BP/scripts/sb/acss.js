@@ -47,7 +47,11 @@ export class ACSS {
         'minecraft:item'
     ]
 
-    static ignoredPermutations = ['structure_void_type']
+    static fragileBlocks = [
+
+    ]
+
+    static ignoredPermutations = ['structure_void_type', 'drag_down']
 
     static api = {
         /**
@@ -281,7 +285,12 @@ export class ACSS {
                     block.setType(data.typeId)
 
                     for (const permutationName in data.permutations) {
-                        block.setPermutation(block.permutation.withState(permutationName, data.permutations[permutationName]))
+                        try {
+                            block.setPermutation(block.permutation.withState(permutationName, data.permutations[permutationName]))
+                        }
+                        catch (error) {
+                            console.error(`An error occured while applying permutation ${permutationName} with value ${data.permutations[permutationName]} to block with typeId ${block.typeId} while placing ACSS: ${error}`)
+                        }
                     }
                 }
 

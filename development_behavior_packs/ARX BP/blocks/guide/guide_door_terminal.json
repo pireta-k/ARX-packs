@@ -1,9 +1,15 @@
 {
-    "format_version": "1.21.30",
+    "format_version": "1.26.30",
     "minecraft:block": {
         "components": {
             "minecraft:destructible_by_mining": false,
             "minecraft:geometry": "geometry.guide_door_terminal",
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "guide_door_terminal_red",
+                    "face_dimming": false
+                }
+            },
             "minecraft:selection_box": {
                 "origin": [
                     -6.0,
@@ -28,7 +34,8 @@
                     2
                 ]
             },
-            "minecraft:light_emission": 8
+            "minecraft:light_emission": 8,
+            "arx:blockInteration": {}
         },
         "description": {
             "identifier": "arx:guide_door_terminal",

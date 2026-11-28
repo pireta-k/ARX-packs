@@ -405,6 +405,7 @@ export const enLocalization = {
     "player_interaction.option.kill": '§cKill forever',
 
     "knockout.playing_dead": 'Playing dead...',
+    "knockout.first": 'You\'ve just entered knockout!',
 
     "custom_commands.setName.cannot.empty": 'Name cannot be empty.',
     "custom_commands.setName.cannot.long": 'Please enter a shorter name (less than 30 characters).',

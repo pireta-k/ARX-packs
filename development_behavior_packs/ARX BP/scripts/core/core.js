@@ -1,7 +1,7 @@
 // Arx core manager
 
 // Basic Imports
-import { system, world, EntityComponentTypes, EquipmentSlot, MolangVariableMap } from "@minecraft/server"
+import { system, world, EntityComponentTypes, EquipmentSlot, MolangVariableMap, EntityHealthComponent } from "@minecraft/server"
 
 import { getScore, setScore } from '../arxLib/scoresOperations'
 import { XP } from '../skills'
@@ -40,6 +40,9 @@ OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot
     type: default | onlyOverclock | oblyDownclock
 }
 */
+
+/** Time needed to stop player's heartbeat effects */
+const HEARTBEAT_FULL_FADING_TIME_SEC = 20
 
 /**
  * @typedef {object} CoreBlockData
@@ -167,7 +170,7 @@ export const coreFramework = {
             }
         }
     },
-    // Knockout system - 1 tick
+    // Knockout system
     knockoutSystem: {
         tickSpeed: 1,
         operations: (data) => {
@@ -175,7 +178,7 @@ export const coreFramework = {
                 const isKnocked = player.getProperty('arx:is_knocked')
 
                 // Playing dead status - to actionbar
-                if (isKnocked && !player.gDP('respawnDelay')) {
+                if (isKnocked && !player.gDP('respawnDelay') && !player.isRiding) {
                     sendToActionBar(player, 'playingDead', fl(player, 'knockout.playing_dead'), 2)
                 }
                 // Если мы притворяемся нокнутыми, но начали двигаться
@@ -199,7 +202,7 @@ export const coreFramework = {
             }
         }
     },
-    // Knockout system - 20 ticks
+    // Knockout system
     knockout: {
         tickSpeed: 20,
         operations: async (data) => {
@@ -470,19 +473,25 @@ export const coreFramework = {
     // Heartbeat 
     heartbeat: {
         tickSpeed: 16,
-        preFilterPlayers: p => p.wellness < 0.5,
+        preFilterPlayers: p => p.wellness < 0.5 && p.heartBeatFading < HEARTBEAT_FULL_FADING_TIME_SEC,
         operations: (data) => {
             for (const player of data.playersF) {
+                /** 1 - full loudness, 0 - no sound */
+                const clearnessFactor = 1 - player.heartBeatFading / HEARTBEAT_FULL_FADING_TIME_SEC 
                 const wellness = player.wellness
-                const loudness = 0.1 / wellness
+                const loudness = (0.1 / wellness) * clearnessFactor
                 const pitch = 0.9 + (1.1 - 0.9) * Math.random()
-                const rotationPower = 0.02 / wellness
+                const rotationPower = (0.02 / wellness) * clearnessFactor
 
                 player.runCommand(`playsound heartbeat.default @s ~ ~ ~ ${loudness} ${pitch}`)
-                player.runCommand(`camerashake add @s ${rotationPower} 0.1 positional`)
+                const camCommand = `camerashake add @s ${rotationPower} 0.1 positional`
+
+                // Shake can twice
+                player.runCommand(camCommand)
                 system.runTimeout(() => {
-                    if (player.isValid) player.runCommand(`camerashake add @s ${rotationPower} 0.1 positional`)
+                    if (player.isValid) player.runCommand(camCommand)
                 }, 5)
+                player.heartBeatFading++
             }
         }
     },
@@ -1358,13 +1367,13 @@ export const coreFramework = {
         operations: actionBarCoreTick,
     },
 
-    // Remove tag "is_emoting_via_arx_command"
+    // Remove property player.isEmotingViaArxCommand
     animationTagListener: {
         tickSpeed: 2,
-        preFilterPlayers: p => p.hasTag('is_emoting_via_arx_command') && p.isMoving,
+        preFilterPlayers: p => p.isEmotingViaArxCommand && p.isMoving,
         operations: (data) => {
             for (const p of data.playersF) {
-                p.removeTag('is_emoting_via_arx_command')
+                p.isEmotingViaArxCommand = false
             }
         },
     },

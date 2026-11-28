@@ -23,7 +23,7 @@ function editVanillaPrototypes() {
         // HP
         Object.defineProperty(Entity.prototype, 'currentHP', { get: function () { return this.getComponent('health')?.currentValue } })
         Object.defineProperty(Entity.prototype, 'maxHP', { get: function () { return this.getComponent('health')?.defaultValue } })
-        // 0 - death, 0.5 - moderate injuries, 1 - healthy
+        // 0 - dead, 0.5 - moderate injuries, 1 - healthy
         Object.defineProperty(Entity.prototype, 'wellness', { get: function () { return this.currentHP / this.maxHP } })
 
         // Block

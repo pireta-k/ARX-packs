@@ -38,6 +38,6 @@ export function emote(p, emotion) {
     system.run(function () {
         p.sDP('hasEverEmoted', true)
         p.runCommand(`playanimation @s animation.emote.${emotion} a 0.1 "query.is_moving || query.is_sneaking || q.property('arx:is_knocked') == true"`)
-        p.runCommand("tag @s add is_emoting_via_arx_command")
+        p.isEmotingViaArxCommand = true
     })
 }
