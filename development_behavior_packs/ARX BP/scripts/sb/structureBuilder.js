@@ -50,9 +50,9 @@ export class SB {
                 if (!this.allowedPoints.includes(pointNum)) return
                 // Edit location
                 const locAdapted = {
-                    x: Math.trunc(loc.x),
-                    y: Math.trunc(loc.y),
-                    z: Math.trunc(loc.z)
+                    x: Math.floor(loc.x),
+                    y: Math.floor(loc.y),
+                    z: Math.floor(loc.z)
                 }
                 // Set DP
                 sDP(p, this.api.private.getPointDp(pointNum), locAdapted)

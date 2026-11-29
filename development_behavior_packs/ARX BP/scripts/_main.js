@@ -57,6 +57,7 @@ import { ACSS } from "./sb/acss"
 import { CustomForm, ObservableString } from "@minecraft/server-ui"
 import { acssStorage } from "./sb/acssStorage"
 import { NPCManager } from "./npcManager"
+import { arxSettings } from "./info/arxSettings"
 
 /**
  * Type of Arx release
@@ -72,11 +73,13 @@ import { NPCManager } from "./npcManager"
  * @property {ArxReleaseType} type - release type
  * @property {ArxVersion} version - Arx version
  * @property {string} repository - link to github
+ * @property {string} uuid - uuid of Arx BP
  */
 export const RELEASE = {
     type: "alpha",
     version: [0, 2, 48],
-    repository: 'https://github.com/pireta-k/ARX-packs'
+    repository: 'https://github.com/pireta-k/ARX-packs',
+    uuid: '54d940a1-9f7c-42a9-9f41-e591764a8b60'
 }
 
 // Version check
@@ -1020,6 +1023,20 @@ system.beforeEvents.startup.subscribe(initEvent => {
         origin => {
             const player = origin.initiator ?? origin.sourceEntity
             system.run(() => infoScreen(player))
+        }
+    )
+
+    // Settings
+    ccr.registerCommand(
+        {
+            name: 'arx:settings',
+            description: 'Open Arx settings',
+            permissionLevel: CommandPermissionLevel.Any,
+            cheatsRequired: false,
+        },
+        origin => {
+            const player = origin.initiator ?? origin.sourceEntity
+            system.run(() => arxSettings(player))
         }
     )
 

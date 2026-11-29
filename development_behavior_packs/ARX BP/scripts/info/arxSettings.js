@@ -1,19 +1,41 @@
-import { ModalFormData, ActionFormData, FormCancelationReason } from "@minecraft/server-ui"
+import { ModalFormData, ActionFormData, FormCancelationReason, CustomForm, ObservableString, ObservableNumber, ObservableBoolean } from "@minecraft/server-ui"
 import { gDP, sDP } from "../arxLib/dp"
 import { fl, getPlayerLanguage, langMap } from "../lang/fetchLocalization"
 import { isAdmin } from "../arxLib/admin"
-import { world } from "@minecraft/server"
+import { Player, world } from "@minecraft/server"
+import { infoScreen } from "./_infoScreen"
+import { RELEASE } from "../_main"
 
-// User's options
+/**
+ * User's options
+ * @param {Player} p 
+ */
 export function arxSettings(p) {
-    // Default slider values
-    let manaDisplayModeDefaultDropdownPos
+    const newForm = new CustomForm(p, fl(p, 'info.settings.title'))
+
+    // Mana display mode
+    let manaDisplayModeDefaultDropdownPos = 0
     const manaDisplayMode = gDP(p, 'myRule:manaDisplayMode')
     if (manaDisplayMode === 'integers') manaDisplayModeDefaultDropdownPos = 0
     else if (manaDisplayMode === 'decimals') manaDisplayModeDefaultDropdownPos = 1
     else if (manaDisplayMode === 'none') manaDisplayModeDefaultDropdownPos = 2
 
-    let showAttackCDModeDefaultDropdownPos
+    const manaDisplayModeIndex = new ObservableNumber(manaDisplayModeDefaultDropdownPos, { clientWritable: true })
+    manaDisplayModeIndex.subscribe(arg => {
+        if (arg === 0) sDP(p, 'myRule:manaDisplayMode', 'integers')
+        else if (arg === 1) sDP(p, 'myRule:manaDisplayMode', 'decimals')
+        else if (arg === 2) sDP(p, 'myRule:manaDisplayMode', 'none')
+    })
+
+    newForm.dropdown(fl(p, 'info.settings.mana_display'), manaDisplayModeIndex,
+        [
+            { label: fl(p, 'info.settings.mana_display.natural_numbers'), value: 0 },
+            { label: fl(p, 'info.settings.mana_display.decimal'), value: 1 },
+            { label: fl(p, 'info.settings.mana_display.not'), value: 2 },
+        ])
+
+    // Attack cd mode
+    let showAttackCDModeDefaultDropdownPos = 0
     const showAttackCDMode = gDP(p, 'myRule:showAttackCDMode')
     if (showAttackCDMode === 'seconds') showAttackCDModeDefaultDropdownPos = 0
     else if (showAttackCDMode === 'secondsFloat') showAttackCDModeDefaultDropdownPos = 1
@@ -21,52 +43,77 @@ export function arxSettings(p) {
     else if (showAttackCDMode === 'line') showAttackCDModeDefaultDropdownPos = 3
     else if (showAttackCDMode === 'none') showAttackCDModeDefaultDropdownPos = 4
 
-    let chatPrefixesDefaultDropdownPos
+    const showAttackCDModeIndex = new ObservableNumber(showAttackCDModeDefaultDropdownPos, { clientWritable: true })
+    showAttackCDModeIndex.subscribe(arg => {
+        if (arg === 0) sDP(p, 'myRule:showAttackCDMode', 'seconds')
+        else if (arg === 1) sDP(p, 'myRule:showAttackCDMode', 'secondsFloat')
+        else if (arg === 2) sDP(p, 'myRule:showAttackCDMode', 'ticks')
+        else if (arg === 3) sDP(p, 'myRule:showAttackCDMode', 'line')
+        else if (arg === 4) sDP(p, 'myRule:showAttackCDMode', 'none')
+    })
+
+    newForm.dropdown(fl(p, 'info.settings.attack_cd_display'), showAttackCDModeIndex,
+        [
+            { label: fl(p, 'info.settings.attack_cd_display.seconds_integers'), value: 0 },
+            { label: fl(p, 'info.settings.attack_cd_display.seconds_fractional'), value: 1 },
+            { label: fl(p, 'info.settings.attack_cd_display.ticks'), value: 2 },
+            { label: fl(p, 'info.settings.attack_cd_display.line'), value: 3 },
+            { label: fl(p, 'info.settings.attack_cd_display.not'), value: 4 },
+        ])
+
+    // Chat prefixes
+    let chatPrefixesDefaultDropdownPos = 0
     const chatPrefixes = gDP(p, 'myRule:chatPrefixes')
     if (chatPrefixes === 'full') chatPrefixesDefaultDropdownPos = 0
     if (chatPrefixes === 'short') chatPrefixesDefaultDropdownPos = 1
 
-    const gameLangs = Object.keys(langMap)
-    const playerLang = getPlayerLanguage(p)
+    const chatPrefixesIndex = new ObservableNumber(chatPrefixesDefaultDropdownPos, { clientWritable: true })
+    chatPrefixesIndex.subscribe(arg => {
+        if (arg === 0) sDP(p, 'myRule:chatPrefixes', 'full')
+        else if (arg === 1) sDP(p, 'myRule:chatPrefixes', 'short')
+    })
 
-    const canSeeServerSpeedInInfoBookDefaultTogglePos = p.getDynamicProperty('myRule:canSeeServerSpeedInInfoBook')
-    const devModeDefaultTogglePos = p.getDynamicProperty('myRule:devMode')
+    newForm.dropdown(fl(p, 'info.settings.chat_prefixes'), chatPrefixesIndex,
+        [
+            { label: fl(p, 'info.settings.chat_prefixes.full'), value: 0 },
+            { label: fl(p, 'info.settings.chat_prefixes.short'), value: 1 },
+        ])
 
-    const form = new ModalFormData()
-    form.title(fl(p, 'info.settings.title'))
-    form.dropdown(fl(p, 'info.settings.save_is_necessary') + '\n\n' + '\uE10D ' + fl(p, 'info.settings.mana_display'), [fl(p, 'info.settings.mana_display.natural_numbers'), fl(p, 'info.settings.mana_display.decimal'), '§c' + fl(p, 'info.settings.mana_display.not')], { defaultValueIndex: manaDisplayModeDefaultDropdownPos })
-    form.dropdown('\uE10A ' + fl(p, 'info.settings.attack_cd_display'), [fl(p, 'info.settings.attack_cd_display.seconds_integers'), fl(p, 'info.settings.attack_cd_display.seconds_fractional'), fl(p, 'info.settings.attack_cd_display.ticks'), fl(p, 'info.settings.attack_cd_display.line'), fl(p, 'info.settings.attack_cd_display.not')], { defaultValueIndex: showAttackCDModeDefaultDropdownPos })
-    form.dropdown(fl(p, 'info.settings.chat_prefixes'), [fl(p, 'info.settings.chat_prefixes.full'), fl(p, 'info.settings.chat_prefixes.short')], { defaultValueIndex: chatPrefixesDefaultDropdownPos })
-    form.toggle(fl(p, 'info.settings.performance'), { defaultValue: canSeeServerSpeedInInfoBookDefaultTogglePos })
-    if (isAdmin) {
-        form.toggle(fl(p, 'info.settings.dev_mode'), { defaultValue: devModeDefaultTogglePos, tooltip: fl(p, 'info.settings.dev_mode.tooltip') })
-    }
+    // Server performance
+    const canSeeServerSpeedInInfoBookDefaultTogglePos = gDP(p, 'myRule:canSeeServerSpeedInInfoBook', false)
 
+    const showServSpeedO = new ObservableBoolean(canSeeServerSpeedInInfoBookDefaultTogglePos, { clientWritable: true })
+    showServSpeedO.subscribe(arg => {
+        sDP(p, 'myRule:canSeeServerSpeedInInfoBook', arg)
+    })
 
-    form.submitButton(fl(p, 'info.settings.submit'))
+    newForm.toggle(fl(p, 'info.settings.performance'), showServSpeedO)
 
-    form.show(p).then(response => {
+    // Dev mode
+    const devModeDefaultTogglePos = gDP(p, 'myRule:devMode', false)
 
-        if (response.formValues) {
-            // myRule:manaDisplayMode
-            if (response.formValues[0] === 0) sDP(p, 'myRule:manaDisplayMode', 'integers')
-            else if (response.formValues[0] === 1) sDP(p, 'myRule:manaDisplayMode', 'decimals')
-            else if (response.formValues[0] === 2) sDP(p, 'myRule:manaDisplayMode', 'none')
+    const devModeO = new ObservableBoolean(devModeDefaultTogglePos, { clientWritable: true })
+    devModeO.subscribe(arg => {
+        sDP(p, 'myRule:devMode', arg)
+    })
 
-            if (response.formValues[1] === 0) sDP(p, 'myRule:showAttackCDMode', 'seconds')
-            else if (response.formValues[1] === 1) sDP(p, 'myRule:showAttackCDMode', 'secondsFloat')
-            else if (response.formValues[1] === 2) sDP(p, 'myRule:showAttackCDMode', 'ticks')
-            else if (response.formValues[1] === 3) sDP(p, 'myRule:showAttackCDMode', 'line')
-            else if (response.formValues[1] === 4) sDP(p, 'myRule:showAttackCDMode', 'none')
+    newForm.toggle(fl(p, 'info.settings.dev_mode'), devModeO, { description: fl(p, 'info.settings.dev_mode.tooltip') })
 
-            if (response.formValues[2] === 0) sDP(p, 'myRule:chatPrefixes', 'full')
-            else if (response.formValues[2] === 1) sDP(p, 'myRule:chatPrefixes', 'short')
-
-            sDP(p, 'myRule:canSeeServerSpeedInInfoBook', response.formValues[3])
-
-            sDP(p, 'myRule:devMode', response.formValues[4])
+    newForm.spacer()
+    newForm.button(
+        fl(p, 'info.settings.back'),
+        () => {
+            newForm.close()
+            infoScreen(p)
+        }, {
+        imageDetails: {
+            imagePackId: RELEASE.uuid,
+            imageSrc: 'textures/ui/customUI/back.png?'
         }
     })
+
+    // Show
+    newForm.show()
 }
 
 export function arxGlobalSettings(p) {

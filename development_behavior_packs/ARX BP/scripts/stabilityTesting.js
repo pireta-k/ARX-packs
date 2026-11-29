@@ -9,7 +9,7 @@ let timeLastTest = getTime()
 /** @type {number | undefined} - number from 0 to 1 */
 let stabilityTestResult = undefined
 
-// Получаем данные с последнего теста стабильности в виде str XXX.XX%
+/** Получаем данные с последнего теста стабильности в виде str XXX.XX% */
 export function getStabilityTestResult() {
     const result = stabilityTestResult
 
@@ -19,7 +19,7 @@ export function getStabilityTestResult() {
         result > 0.75 ? '§e' :
         result > 0.50 ? '§6' : '§c'
 
-    return `${textColor}${(result * 100).toFixed(2)}§fŨ`
+    return `${textColor}${(result * 100).toFixed(2)}§f%%`
 }
 
 /** Run stability test */

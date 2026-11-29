@@ -15,6 +15,7 @@ import { consumeFiolix } from "../food/fiolix";
 import { random } from "../arxLib/random";
 import { getItem } from "./getItem";
 import { str2obj, obj2str, md5 } from "../arxLib/converters";
+import { NPCManager } from "../npcManager";
 
 // RMB
 world.afterEvents.itemUse.subscribe(async (event) => {
