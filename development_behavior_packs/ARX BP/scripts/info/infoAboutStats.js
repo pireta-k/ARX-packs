@@ -1,88 +1,39 @@
-import { ActionFormData } from "@minecraft/server-ui"
-import { getScore } from "../arxLib/scoresOperations"
-import { XP } from "../skills"
-import { defineCastDistance } from "../magic/castJSSpell"
-import { gDP } from "../arxLib/dp"
+import { CustomForm } from "@minecraft/server-ui"
+import { fl } from "../lang/fetchLocalization"
+import { Player } from "@minecraft/server"
+import { EffectsStacker } from "../effectStacker"
+import { RELEASE } from "../_main"
 
-// UI
+/**
+ * Info about player's stats
+ * @param {Player} p 
+ */
 export function infoAboutStats(p) {
     // Recalculate stats
-    XP.calculateXPMultiplier(p)
-    defineCastDistance(p)
 
     // Show
-    const form = new ActionFormData()
-        .title("Характеристики")
-        .body(getBodyText(p))
-        .show(p)
-}
+    const form = new CustomForm(p, fl(p, 'info.stats.title'))
+    form.label(fl(p, 'info.stats.click_to_see_details'))
+    form.divider()
 
-function getBodyText(p) {
-    let bodyText = ''
-
-    bodyText += "§e|§f "
-
-    {
-        switch (gDP(p, 'stressLevel')) {
-            case 4:
-                bodyText += ' Стресс 4 (макс.) уровня.\n§e|§f Характеристики §4сильно понижены§f'
-                break
-            case 3:
-                bodyText += ' Стресс 3 уровня.\n§e|§f Характеристики §cпонижены§f'
-                break
-            case 2:
-                bodyText += ' Стресс 2 уровня.\n§e|§f Характеристики §eнемного понижены§f'
-                break
-            case 1:
-                bodyText += ' Стресс 1 уровня.\n§e|§f Характеристики не изменены'
-                break
-            case 0:
-                bodyText += ' Нейтральное настроение.\n§e|§f Характеристики не изменены'
-                break
-            case -1:
-                bodyText += ' Счастье 1 уровня.\n§e|§f Характеристики не изменены'
-                break
-            case -2:
-                bodyText += ' Счастье 2 уровня.\n§e|§f Характеристики §aнемного повышены§f'
-                break
-            case -3:
-                bodyText += ' Счастье 3 уровня.\n§e|§f Характеристики §aповышены§f'
-                break
-            case -4:
-                bodyText += ' Счастье 4 (макс.) уровня.\n§e|§f Характеристики §aсильно повышены§f'
-                break
-            default:
-                bodyText += 'Непредвиденная ошибка определения состояния счастья'
-                console.warn('Непредвиденная ошибка определения состояния счастья при использовании <инфо> у ' + p.name)
+    for (const stackerName in EffectsStacker.all) {
+        const stacker = EffectsStacker.get(stackerName)
+        const func = () => {
+            form.close()
+            stacker.showStats(p)
+        }
+        const label = fl(p, 'effectsStacker.' + stackerName)
+        
+        const options = {}
+        if (stacker.options?.iconPath) {
+            options.imageDetails = {
+                imagePackId: RELEASE.uuid,
+                imageSrc: stacker.options.iconPath + '?'
+            }
         }
 
+        form.button(label, func, options)
     }
 
-    bodyText += "\n§8|§f\n"
-
-    bodyText += "§c|§f " + `Базовый урон: §b${gDP(p, 'basicStrength')}§f\n`
-
-    bodyText += "§c|§f " + `Загруженность: §b${gDP(p, 'weighLoading')}§f из§b ${gDP(p, 'weighLimit')}§f\n`
-
-    bodyText += "§8|§f\n"
-
-    bodyText += "§d|§f " + `Макс мана: §b${gDP(p, 'maxMp')}§f\n`
-
-    bodyText += "§d|§f " + `Регенерация маны: §b${gDP(p, 'mpRegenPower').toFixed(2)}§f в сек.\n`
-
-    bodyText += "§d|§f " + `Дальность заклинаний: §b${gDP(p, 'spellDistance')}§f блоков\n`
-
-    bodyText += "§8|§f\n"
-
-    bodyText += "§a|§f " + `Точность стрельбы: §b${p.getProperty("arx:ranged_attack_accuracy")}§f §7§o(20 = макс.)§r§f\n`
-
-    bodyText += "§a|§f " + `Скорость: §b${gDP(p, 'speedPower')}§fŨ\n`
-
-    bodyText += "§a|§f " + `Усиление прыжка: §b${gDP(p, 'jumpPower')}§f\n`
-
-    bodyText += "§8|§f\n"
-
-    bodyText += "§6|§f " + `Увеличение получаемого опыта: §b${gDP(p, 'xpMultiplier')}§fx\n`
-
-    return bodyText
+    form.show()
 }

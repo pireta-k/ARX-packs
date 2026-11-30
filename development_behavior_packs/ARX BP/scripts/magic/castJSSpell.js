@@ -3,11 +3,8 @@ import { getNearestPlayer } from '../getNearestPlayer';
 import { getEntityFamilies } from '../_main';
 import { system, MolangVariableMap } from "@minecraft/server"
 import { spellRegistry } from './spells/_spellRegistry';
-import { gDP, sDP } from '../arxLib/dp';
 import { rayCast } from './rayCast';
-import { XP } from '../skills';
-import { spellDistanceRingsList } from '../items/lists';
-import { getItem } from '../items/getItem';
+import { EffectsStacker } from '../effectStacker';
 
 // Создает и возвращает объект spellData, хранящий в себе всё, что может пригодиться в обработке заклинания
 export function prepareSpellData(player, runeSequence) {
@@ -29,7 +26,7 @@ export function prepareSpellData(player, runeSequence) {
     // === RAY === 
     if (isRay) {
         // Range
-        let spellDistance = defineCastDistance(player)
+        let spellDistance = EffectsStacker.get('spellDistance').count(player)
         spellData.spellDistance = spellDistance
         const rayCastResult = isAreaSpell ? undefined : rayCast(player, spellDistance)
         spellData.rayTarget = rayCastResult?.target
@@ -65,23 +62,6 @@ export function prepareSpellData(player, runeSequence) {
     }
 
     return spellData
-}
-
-// Find the max distance a spell be casted on
-export function defineCastDistance(p) {
-    let distance = 12 // Basic
-
-    // Rings
-    const feetItemId = getItem(p, 'feet')?.typeId
-    const offhandItemId = getItem(p, 'offhand')?.typeId
-
-    if (feetItemId in spellDistanceRingsList) distance += spellDistanceRingsList[feetItemId]
-    if (offhandItemId in spellDistanceRingsList) distance += spellDistanceRingsList[offhandItemId]
-
-    distance += XP.getLevel(p, 'mp_range')
-
-    sDP(p, 'spellDistance', distance)
-    return distance
 }
 
 /**

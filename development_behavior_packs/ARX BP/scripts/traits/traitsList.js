@@ -33,7 +33,7 @@ export const traitsList = {
         },
         "genius": {
             "name": "Гениальный",
-            "description": "вы прокачиваете навыки на 10Ũ быстрее."
+            "description": "вы прокачиваете навыки на 10%% быстрее."
         },
         "water_lover": {
             "name": "Любовь к воде",
@@ -105,7 +105,7 @@ export const traitsList = {
         },
         "lazy": {
             "name": "Ленивый",
-            "description": "вы прокачиваете навыки на 10Ũ медленнее."
+            "description": "вы прокачиваете навыки на 10%% медленнее."
         },
         "impulsive_par": {
             "name": "Импульсивный параноик",

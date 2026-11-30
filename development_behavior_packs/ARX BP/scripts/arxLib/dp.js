@@ -35,7 +35,12 @@ export function sDP(object, DPName, value) {
         dpComp.set(DPName, value)
     }
     else { // Non-block
-        object.setDynamicProperty(DPName, value)
+        try {
+            object.setDynamicProperty(DPName, value)
+        }
+        catch (error) {
+            console.error(`An error occured while setting a DP ${DPName} with value ${value} to object ${object}`)
+        }
     }
 
     return true
@@ -142,7 +147,7 @@ export function gDP(object, DPName, fallback = undefined) {
 
 export class DPManager {
     static clearOnRPDeath(player) {
-        const dPs = player.getDynamicPropertyIds().filter(dp => !strongDPs.includes(dp))
+        const dPs = player.getDynamicPropertyIds().filter(dp => !this.strongDPs.includes(dp))
         for (const dp of dPs) {
             player.sDP(dp, undefined)
         }

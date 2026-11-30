@@ -26,7 +26,7 @@ export const ruLocalization = {
     'magic.spell.insufficient_mp': '§vТребуется §b$0$§v маны §o§7(не хватает $1$)',
     'magic.spell.not_prepared': '§cЗаклинание не заготовлено в $0$ канале',
     'magic.spell.spent_mp': 'Потрачено §b$0$§f маны',
-    'magic.spell.spent_mp_discount': 'Потрачено §b$0$§f маны §a§o(скидка $1$Ũ)',
+    'magic.spell.spent_mp_discount': 'Потрачено §b$0$§f маны §a§o(скидка $1$%%)',
     'magic.spell.beacon_set': '§dМаяк установлен',
     'magic.chain.started': '§a>>> Цепь начата',
     'magic.chain.ended': '§v<<< Цепь окончена',

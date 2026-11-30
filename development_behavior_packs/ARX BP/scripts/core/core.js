@@ -32,7 +32,7 @@ import { getHoster } from "../arxLib/admin"
 import { playSound } from "../arxLib/audio"
 import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
-import { jumpBoostRingsList, manaBonusRingsList, manaRegenRingsList, rangedAccuracyRingsList, speedBonusRingsList } from "../items/lists"
+import { EffectsStacker } from "../effectStacker"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -477,7 +477,7 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.playersF) {
                 /** 1 - full loudness, 0 - no sound */
-                const clearnessFactor = 1 - player.heartBeatFading / HEARTBEAT_FULL_FADING_TIME_SEC 
+                const clearnessFactor = 1 - player.heartBeatFading / HEARTBEAT_FULL_FADING_TIME_SEC
                 const wellness = player.wellness
                 const loudness = (0.1 / wellness) * clearnessFactor
                 const pitch = 0.9 + (1.1 - 0.9) * Math.random()
@@ -948,77 +948,11 @@ export const coreFramework = {
         tickSpeed: 2,
         operations: (data) => {
             for (const player of data.players) {
-                // Регенерация маны - рассчет
-                let mpRegenPower = 0.1
 
-                const feetItemId = getItem(player, 'feet')?.typeId
-                const offhandItemId = getItem(player, 'offhand')?.typeId
-
-                if (feetItemId in manaRegenRingsList) mpRegenPower += manaRegenRingsList[feetItemId]
-                if (offhandItemId in manaRegenRingsList) mpRegenPower += manaRegenRingsList[offhandItemId]
-
-                // Potions 
-                if (gDP(player, 'MPRegenBonusFromPotion') > 0) mpRegenPower += 0.3
-                if (gDP(player, 'MPRegenBonusFromPotionImproved') > 0) mpRegenPower += 1
-                // Perm
-                mpRegenPower += ((gDP(player, 'MPRegenPermanentBonus') ?? 0) / 10)
-
-                // От черты
-                if (checkForTrait(player, 'wise')) mpRegenPower += 0.2
-                if (checkForTrait(player, 'paranoid')) mpRegenPower -= 0.2
-
-                // Воздействие стресса
-                switch (gDP(player, 'stressLevel')) {
-                    case 4: mpRegenPower -= checkForTrait(player, 'conscious') ? 0.3 : 0.4; break
-                    case 3: mpRegenPower -= 0.2; break
-                    case 2: mpRegenPower -= 0.1; break
-                    case -2: mpRegenPower += 0.1; break
-                    case -3: mpRegenPower += 0.2; break
-                    case -4: mpRegenPower += 0.4; break
-                }
-
-                // Увеличение от прокачки
-                mpRegenPower += XP.getLevel(player, 'mp_regen') / 3
-
+                const mpRegenPower = EffectsStacker.get('manaRegeneration').count(player)
                 sDP(player, "mpRegenPower", mpRegenPower)
 
-                // Максимальная мана - рассчет
-                let maxMp = 20
-
-                if (feetItemId in manaBonusRingsList) maxMp += manaBonusRingsList[feetItemId]
-                if (offhandItemId in manaBonusRingsList) maxMp += manaBonusRingsList[offhandItemId]
-
-                if (checkForItem(player, "Chest", "arx:apprentice_robe")) maxMp += 3
-                if (checkForItem(player, "Head", "arx:royal_sorrel_flower")) maxMp += 5
-
-                // Potions 
-                if (gDP(player, 'maxMPBonusFromPotion') > 0) maxMp += 15
-                if (gDP(player, 'maxMPBonusFromPotionImproved') > 0) maxMp += 45
-
-                // Увеличение от бонуса фиоликса
-                if (gDP(player, 'statsBonusByFiolix') > 0) maxMp += 10
-
-                // От черты
-                if (checkForTrait(player, 'enlightened')) maxMp += 5
-                if (checkForTrait(player, 'stupid')) maxMp -= 5
-
-                // Воздействие стресса
-                switch (gDP(player, 'stressLevel')) {
-                    case 4: maxMp -= checkForTrait(player, 'conscious') ? 15 : 20; break
-                    case 3: maxMp -= 10; break
-                    case 2: maxMp -= 5; break
-                    case -2: maxMp += 5; break
-                    case -3: maxMp += 10; break
-                    case -4: maxMp += 15; break
-                }
-
-                // Увеличение от прокачки
-                maxMp += XP.getLevel(player, 'mana') * 5
-
-                // От пермабонуса
-                maxMp += gDP(player, 'MPPermanentBonus', 0)
-
-                // Записываем максмп в дп
+                const maxMp = EffectsStacker.get('maxMana').count(player)
                 sDP(player, "maxMp", maxMp)
 
                 // Макс мана отрицательна
@@ -1071,75 +1005,7 @@ export const coreFramework = {
         tickSpeed: 2,
         operations: (data) => {
             for (const player of data.players) {
-                let speedPower = 100 // База = 100%
-
-                // Rings
-                const feetItemId = getItem(player, 'feet')?.typeId
-                const offhandItemId = getItem(player, 'offhand')?.typeId
-
-                if (feetItemId in speedBonusRingsList) speedPower += speedBonusRingsList[feetItemId]
-                if (offhandItemId in speedBonusRingsList) speedPower += speedBonusRingsList[offhandItemId]
-
-                // Equipment
-                if (feetItemId === "arx:leg_bag_dual") speedPower -= 8
-
-                // Увеличение от уровня
-                speedPower += XP.getLevel(player, 'running') * 2
-
-                // Срезание от попадания по блокирующему
-                speedPower -= (player.getDynamicProperty("blockingPlayerWasAttacked") * 1.2) || 0
-
-                // Увеличение от роста
-                speedPower += Math.round((gDP(player, 'height') - 150) / 9) || 0
-
-                // Увеличение от навыка плавания
-                if (player.isInWater) {
-                    speedPower += XP.getLevel(player, 'swimming') * 5
-                }
-
-                // Увеличение от бонуса фиоликса
-                if (player.getDynamicProperty('statsBonusByFiolix') > 0) { speedPower += 25 }
-
-                // Воздействие стресса
-                switch (player.getDynamicProperty('stressLevel')) {
-                    case 4: speedPower -= checkForTrait(player, 'conscious') ? 30 : 40; break
-                    case 3: speedPower -= 20; break
-                    case 2: speedPower -= 10; break
-                    case -2: speedPower += 10; break
-                    case -3: speedPower += 20; break
-                    case -4: speedPower += 30; break
-                }
-
-                // Штраф от намокания
-                const wetness = gDP(player, 'wetness')
-                if (wetness > 200) speedPower -= 10
-                if (wetness > 400) speedPower -= 10
-
-                // Бонус от закла
-                if (player.getDynamicProperty('speedBoost:level0') > 0) { speedPower += 10 }
-                if (player.getDynamicProperty('speedBoost:level1') > 0) { speedPower += 20 }
-                if (player.getDynamicProperty('speedBoost:level2') > 0) { speedPower += 40 }
-                if (player.getDynamicProperty('speedBoost:level3') > 0) { speedPower += 80 }
-
-                // Бонус после нокаута
-                speedPower += player.getDynamicProperty('speedBoostAfterKnockout')
-
-                // Срезние от перегруза
-                if (player.getDynamicProperty('overLoading') > 0) { speedPower -= player.getDynamicProperty("overLoading") * 12 }
-
-                // Безусловное срезание от загруженности
-                speedPower -= player.getDynamicProperty('weighLoading') * 2
-
-                // Срезание от охлаждения
-                speedPower -= (Math.abs(gDP(player, 'freezing')) / 2)
-
-                // Срезание от темноты
-                if (player.lightLevel < 6) speedPower -= 15
-
-                // Если значение отрицательное
-                if (speedPower < 0) speedPower = 0
-
-                if (player.isSprinting) speedPower += 25
+                let speedPower = EffectsStacker.get('speed').count(player)
 
                 // Скорость - реализация
                 if (speedPower && player.getDynamicProperty("speedPower") != speedPower) {
@@ -1155,23 +1021,8 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let maxHP = 16
-
-                // Бонус от уровня
-                maxHP += XP.getLevel(player, 'hp') * 2
-
-                // Макс хп - запись в DP
-                sDP(player, "maxHP", maxHP)
-
-                // Исполнение
+                let maxHP = EffectsStacker.get('maxHP').count(player)
                 player.triggerEvent(`arx:set_${maxHP}_hp`)
-
-                {
-                    // Убиваем, если макс хп равно нулю
-                    if (maxHP <= 0) {
-                        player.runCommand('damage @s 9999 suicide')
-                    }
-                }
             }
         }
     },
@@ -1180,41 +1031,11 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let jumpPower = 0
-
-                // Rings
-                const feetItemId = getItem(player, 'feet')?.typeId
-                const offhandItemId = getItem(player, 'offhand')?.typeId
-
-                if (feetItemId in jumpBoostRingsList) jumpPower += jumpBoostRingsList[feetItemId]
-                if (offhandItemId in jumpBoostRingsList) jumpPower += jumpBoostRingsList[offhandItemId]
-
-                // Увеличение от бонуса фиоликса
-                if (player.getDynamicProperty('statsBonusByFiolix') > 0) { jumpPower += 1 }
-
-                // Воздействие стресса
-                switch (player.getDynamicProperty('stressLevel')) {
-                    case 4: jumpPower -= checkForTrait(player, 'conscious') ? 2 : 3; break
-                    case 3: jumpPower -= 1; break
-                    case -3: jumpPower += 1; break
-                    case -4: jumpPower += 2; break
-                }
-
-                // Штраф от намокания
-                if (player.getDynamicProperty('wetness') > 200) { jumpPower -= 1 }
-                if (player.getDynamicProperty('wetness') > 400) { jumpPower -= 1 }
-
-                // Срезание от перегруза
-                if (player?.getDynamicProperty('overLoading') > 0) { jumpPower -= player.getDynamicProperty("overLoading") }
-
-                // Адаптация для выдачи эффектом
-                jumpPower = Math.round(jumpPower)
-
-                // Отправка в DP
+                let jumpPower = EffectsStacker.get('jumpBoost').count(player)
                 sDP(player, "jumpPower", jumpPower)
 
-                // Прыжок - реализация
-                if (jumpPower > 0) { player.runCommand(`effect @s jump_boost 1 ${jumpPower - 1} true`) }
+                if (jumpPower === 0) return
+                player.addEffect('jump_boost', 20, { amplifier: jumpPower - 1, showParticles: false })
             }
         }
     },
@@ -1223,40 +1044,7 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let rangedAttackAccuracy = 0
-
-                // Rings
-                const feetItemId = getItem(player, 'feet')?.typeId
-                const offhandItemId = getItem(player, 'offhand')?.typeId
-
-                if (feetItemId in rangedAccuracyRingsList) rangedAttackAccuracy += rangedAccuracyRingsList[feetItemId]
-                if (offhandItemId in rangedAccuracyRingsList) rangedAttackAccuracy += rangedAccuracyRingsList[offhandItemId]
-
-                // Прибавка от уровня стрельбы
-                rangedAttackAccuracy += XP.getLevel(player, 'shooting')
-
-                // Прибавка от заклинаний
-                if (player.getDynamicProperty('shootingBoostBySpell_plus2')) rangedAttackAccuracy += 2
-                if (player.getDynamicProperty('shootingBoostBySpell_plus4')) rangedAttackAccuracy += 4
-                if (player.getDynamicProperty('shootingBoostBySpell_minus2')) rangedAttackAccuracy -= 2
-                if (player.getDynamicProperty('shootingBoostBySpell_minus4')) rangedAttackAccuracy -= 4
-
-                // Штраф от темноты
-                if (player.lightLevel < 6) rangedAttackAccuracy -= 3
-
-                // Воздействие стресса
-                switch (player.getDynamicProperty('stressLevel')) {
-                    case 4: rangedAttackAccuracy -= checkForTrait(player, 'conscious') ? 3 : 4; break
-                    case 3: rangedAttackAccuracy -= 2; break
-                    case 2: rangedAttackAccuracy -= 1; break
-                    case -2: rangedAttackAccuracy += 1; break
-                    case -3: rangedAttackAccuracy += 2; break
-                    case -4: rangedAttackAccuracy += 3; break
-                }
-
-                // Нормализуем значение
-                if (rangedAttackAccuracy < 0) { rangedAttackAccuracy = 0 }
-                if (rangedAttackAccuracy > 20) { rangedAttackAccuracy = 20 }
+                let rangedAttackAccuracy = EffectsStacker.get('rangedAccuracy').count(player)
 
                 player.setProperty("arx:ranged_attack_accuracy", rangedAttackAccuracy)
             }
@@ -1321,7 +1109,7 @@ export const coreFramework = {
             for (const player of data.playersF) {
                 if (Math.random() < 0.015) {
                     const playersNearImpulsivePar = getPlayersInRadius(player, 3, false)
-                    const strength = Math.max(player.getDynamicProperty('basicStrength'), 1)
+                    const strength = Math.max(EffectsStacker.get('basicStrength').count(player), 1)
                     if (playersNearImpulsivePar.length > 0) {
                         const playerNearImpulsivePar = playersNearImpulsivePar[Math.floor(Math.random() * playersNearImpulsivePar.length)]
                         playerNearImpulsivePar.applyDamage(strength, { damagingEntity: player, cause: 'entityAttack' })

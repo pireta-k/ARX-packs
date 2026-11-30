@@ -231,7 +231,7 @@ export async function registerCharacter(player) {
                 player.getDynamicProperty('height') === undefined ? defaultHeightValue = 175 : defaultHeightValue = player.getDynamicProperty('height')
                 const form6 = new ModalFormData()
                     .title("Рост персонажа")
-                    .slider("У §aнизких§f персонажей §aменьше хитбокс§f\n\nУ §aвысоких§f персонажей §aвыше скорость бега (не более +5Ũ)§f\n\n§cЭти эффекты незначительны на практике! Выбирайте рост персонажа исходя из его лора, а не из бонусов\n\n§fРост вашего персонажа", 150, 195, { defaultValue: defaultHeightValue })
+                    .slider("У §aнизких§f персонажей §aменьше хитбокс§f\n\nУ §aвысоких§f персонажей §aвыше скорость бега (не более +5%)§f\n\n§cЭти эффекты незначительны на практике! Выбирайте рост персонажа исходя из его лора, а не из бонусов\n\n§fРост вашего персонажа", 150, 195, { defaultValue: defaultHeightValue })
                     .submitButton('Посмотреть, как это выглядит')
 
                     .show(player).then(response => {

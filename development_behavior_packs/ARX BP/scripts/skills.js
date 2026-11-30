@@ -5,9 +5,9 @@ import { checkForTrait } from './traits/traitsOperations'
 import { gDP, iDP, sDP } from './arxLib/dp'
 import { Player } from '@minecraft/server'
 import { fl } from './lang/fetchLocalization'
-import { xpBonusRingsList } from './items/lists'
 import { Cache } from './arxLib/cache'
 import { getItem } from './items/getItem'
+import { EffectsStacker } from './effectStacker'
 
 /**
  * A skill in Arx XP system
@@ -39,7 +39,7 @@ export class XP {
         let increaseValue = inputValue / (1.92 ** this.getLevel(player, skill))
 
         // XP mult
-        const increaseMultiplier = this.calculateXPMultiplier(player)
+        const increaseMultiplier = EffectsStacker.get('xpBonus').count(player)
         increaseValue *= increaseMultiplier
 
         // Write XP to player
@@ -92,31 +92,6 @@ export class XP {
     }
 
     /**
-     * Calculate XP multiplier for a player
-     * @param {Player} player 
-     * @returns {number}
-     */
-    static calculateXPMultiplier(player) {
-        let increaseMultiplier = 1
-
-        // Rings
-        const feetItemId = getItem(player, 'feet')?.typeId
-        const offhandItemId = getItem(player, 'offhand')?.typeId
-
-        if (feetItemId in xpBonusRingsList) increaseMultiplier += xpBonusRingsList[feetItemId]
-        if (offhandItemId in xpBonusRingsList) increaseMultiplier += xpBonusRingsList[offhandItemId]
-
-        // Amul
-        if (checkForItem(player, "Legs", "arx:amul_higher_knowledge")) increaseMultiplier += 0.5
-
-        // By traits
-        if (checkForTrait(player, 'genius')) increaseMultiplier += 0.1
-        if (checkForTrait(player, 'lazy')) increaseMultiplier -= 0.1
-
-        return increaseMultiplier
-    }
-
-    /**
      * Increase player's skill level. Ignores math. All math is calculated in increaseSkillPregress()
      * @param {Player} player 
      * @param {Skill} skill 
@@ -164,7 +139,7 @@ export class XP {
             const lengthDone = Math.max(0, Math.min(lineLength, Math.floor(lineLength * progressClamped / 100)));
             const lengthUndone = Math.max(0, lineLength - lengthDone);
 
-            let progressString = '[§a' + symb.repeat(lengthDone) + `§r§l${symb}§r§8` + symb.repeat(lengthUndone) + `§f] (§a${Math.floor(progressClamped)}§fŨ)`;
+            let progressString = '[§a' + symb.repeat(lengthDone) + `§r§l${symb}§r§8` + symb.repeat(lengthUndone) + `§f] (§a${Math.floor(progressClamped)}§f%%)`;
             resultString += progressString;
         }
 
@@ -253,7 +228,7 @@ export const skills = {
     'running': {
         nameRU: "§2Бег",
         howToIncrease: "повышается, когда вы бежите без перегруза.",
-        buff: "увеличивает скорость бега на 2Ũ.",
+        buff: "увеличивает скорость бега на 2%%.",
         iconIndex: 3,
     },
     'shooting': {

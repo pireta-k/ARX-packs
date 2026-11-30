@@ -696,7 +696,7 @@ item.arx:amul_magic_titanite=§r§fInner conductor §c[Mythical]\n§7§oWhen you
 item.arx:amul_magic_zoisite=§r§fMixed condctor §c[Mythical]\n§7§oMana cost of any spell is reduced by 10 percent
 
 
-item.arx:ring_of_immortal_eagle=§r§fПерстень орла (Эффективность снятия отравления +500Ũ) §c[Mythical+++]
+item.arx:ring_of_immortal_eagle=§r§fПерстень орла (Эффективность снятия отравления +500%) §c[Mythical+++]
 
 
 item.arx:aquamarine_gem=§r§fАквамарин §e[Legendary]\n§7§oДрагоценный камень
@@ -1008,10 +1008,10 @@ item.arx:vicious_lance_refined=§r§fИстинное порочное копь�
 
 
 ## staffs
-item.arx:staff_san=§r§fПосох Солнца VIII [1] §c[Mythical+++]\n§7§oЗаклинания Солнца требуют на 25Ũ меньше маны
-item.arx:staff_din=§r§fПосох Искажения VIII [1] §c[Mythical+++]\n§7§oЗаклинания Искажения требуют на 25Ũ меньше маны
-item.arx:staff_sin=§r§fПосох Энергии VIII [1] §c[Mythical+++]\n§7§oЗаклинания Энергии требуют на 25Ũ меньше маны
-item.arx:staff_kon=§r§fПосох Хаоса VIII [1] §c[Mythical+++]\n§7§oЗаклинания Хаоса требуют на 25Ũ меньше маны
+item.arx:staff_san=§r§fПосох Солнца VIII [1] §c[Mythical+++]\n§7§oЗаклинания Солнца требуют на 25% меньше маны
+item.arx:staff_din=§r§fПосох Искажения VIII [1] §c[Mythical+++]\n§7§oЗаклинания Искажения требуют на 25% меньше маны
+item.arx:staff_sin=§r§fПосох Энергии VIII [1] §c[Mythical+++]\n§7§oЗаклинания Энергии требуют на 25% меньше маны
+item.arx:staff_kon=§r§fПосох Хаоса VIII [1] §c[Mythical+++]\n§7§oЗаклинания Хаоса требуют на 25% меньше маны
 item.arx:staff_battle=§r§fБоевой посох VI [3] §c[Mythical+++]
 item.arx:staff_fulminant=§r§fМолниеносный посох VI [1] §c[Mythical+++]
 item.arx:staff_caryite=§r§fФорфакоритовый посох VII [1] §c[Mythical]
@@ -1451,7 +1451,7 @@ tile.arx:caryite_bricks.name=§r§fКариитовые кирпичи §c[Mythi
 
 action.hint.exit.player=§fВас кто-то поднял
 
-item.arx:leg_bag_dual=§r§fДвойная ременная сумка §g[Epic]\n§aПереносимый вес +2, §cскорость -8Ũ
+item.arx:leg_bag_dual=§r§fДвойная ременная сумка §g[Epic]\n§aПереносимый вес +2, §cскорость -8%
 item.arx:leg_bag=§r§fРеменная сумка §b[Rare]\n§aПереносимый вес +1
 item.arx:mini_bag=§r§fРюкзачок §b[Rare]\n§aПереносимый вес +2, §cбазовый урон -1
 item.arx:default_bag=§r§fРюкзак §b[Rare]\n§aПереносимый вес +4, §cбазовый урон -4
@@ -1484,62 +1484,62 @@ item.arx:forium=§r§fФориум §c[Mythical]\n§7§oИзмельчённый
 item.arx:plumbium=§r§fСвинцовиум §b[Rare]\n§7§oИзмельчённый в ступке свинец
 
 
-item.arx:archilight=§r§fАрхисвет §c[Mythical]\n§eЯркость 100Ũ\n§7§oЭкипируется в слот амулета
-item.arx:belt_lamp=§r§fМышесвет §e[Legendary]\n§eЯркость 67Ũ\n§7§oЭкипируется в слот амулета
-item.arx:brightmouse=§r§fЯркомышь §c[Mythical]\n§eЯркость 93Ũ\n§7§oЭкипируется в слот амулета
-item.arx:firefly_belt_lamp=§r§fСветлячок §c[Mythical]\n§eЯркость 93Ũ\n§7§oЭкипируется в слот амулета
-item.arx:mechanic_belt_lamp=§r§fОгнёвка §g[Epic]\n§eЯркость 60Ũ\n§7§oЭкипируется в слот амулета
-item.arx:magilight=§r§fМагисвет §g[Epic]\n§eЯркость 60Ũ\n§7§oЭкипируется в слот амулета
+item.arx:archilight=§r§fАрхисвет §c[Mythical]\n§eЯркость 100%\n§7§oЭкипируется в слот амулета
+item.arx:belt_lamp=§r§fМышесвет §e[Legendary]\n§eЯркость 67%\n§7§oЭкипируется в слот амулета
+item.arx:brightmouse=§r§fЯркомышь §c[Mythical]\n§eЯркость 93%\n§7§oЭкипируется в слот амулета
+item.arx:firefly_belt_lamp=§r§fСветлячок §c[Mythical]\n§eЯркость 93%\n§7§oЭкипируется в слот амулета
+item.arx:mechanic_belt_lamp=§r§fОгнёвка §g[Epic]\n§eЯркость 60%\n§7§oЭкипируется в слот амулета
+item.arx:magilight=§r§fМагисвет §g[Epic]\n§eЯркость 60%\n§7§oЭкипируется в слот амулета
 
 
 item.arx:ring_aluminum__empty=§r§fАлюминиевая колечная оправа §a[Uncommon]
 item.arx:ring_aluminum_aquamarine=§r§fАлюминиевое кольцо с аквамарином §a[Uncommon]\n§o§7+1 дальность заклинаний
 item.arx:ring_aluminum_beryl=§r§fАлюминиевое кольцо с бериллом §a[Uncommon]\n§o§7+0.3 маны в секунду
-item.arx:ring_aluminum_chrysolite=§r§fАлюминиевое кольцо с хризолитом §a[Uncommon]\n§o§7+5Ũ скорость бега
+item.arx:ring_aluminum_chrysolite=§r§fАлюминиевое кольцо с хризолитом §a[Uncommon]\n§o§7+5% скорость бега
 item.arx:ring_aluminum_cornelian=§r§fАлюминиевое кольцо с сердоликом §a[Uncommon]\n§o§7+1 переносимый вес
 item.arx:ring_aluminum_sapphire=§r§fАлюминиевое кольцо с сапфиром §a[Uncommon]\n§o§7+5 к максимальной мане
 item.arx:ring_aluminum_topaz=§r§fАлюминиевое кольцо с топазом §a[Uncommon]\n§o§7Выстрелы чуть-чуть точнее и дальше
-item.arx:ring_aluminum_zircon=§r§fАлюминиевое кольцо с цирконом §a[Uncommon]\n§o§7+5Ũ к получаемому опыту
-item.arx:ring_aluminum_amethyst=§r§fКольцо гладиатора §a[Uncommon]\n§o§7Если ваша сила выше 1,\nто она будет снижена до 1
+item.arx:ring_aluminum_zircon=§r§fАлюминиевое кольцо с цирконом §a[Uncommon]\n§o§7+5% к получаемому опыту
+item.arx:ring_aluminum_amethyst=§r§fКольцо гладиатора §a[Uncommon]\n§o§7Если ваша сила выше 0.5,\nто она будет снижена до 0.5
 
 item.arx:ring_gold__empty=§r§fЗолотая колечная оправа §b[Rare]
 item.arx:ring_gold_aquamarine=§r§fЗолотое кольцо с аквамарином §b[Rare]\n§o§7+2 дальность заклинаний
 item.arx:ring_gold_beryl=§r§fЗолотое кольцо с бериллом §b[Rare]\n§o§7+0.8 маны в секунду
-item.arx:ring_gold_chrysolite=§r§fЗолотое кольцо с хризолитом §b[Rare]\n§o§7+10Ũ скорость бега
+item.arx:ring_gold_chrysolite=§r§fЗолотое кольцо с хризолитом §b[Rare]\n§o§7+10% скорость бега
 item.arx:ring_gold_cornelian=§r§fЗолотое кольцо с сердоликом §b[Rare]\n§o§7+2 переносимый вес
 item.arx:ring_gold_ruby=§r§fЗолотое кольцо с рубином §b[Rare]\n§o§7+1 базовый урон
 item.arx:ring_gold_sapphire=§r§fЗолотое кольцо с сапфиром §b[Rare]\n§o§7+10 к максимальной мане
 item.arx:ring_gold_topaz=§r§fЗолотое кольцо с топазом §b[Rare]\n§o§7Выстрелы немного точнее и дальше
-item.arx:ring_gold_zircon=§r§fЗолотое кольцо с цирконом §b[Rare]\n§o§7+10Ũ к получаемому опыту
+item.arx:ring_gold_zircon=§r§fЗолотое кольцо с цирконом §b[Rare]\n§o§7+10% к получаемому опыту
 
 item.arx:ring_naginitis__empty=§r§fНагинитовая колечная оправа §e[Legendary]
 item.arx:ring_naginitis_aquamarine=§r§fНагинитовое кольцо с аквамарином §e[Legendary]\n§o§7+3 дальность заклинаний
 item.arx:ring_naginitis_beryl=§r§fНагинитовое кольцо с бериллом §e[Legendary]\n§o§7+1.5 маны в секунду
-item.arx:ring_naginitis_chrysolite=§r§fНагинитовое кольцо с хризолитом §e[Legendary]\n§o§7+20Ũ скорость бега
+item.arx:ring_naginitis_chrysolite=§r§fНагинитовое кольцо с хризолитом §e[Legendary]\n§o§7+20% скорость бега
 item.arx:ring_naginitis_cornelian=§r§fНагинитовое кольцо с сердоликом §e[Legendary]\n§o§7+3 переносимый вес
 item.arx:ring_naginitis_olivine=§r§fНагинитовое кольцо с оливином §e[Legendary]\n§o§7+1 прыжок
 item.arx:ring_naginitis_ruby=§r§fНагинитовое кольцо с рубином §e[Legendary]\n§o§7+2 базовый урон
 item.arx:ring_naginitis_sapphire=§r§fНагинитовое кольцо с сапфиром §e[Legendary]\n§o§7+20 к максимальной мане
 item.arx:ring_naginitis_topaz=§r§fНагинитовое кольцо с топазом §e[Legendary]\n§o§7Выстрелы заметно точнее и дальше
-item.arx:ring_naginitis_zircon=§r§fНагинитовое кольцо с цирконом §e[Legendary]\n§o§7+20Ũ к получаемому опыту
+item.arx:ring_naginitis_zircon=§r§fНагинитовое кольцо с цирконом §e[Legendary]\n§o§7+20% к получаемому опыту
 
 item.arx:ring_caryite__empty=§r§fКариитовая колечная оправа §c[Mythical]
 item.arx:ring_caryite_aquamarine=§r§fКариитовое кольцо с аквамарином §c[Mythical]\n§o§7+4 дальность заклинаний
 item.arx:ring_caryite_beryl=§r§fКариитовое кольцо с бериллом §c[Mythical]\n§o§7+2.5 маны в секунду
-item.arx:ring_caryite_chrysolite=§r§fКариитовое кольцо с хризолитом §c[Mythical]\n§o§7+30Ũ скорость бега
+item.arx:ring_caryite_chrysolite=§r§fКариитовое кольцо с хризолитом §c[Mythical]\n§o§7+30% скорость бега
 item.arx:ring_caryite_cornelian=§r§fКариитовое кольцо с сердоликом §c[Mythical]\n§o§7+4 переносимый вес
 item.arx:ring_caryite_ruby=§r§fКариитовое кольцо с рубином §c[Mythical]\n§o§7+3 базовый урон
 item.arx:ring_caryite_sapphire=§r§fКариитовое кольцо с сапфиром §c[Mythical]\n§o§7+30 к максимальной мане
-item.arx:ring_caryite_zircon=§r§fКариитовое кольцо с цирконом §c[Mythical]\n§o§7+30Ũ к получаемому опыту
+item.arx:ring_caryite_zircon=§r§fКариитовое кольцо с цирконом §c[Mythical]\n§o§7+30% к получаемому опыту
 item.arx:ring_caryite_topaz=§r§fКариитовое кольцо с топазом §c[Mythical]\n§o§7Выстрелы ощутимо точнее и дальше
 
 item.arx:ring_malafiotironite__empty=§r§fМалафиотиронитовая колечная оправа §c[Mythical+]
 item.arx:ring_malafiotironite_aquamarine=§r§fМалафиотиронитовое кольцо с аквамарином §c[Mythical+]\n§o§7+5 дальность заклинаний
 item.arx:ring_malafiotironite_beryl=§r§fМалафиотиронитовое кольцо с бериллом §c[Mythical+]\n§o§7+3.8 маны в секунду
 item.arx:ring_malafiotironite_sapphire=§r§fМалафиотиронитовое кольцо с сапфиром §c[Mythical+]\n§o§7+40 к максимальной мане
-item.arx:ring_malafiotironite_zircon=§r§fМалафиотиронитовое кольцо с цирконом §c[Mythical+]\n§o§7+40Ũ к получаемому опыту
+item.arx:ring_malafiotironite_zircon=§r§fМалафиотиронитовое кольцо с цирконом §c[Mythical+]\n§o§7+40% к получаемому опыту
 item.arx:ring_toliriite__empty=§r§fТолириитовая колечная оправа §c[Mythical+]
-item.arx:ring_toliriite_chrysolite=§r§fТолириитовая кольцо с хризолитом §c[Mythical+]\n§o§7+40Ũ скорость бега
+item.arx:ring_toliriite_chrysolite=§r§fТолириитовая кольцо с хризолитом §c[Mythical+]\n§o§7+40% скорость бега
 item.arx:ring_toliriite_cornelian=§r§fТолириитовая кольцо с сердоликом §c[Mythical+]\n§o§7+5 переносимый вес
 item.arx:ring_toliriite_olivine=§r§fТолириитовая кольцо с оливином §c[Mythical+]\n§o§7+2 прыжок
 item.arx:ring_toliriite_ruby=§r§fТолириитовая кольцо с рубином §c[Mythical+]\n§o§7+4 базовый урон
@@ -1548,19 +1548,19 @@ item.arx:ring_toliriite_topaz=§r§fТолириитовая кольцо с т�
 item.arx:ring_lamenite__empty=§r§fЛаменитовая колечная оправа §c[Mythical++]
 item.arx:ring_lamenite_aquamarine=§r§fЛаменитовое кольцо с аквамарином §c[Mythical++]\n§o§7+6 дальность заклинаний
 item.arx:ring_lamenite_beryl=§r§fЛаменитовое кольцо с бериллом §c[Mythical++]\n§o§7+5 маны в секунду
-item.arx:ring_lamenite_chrysolite=§r§fЛаменитовое кольцо с хризолитом §c[Mythical++]\n§o§7+50Ũ скорость бега
+item.arx:ring_lamenite_chrysolite=§r§fЛаменитовое кольцо с хризолитом §c[Mythical++]\n§o§7+50% скорость бега
 item.arx:ring_lamenite_cornelian=§r§fЛаменитовое кольцо с сердоликом §c[Mythical++]\n§o§7+6 переносимый вес
 item.arx:ring_lamenite_olivine=§r§fЛаменитовое кольцо с оливином §c[Mythical++]\n§o§7+3 прыжок
 item.arx:ring_lamenite_ruby=§r§fЛаменитовое кольцо с рубином §c[Mythical++]\n§o§7+5 базовый урон
 item.arx:ring_lamenite_sapphire=§r§fЛаменитовое кольцо с сапфиром §c[Mythical++]\n§o§7+50 к максимальной мане
 item.arx:ring_lamenite_topaz=§r§fЛаменитовое кольцо с топазом §c[Mythical++]\n§o§7Выстрелы колоссально точнее и дальше
-item.arx:ring_lamenite_zircon=§r§fЛаменитовое кольцо с цирконом §c[Mythical++]\n§o§7+50Ũ к получаемому опыту
+item.arx:ring_lamenite_zircon=§r§fЛаменитовое кольцо с цирконом §c[Mythical++]\n§o§7+50% к получаемому опыту
 
 
 item.arx:crystal_of_durability=§r§fКристалл стойкости §g[Epic]\n§7§oПри следующем нокауте вы не получите стресс
 item.arx:crystal_of_mob_calmness=§r§fКристалл щита §g[Epic]\n§7§oПри окончании следующего нокаута вы получите эффект защиты на 1 минуту
 item.arx:crystal_of_return=§r§fКристалл второй жизни §e[Legendary]\n§7§oЕсли вас добьют, когда вы будете в нокауте, \nвы не умрете, а снова отправитесь в нокаут. \nРасходуется при любом нокауте и срабатывает только один раз за нокаут.
-item.arx:crystal_of_swift_respawn=§r§fКристалл быстрого возрождения §g[Epic]\n§7§oПри следующем нокауте вы придёте в себя на 50Ũ быстрее
+item.arx:crystal_of_swift_respawn=§r§fКристалл быстрого возрождения §g[Epic]\n§7§oПри следующем нокауте вы придёте в себя на 50% быстрее
 
 
 item.arx:amul_dash=§r§fАмулет уклонения §e[Legendary]\n§o§7При получении урона вы совершаете небольшой рывок в случайном направлении

@@ -212,7 +212,6 @@ export class SB {
             doBlockTypeExists(type) {
                 if (typeof type === 'string') return !!BlockTypes.get(type)
                 else return true
-
             },
 
             /**
@@ -246,7 +245,8 @@ export class SB {
  */
 
 /**
- * The core part of SB. Allows to iterate blocks array
+ * Allows to iterate blocks array: for await (const block of new BlocksMegaArray(...)) {...}
+ * Guarantees that the blocks will be loaded
  */
 export class BlocksMegaArray {
     static instancesCreated = 0

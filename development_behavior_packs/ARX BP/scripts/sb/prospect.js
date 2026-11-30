@@ -20,25 +20,40 @@ class Prospector {
         '+': [[0, 1], [1, 0], [0, -1], [-1, 0]],
         '*': [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]]
     }
+    static circleLength = Math.PI * 2
     static api = {
         /**
          * @param {Dimension} dimension
          * @param {import("@minecraft/server").Vector3} from 
          * @param {ProspectorFindOptions} find 
          */
-        // prospect: async (dimension, from, find) => {
-        //     while (true) {
-        //         let currentPosition = {}
+        prospect: async (dimension, from, find) => {
+            while (true) {
+                let currentPosition = {}
 
-        //         if (dimension.isChunkLoaded())
-        //     }
-        // },
+                if (dimension.isChunkLoaded()) {}
+            }
+        },
 
         private: {
             summonRay: () => {
                 this
             }
         }
+    }
+    static Ray = class {
+        constructor(dimension, startingPosition, directionXZ, step) {
+            this.id = Date.now() + '-' + Prospector.Ray.numOfRaysCreated++
+            this.currentPosition = startingPosition
+        }
+
+        static numOfRaysCreated = 0
+
+        getPosition() {}
+
+        kill() {}
+
+        async prospectPosition() {}
     }
 }
 

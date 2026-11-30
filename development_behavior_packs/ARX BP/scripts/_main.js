@@ -50,7 +50,6 @@ import { playSound } from "./arxLib/audio"
 import { random } from "./arxLib/random"
 import { bannedItems } from "./items/banned"
 import { Cache } from "./arxLib/cache"
-import { strengthRingsList } from "./items/lists"
 import { sPerm } from "./arxLib/shortcuts"
 import { RLE, BWT, str2obj } from "./arxLib/converters"
 import { ACSS } from "./sb/acss"
@@ -58,6 +57,8 @@ import { CustomForm, ObservableString } from "@minecraft/server-ui"
 import { acssStorage } from "./sb/acssStorage"
 import { NPCManager } from "./npcManager"
 import { arxSettings } from "./info/arxSettings"
+import { EffectsStacker } from "./effectStacker"
+import { infoAboutStats } from "./info/infoAboutStats"
 
 /**
  * Type of Arx release
@@ -239,80 +240,6 @@ export function generateGrass(vector3, dimension) {
     currentBlock.setType(blockIdToPaste)
 }
 
-/**
- * @param {Player} player 
- * @returns {number}
- */
-function calculateStrength(player) {
-    let basicStrength = 0.5
-
-    // Rings
-    const feetItemId = getItem(player, 'feet')?.typeId
-    const legsItemId = getItem(player, 'legs')?.typeId
-    const offhandItemId = getItem(player, 'offhand')?.typeId
-
-    if (feetItemId in strengthRingsList) basicStrength += strengthRingsList[feetItemId]
-    if (offhandItemId in strengthRingsList) basicStrength += strengthRingsList[offhandItemId]
-
-    switch (legsItemId) {
-        case 'arx:durasteel_bracers': basicStrength += 1; break;
-        case 'arx:amul_bloody_circle': basicStrength += 0.5; break;
-        case 'arx:amul_essence_of_vicious_demon': basicStrength += 3; break;
-
-        case 'arx:big_bag': basicStrength -= 8; break;
-        case 'arx:default_bag': basicStrength -= 4; break;
-        case 'arx:mini_bag': basicStrength -= 1; break;
-    }
-
-    // Skill
-    basicStrength += (XP.getLevel(player, 'strength') / 2)
-
-    // Traits
-    if (checkForTrait(player, 'loner')) {
-        const playersNearLoner = world.getPlayers({ location: player.location, maxDistance: 8 })
-        if (playersNearLoner.length > 1) basicStrength -= 0.5
-        else basicStrength += 0.5
-    }
-
-    // Knockout
-    if (player.getProperty('arx:is_knocked')) basicStrength -= 999
-
-    // No character
-    if (!gDP(player, 'hasRegisteredCharacter')) basicStrength -= 999
-
-    // Увеличение от бонуса фиоликса
-    if (gDP(player, 'statsBonusByFiolix') > 0) basicStrength += 2
-
-    // Воздействие стресса
-    switch (gDP(player, 'stressLevel')) {
-        case 4: basicStrength -= checkForTrait(player, 'conscious') ? 3 : 4; break
-        case 3: basicStrength -= 2; break
-        case 2: basicStrength -= 1; break
-        case -2: basicStrength += 1; break
-        case -3: basicStrength += 2; break
-        case -4: basicStrength += 3; break
-    }
-
-    // Штрафовое срезание от перегруза
-    const overLoading = gDP(player, 'overLoading', 0)
-    if (overLoading > 0) basicStrength -= (overLoading * 3)
-
-    // Gladiator ring
-    const gladiatorRingId = 'arx:ring_aluminum_amethyst'
-    if ((feetItemId === gladiatorRingId || offhandItemId === gladiatorRingId) && basicStrength > 1) basicStrength = 1
-
-    // Штраф от запрета атаки
-    if (player.getDynamicProperty("prohibit_damage") > 0) basicStrength -= 99999
-
-    // Штрафовое срезание от отката
-    basicStrength -= Math.ceil(player.getDynamicProperty("attackCD") / 20) * 4
-
-    // Записывание в DP
-    sDP(player, 'basicStrength', basicStrength)
-
-    return basicStrength
-}
-
 const healthComponentCache = new Cache()
 // Intercept damage
 world.beforeEvents.entityHurt.subscribe((event) => {
@@ -333,7 +260,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
     // === Edit damage ===
     if (damager?.typeId === 'minecraft:player') {
-        dmg += calculateStrength(damager)
+        dmg += EffectsStacker.get('basicStrength').count(damager)
     }
 
     const healthAfterModification = healthBefore - dmg
@@ -503,13 +430,6 @@ world.afterEvents.playerBreakBlock.subscribe((breakEvent) => {
     breakEvent.player.runCommand("scoreboard players add @s count_broken_blocks 1")
 })
 
-// Функция поднятия игрока. Не имеет встроенных проверок, только выполняет задачу
-function pickUpPlayer(initiator, playerToPickUp) {
-    playerToPickUp.runCommand(`ride @s start_riding "${initiator?.name}" teleport_rider`)
-    playerToPickUp.runCommand('event entity @s arx:enter_knockout')
-    initiator.runCommand('playanimation @s animation.player.pick_up_knocked_player')
-}
-
 /**
  * Вычисляет расстояние между двумя сущностями
  * @param {Entity} entity1 - Первая сущность
@@ -539,17 +459,24 @@ world.afterEvents.playerInteractWithEntity.subscribe(async (interactEvent) => {
             UI.dynamicActionFormData(self, {
                 pickUp: {
                     exe: async () => {
-                        if (await isPlayerCompletelyLoaded(target)) {
-                            const mainhandItem = getItem(target, 'mainhand')
-
-                            if (!mainhandItem?.getTags().includes('is_weapon')) pickUpPlayer(self, target)
-                            else {
-                                self.sendMessage(`Can't pick up a player when he is holding a weapon`)
-                            }
-                        }
-                        else {
+                        if (!(await isPlayerCompletelyLoaded(target))) {
                             self.sendMessage(`${target.getDynamicProperty('name')} is not fully loaded yet...`)
+                            return
                         }
+
+                        if (getItem(target, 'mainhand')?.getTags().includes('is_weapon')) {
+                            self.sendMessage("Can't pick up a player when he is holding a weapon")
+                            return
+                        }
+
+                        if (getDistanceBetween(target, self) > 2) {
+                            self.sendMessage("Can't reach a player")
+                            return
+                        }
+
+                        target.runCommand(`ride @s start_riding "${self.name}" teleport_rider`)
+                        target.runCommand('event entity @s arx:enter_knockout')
+                        self.runCommand('playanimation @s animation.player.pick_up_knocked_player')
                     },
                     icon: "textures/ui/player_interaction/pick_up",
                 },
@@ -590,6 +517,9 @@ world.afterEvents.playerInteractWithEntity.subscribe(async (interactEvent) => {
 export const customDimensionIds = [
     'arx:guide_realm'
 ]
+
+/** A memory to use in eval-like commnands */
+export const memory = {}
 
 // При запуске мира
 system.beforeEvents.startup.subscribe(initEvent => {
@@ -1037,6 +967,20 @@ system.beforeEvents.startup.subscribe(initEvent => {
         origin => {
             const player = origin.initiator ?? origin.sourceEntity
             system.run(() => arxSettings(player))
+        }
+    )
+
+    // Stats
+    ccr.registerCommand(
+        {
+            name: 'arx:stats',
+            description: 'View your stats',
+            permissionLevel: CommandPermissionLevel.Any,
+            cheatsRequired: false,
+        },
+        origin => {
+            const player = origin.initiator ?? origin.sourceEntity
+            system.run(() => infoAboutStats(player))
         }
     )
 
