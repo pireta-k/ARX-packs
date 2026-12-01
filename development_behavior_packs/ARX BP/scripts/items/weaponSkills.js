@@ -1,414 +1,287 @@
-import { system, EntityComponentTypes, EquipmentSlot } from "@minecraft/server"
-import { ActionFormData } from "@minecraft/server-ui"
+import { system, EntityComponentTypes, EquipmentSlot, ItemStack, Player, Container } from "@minecraft/server"
+import { ActionFormData, CustomForm, ObservableBoolean } from "@minecraft/server-ui"
 import { gDP, sDP } from "../arxLib/dp"
 import { getItem } from "./getItem"
-import { fl } from "../lang/fetchLocalization"
-
-/** id → опции. legendary — ролл/оформление. instant + onUse — сразу при выборе, не в abilities */
-export const WEAPON_SKILLS = {
-    damage: {},
-    handy: {},
-    balanced: {},
-    painful: {},
-    massive: {},
-    repair: {
-        instant: true,
-        onUse: (_player, item) => { item.damage = 0 },
-    },
-    rat_slayer: {},
-    soul_stealer: {},
-    training: {},
-    poisoned: {},
-    destructive: {},
-    explosive: { legendary: true },
-    obsessive: { legendary: true },
-}
-
-const LEGENDARY_ROLL_CHANCE = 0.1
-
-/** Команда для выбора навыка (регистрируется в _main.js) */
-export const WEAPON_SKILL_COMMAND = 'arx:weapon'
-
-/** В lore предметов текст по умолчанию курсивный — §r в начале строки отключает наклон */
-function loreLine(text) {
-    return text.startsWith('§r') ? text : '§r' + text
-}
-
-function isLegendarySkill(skillId) {
-    return !!WEAPON_SKILLS[skillId]?.legendary
-}
-
-function getWeaponAbilities(item) {
-    const raw = gDP(item, 'abilities', []) || []
-    const abilities = [...new Set(raw.filter(id => WEAPON_SKILLS[id] && !WEAPON_SKILLS[id].instant))]
-    if (JSON.stringify(raw) !== JSON.stringify(abilities)) {
-        sDP(item, 'abilities', abilities)
-    }
-    return abilities
-}
-
-function getSkillName(skillId, player) {
-    const key = `weapon_skill.${skillId}.name`
-    return fl(player, key)
-}
-
-function getSkillDescription(skillId, player) {
-    const key = `weapon_skill.${skillId}.description`
-    return fl(player, key)
-}
-
-function pickRandomSkill(legendary, owned, exclude = []) {
-    const blocked = new Set([...owned, ...exclude])
-    const pool = Object.keys(WEAPON_SKILLS).filter(id => !!WEAPON_SKILLS[id].legendary === legendary && !blocked.has(id))
-    if (!pool.length) return null
-    return pool[Math.floor(Math.random() * pool.length)]
-}
-
-function formatSkillNameLine(player, skillId, forLore = false) {
-    const name = getSkillName(skillId, player)
-    const nameColor = forLore ? '§f' : '§8'
-    if (isLegendarySkill(skillId)) {
-        const label = fl(player, 'weapon_skill.rarity.legendary')
-        return `§v◆ §c§l[${label}]§r§v ${name} ◆`
-    }
-    return `§3◆ ${nameColor}${name}§3 ◆`
-}
-
-function formatSkillDescriptionLine(description, forLore = false) {
-    const descColor = forLore ? '§f' : '§8'
-    return `§r${descColor}§o${description}`
-}
-
-function formatOfferButton(player, skillId) {
-    const description = getSkillDescription(skillId, player)
-    const nameLine = formatSkillNameLine(player, skillId)
-    if (isLegendarySkill(skillId)) {
-        return `${nameLine}§8\n${formatSkillDescriptionLine(description)}`
-    }
-    return `${nameLine}\n${formatSkillDescriptionLine(description)}`
-}
-
-export function isWeapon(item) {
-    return item?.getTags().includes('is_weapon') ?? false
-}
-
-export function isRegisteredWeapon(item) {
-    return !!gDP(item, 'everHolded')
-}
-
-/** Базовый XP на первый уровень (было 20; ÷4 — уровни в 4 раза быстрее) */
-const WEAPON_XP_PER_LEVEL_BASE = 5
-
-/** XP required to go from level N to N+1 */
-export function xpRequiredForLevel(level) {
-    return WEAPON_XP_PER_LEVEL_BASE * Math.pow(2, level)
-}
-
-/** Total XP needed to reach level L from 0 */
-export function totalXpForLevel(level) {
-    if (level <= 0) return 0
-    let sum = 0
-    for (let i = 0; i < level; i++) sum += xpRequiredForLevel(i)
-    return sum
-}
-
-export function getLevelFromXp(xp) {
-    let level = 0
-    while (xp >= totalXpForLevel(level + 1)) level++
-    return level
-}
-
-export function getXpProgress(xp) {
-    const level = getLevelFromXp(xp)
-    const intoLevel = xp - totalXpForLevel(level)
-    const forNext = xpRequiredForLevel(level)
-    return { level, intoLevel, forNext }
-}
-
-/** Полоска прогресса в стиле skillsOperations.getSkillsData (без числа XP) */
-export function buildXpProgressBar(progressPercent) {
-    const symb = 'I'
-    const lineLength = 25
-    const progressClamped = Math.max(0, Math.min(100, progressPercent))
-    const lengthDone = Math.max(0, Math.min(lineLength, Math.floor(lineLength * progressClamped / 100)))
-    const lengthUndone = Math.max(0, lineLength - lengthDone)
-    return loreLine('[§a' + symb.repeat(lengthDone) + `§l${symb}§r§f` + symb.repeat(lengthUndone) + '§f]')
-}
-
-export function writeItemToMainhand(player, item) {
-    system.run(() => {
-        const equippable = player.getComponent(EntityComponentTypes.Equippable)
-        if (equippable) equippable.setEquipment(EquipmentSlot.Mainhand, item)
-    })
-}
-
-export function writeItemToSlot(player, item, slot) {
-    system.run(() => {
-        if (slot === undefined) {
-            const equippable = player.getComponent(EntityComponentTypes.Equippable)
-            if (equippable) equippable.setEquipment(EquipmentSlot.Mainhand, item)
-            return
-        }
-        const inv = player.getComponent('minecraft:inventory')?.container
-        if (inv) inv.setItem(slot, item)
-    })
-}
-
-export function buildWeaponLore(item, crafterName, player) {
-    const madeBy = crafterName ?? gDP(item, 'madeBy', 'Unknown')
-    const xp = gDP(item, 'xp', 0) || 0
-    const { level, intoLevel, forNext } = getXpProgress(xp)
-    const progressPercent = forNext > 0 ? (intoLevel / forNext) * 100 : 100
-
-    const lines = [
-        loreLine(`§e§l${fl(player, 'weapon_skill.ui.level', [level])}`),
-        buildXpProgressBar(progressPercent),
-    ]
-    if (gDP(item, 'pendingUpgrades', 0) > 0) {
-        lines.push(loreLine(`§e§l! §r§e${fl(player, 'weapon_skill.ui.upgrade_available', [WEAPON_SKILL_COMMAND])}`))
-    }
-
-    const abilities = getWeaponAbilities(item)
-    if (abilities.length > 0) {
-        lines.push(loreLine(''))
-        for (const id of abilities) {
-            const description = getSkillDescription(id, player)
-            const nameLine = formatSkillNameLine(player, id, true)
-            lines.push(loreLine(isLegendarySkill(id) ? `${nameLine}§f` : nameLine))
-            lines.push(loreLine(formatSkillDescriptionLine(description, true)))
-        }
-    }
-
-    lines.push(loreLine(''))
-    lines.push(loreLine(`§f§o${fl(player, 'weapon_skill.ui.made_by', [madeBy])}`))
-    return lines
-}
-
-export function refreshWeaponLore(item, crafterName, player) {
-    item.setLore(buildWeaponLore(item, crafterName, player))
-}
-
-export function pickTwoRandomSkills(ownedIds) {
-    const owned = new Set(ownedIds || [])
-    const picks = []
-
-    for (let i = 0; i < 2; i++) {
-        const wantLegendary = Math.random() < LEGENDARY_ROLL_CHANCE
-        let id = pickRandomSkill(wantLegendary, owned, picks)
-        if (!id) id = pickRandomSkill(!wantLegendary, owned, picks)
-        if (id) picks.push(id)
-    }
-
-    return picks
-}
-
-/** Текущая пара навыков на выбор — хранится на предмете, не перероллится при открытии меню */
-function getValidPendingOffers(item) {
-    const owned = new Set(getWeaponAbilities(item))
-    const raw = gDP(item, 'pendingOffers', []) || []
-    return raw.filter(id => WEAPON_SKILLS[id] && !owned.has(id))
-}
-
-function rollAndStorePendingOffers(item) {
-    const offers = pickTwoRandomSkills(getWeaponAbilities(item))
-    sDP(item, 'pendingOffers', offers)
-    return offers
-}
-
-/** Вернуть сохранённые офферы или один раз сгенерировать и записать на предмет */
-function ensurePendingOffers(item) {
-    const offers = getValidPendingOffers(item)
-    if (offers.length > 0) {
-        if (JSON.stringify(offers) !== JSON.stringify(gDP(item, 'pendingOffers', []))) {
-            sDP(item, 'pendingOffers', offers)
-        }
-        return offers
-    }
-    return rollAndStorePendingOffers(item)
-}
-
-function clearPendingOffers(item) {
-    sDP(item, 'pendingOffers', undefined)
-}
-
-function showWeaponSkillForm(player, item, offers) {
-    if (!offers?.length) return
-    const pendingUpgrades = gDP(item, 'pendingUpgrades', 0)
-
-    let body = `§3${fl(player, 'weapon_skill.ui.form_header')}§8:`
-    body += `\n§7${fl(player, 'weapon_skill.ui.form_choose_one')}\n`
-    if (pendingUpgrades > 1) {
-        body += `\n§8• §7${fl(player, 'weapon_skill.ui.form_stored_upgrades', [pendingUpgrades])}`
-    }
-
-    const form = new ActionFormData()
-        .title(`§3${fl(player, 'weapon_skill.ui.form_title')}`)
-        .body(body)
-
-    for (const id of offers) {
-        form.button(formatOfferButton(player, id))
-    }
-
-    form.show(player).then(response => {
-        if (response.canceled || response.selection === undefined) return
-        applySkillChoice(player, item, response.selection, offers)
-    })
-}
-
-function applySkillChoice(player, item, selectionIndex, offers) {
-    const skillId = offers[selectionIndex]
-    if (!skillId) return
-
-    const def = WEAPON_SKILLS[skillId]
-    if (def?.instant) {
-        def.onUse?.(player, item)
-    } else {
-        const abilities = [...getWeaponAbilities(item)]
-        if (!abilities.includes(skillId)) abilities.push(skillId)
-        sDP(item, 'abilities', abilities)
-    }
-
-    let remainingPicks = gDP(item, 'pendingUpgrades', 0) - 1
-    if (remainingPicks < 0) remainingPicks = 0
-
-    if (remainingPicks > 0) {
-        const nextOffers = rollAndStorePendingOffers(item)
-        if (nextOffers.length === 0) remainingPicks = 0
-    } else {
-        clearPendingOffers(item)
-    }
-
-    sDP(item, 'pendingUpgrades', remainingPicks)
-    sDP(item, 'upgradePending', remainingPicks > 0)
-    refreshWeaponLore(item, undefined, player)
-    writeItemToMainhand(player, item)
-
-    if (remainingPicks > 0) {
-        notifyWeaponUpgradeAvailable(player, remainingPicks)
-    }
-    player.sendMessage(fl(player, 'weapon_skill.ui.skill_selected'))
-}
-
-function notifyWeaponUpgradeAvailable(player, remainingPicks = 1) {
-    const cmd = WEAPON_SKILL_COMMAND
-    if (remainingPicks > 1) {
-        player.sendMessage(fl(player, 'weapon_skill.ui.upgrade_available_many', [remainingPicks, cmd]))
-    } else {
-        player.sendMessage(fl(player, 'weapon_skill.ui.upgrade_available_one', [cmd]))
-    }
-}
-
-function enqueueSkillPicks(player, item, slot, levelsGained) {
-    if (levelsGained <= 0) return
-
-    const remainingPicks = (gDP(item, 'pendingUpgrades', 0) || 0) + levelsGained
-
-    let offers = getValidPendingOffers(item)
-    if (offers.length === 0) {
-        offers = rollAndStorePendingOffers(item)
-    }
-    if (offers.length === 0) {
-        player.sendMessage(fl(player, 'weapon_skill.ui.all_skills_learned'))
-        return
-    }
-
-    sDP(item, 'pendingUpgrades', remainingPicks)
-    sDP(item, 'upgradePending', true)
-    refreshWeaponLore(item, undefined, player)
-    writeItemToSlot(player, item, slot)
-    notifyWeaponUpgradeAvailable(player, remainingPicks)
-}
-
-export function addWeaponXp(player, item, amount, slot) {
-    if (amount <= 0) return
-    if (player.getGameMode() === 'Creative' || player.getGameMode() === 'Spectator') return
-    if (!isWeapon(item) || !isRegisteredWeapon(item)) return
-
-    const oldXp = gDP(item, 'xp', 0) || 0
-    const oldLevel = getLevelFromXp(oldXp)
-    const newXp = oldXp + amount
-    const newLevel = getLevelFromXp(newXp)
-
-    sDP(item, 'xp', newXp)
-    sDP(item, 'level', newLevel)
-
-    const levelsGained = newLevel - oldLevel
-    if (levelsGained > 0) {
-        enqueueSkillPicks(player, item, slot, levelsGained)
-    } else {
-        refreshWeaponLore(item, undefined, player)
-        writeItemToSlot(player, item, slot)
-    }
-}
-
-export function grantWeaponXpFromDamage(player, damage) {
-    if (damage <= 0) return
-    const item = getItem(player, 'mainhand')
-    if (!isWeapon(item) || !isRegisteredWeapon(item)) return
-    addWeaponXp(player, item, damage / 5, undefined)
-}
-
-export function grantWeaponXpFromMana(player, manaSpent) {
-    if (manaSpent <= 0) return
-    const item = getItem(player, 'mainhand')
-    if (!isWeapon(item) || !isRegisteredWeapon(item)) return
-    addWeaponXp(player, item, manaSpent / 10, undefined)
-}
+import { fl, sl } from "../lang/fetchLocalization"
+import { obj2str } from "../arxLib/converters"
 
 /**
- * @returns {'opened' | 'no_pending' | 'wrong_item' | 'all_skills_taken'}
+ * @typedef WeaponSkill
+ * @prop {(data: WeaponSkillData) => void} [onPickSkill] - run instantly after a player picked this weapon
+ * @prop {(data: WeaponSkillData) => void} [onAttack] - run when the sword bearer attacks
+ * @prop {(data: WeaponSkillData) => void} [onBlock] - run when the sword bearer blocks
+ * @prop {boolean} [legendary] - rarity
+ * 
+ * @typedef WeaponSkillData
+ * @prop {ItemStack} item
+ * @prop {Player} p
+ * 
+ * @typedef SmithData
+ * @prop {number} [smithId] - only if a smith is a player
+ * @prop {string} smithName
+ * @prop {boolean} showAuthor
+ * 
+ * @typedef {keyof typeof WeaponSkillsSystem.skills} WeaponSkillId
+ * 
+ * @typedef {Record<WeaponSkillId, number>} WeaponSkillsList - skills and their levels. This object records to an item
  */
-export function openWeaponSkillPick(player) {
-    const item = getItem(player, 'mainhand')
-    if (!isWeapon(item) || !isRegisteredWeapon(item)) {
-        player.sendMessage(fl(player, 'weapon_skill.ui.hold_weapon_mainhand'))
-        return 'wrong_item'
+
+
+export class WeaponSkillsSystem {
+    /** 
+     * All the weapon skills
+     * @satisfies {Record<string, WeaponSkill>} 
+     */
+    static skills = {
+        damage: {}, // +0.5 damage
+        handy: {}, // -0.5 weight
+        balanced: {}, // +Speed when holding it
+        painful: {}, // Blind opponent
+        massive: {}, // Slow opponent
+        repair: {}, // Repair this item
+        rat_slayer: {}, // +1 additional damage VS rats
+        training: {}, // +learning speed
+        poisoned: {}, // 10% chance to apply poison
+        destructive: {},
+        soul_stealer: { legendary: true }, // Slightly heals you when dealing damage
+        explosive: { legendary: true },
+        obsessive: { legendary: true },
     }
 
-    const pendingUpgrades = gDP(item, 'pendingUpgrades', 0)
-    if (pendingUpgrades <= 0) {
-        player.sendMessage(fl(player, 'weapon_skill.ui.no_pending_upgrade'))
-        return 'no_pending'
+    static api = {
+        /**
+         * Add weapon skill
+         * @param {WeaponSkillId} skill 
+         */
+        addSkill: (skill, item) => {
+            const skills = this.api.getSkills(item)
+            if (Object.hasOwn(skills, skill)) skills[skill]++
+            else skills[skill] = 1
+            sDP(item, 'skills', skills)
+        },
+
+        /**
+         * Get weapon skills
+         * @param {ItemStack} item 
+         * @returns 
+         */
+        getSkills: (item) => {
+            return gDP(item, 'skills', {})
+        },
+
+        /**
+         * Show UI. Triggers with /weapon command
+         * @param {Player} p 
+         */
+        showUI: (p) => {
+            const form = new CustomForm(p, 'Weapon system')
+            const item = getItem(p, 'mainhand')
+            const hasWeapon = item?.getTags()?.includes('is_weapon')
+
+            if (hasWeapon) {
+                /** @type {SmithData} */
+                const smithData = gDP(item, 'smithData', this.api.private.getSmithData(p))
+
+                if (p.id === smithData.smithId) {
+                    const showSmithNameO = new ObservableBoolean(smithData.showAuthor, { clientWritable: true })
+                    showSmithNameO.subscribe(arg => {
+                        updateSmithNameVisibleO.setData(getUpdateSmithNameVisibleO())
+                        smithData.showAuthor = arg
+                        sDP(item, 'smithData', smithData)
+                    })
+
+                    const getUpdateSmithNameVisibleO = () => showSmithNameO.getData() && this.api.private.getSmithName(p) !== smithData.smithName
+                    const updateSmithNameVisibleO = new ObservableBoolean(getUpdateSmithNameVisibleO())
+
+                    form.label('You crafted this sword')
+                    form.spacer()
+                    form.toggle('Show smith\'s name', showSmithNameO)
+                    form.spacer()
+                    form.button('Update smith\'s name on sword', () => {
+                        smithData.smithName = this.api.private.getSmithName(p)
+                        sDP(item, 'smithData', smithData)
+                        updateSmithNameVisibleO.setData(getUpdateSmithNameVisibleO())
+                    }, { visible: updateSmithNameVisibleO })
+                    form.divider({ visible: updateSmithNameVisibleO })
+                    form.spacer()
+                }
+            }
+            else {
+                form.label('You aren\'t holding a weapon right now')
+                form.divider()
+            }
+
+            form.button('View guide', () => {
+                form.close()
+                this.api.private.showGuide(p)
+            })
+
+            form.show().then(() => {
+                if (hasWeapon) {
+                    this.api.private.saveItemToMainhand(item, p)
+                }
+            })
+        },
+
+        /**
+         * Process an item for a thirst time
+         * @param {ItemStack} item 
+         * @param {Player} p
+         */
+        thirstProcessing: (item, p, slot) => {
+            if (!item.getTags().includes('is_weapon')) return
+            if (gDP(item, 'everHolded')) return
+            sDP(item, 'everHolded', true)
+
+            const container = p.getComponent(EntityComponentTypes.Inventory).container
+            /** @type {SmithData} */
+            const smithData = this.api.private.getSmithData(p)
+            sDP(item, 'smithData', smithData)
+
+            sDP(item, 'xp', 0)
+            sDP(item, 'level', 0)
+            sDP(item, 'availableUpgrades', 0)
+
+
+            this.api.private.saveItemToInventory(item, container, slot)
+        },
+
+        /**
+         * Increase mainhand weapon's XP
+         * Can only work when player is holding the weapon in mainhand
+         * @param {Player} p
+         * @param {ItemStack} item 
+         * @param {number} accrue 100 = 0 -> 1 level
+         */
+        increaseXP: (p, accrue) => {
+            const item = getItem(p, 'mainhand')
+            if (!item || !item?.getTags().includes('is_weapon')) return
+
+            let xp = gDP(item, 'xp', 0)
+            let level = gDP(item, 'level', 0)
+            let availableUpgrades = gDP(item, 'availableUpgrades', 0)
+
+            if (accrue <= 0) return
+
+            // Cut by level
+            accrue /= (1.92 ** level)
+            xp += accrue
+
+            // Check for level upgrade
+            if (xp >= 100) {
+                xp = 0
+                level++
+                availableUpgrades++
+
+                p.sendMessage(`§e${fl(p, 'weapon_skills.on_upgrade.levelup')}§r§f: §a${level}`)
+                sl(p, 'weapon_skills.on_upgrade.pick_upgrades', [availableUpgrades])
+
+                const hasEverUpgradedWeapon = gDP(p, 'hasEverUpgradedWeapon', false)
+                if (!hasEverUpgradedWeapon) {
+                    p.sendMessage(fl(p, 'weapon_skills.on_upgrade.how_to_upgrade'))
+                    sDP(p, 'hasEverUpgradedWeapon', true)
+                }
+            }
+
+            sDP(item, 'xp', xp)
+            sDP(item, 'level', level)
+            sDP(item, 'availableUpgrades', availableUpgrades)
+
+            this.api.private.saveItemToMainhand(item, p)
+        },
+
+        private: {
+            /**
+             * Show an Arx weapon guide to player
+             * @param {Player} p 
+             */
+            showGuide: (p) => {
+                const form = new CustomForm(p, 'Guide on weapon skill system')
+                form.label('BlaBlaBla')
+                form.divider()
+                form.button('Back', () => {
+                    form.close()
+                    this.api.showUI(p)
+                })
+                form.show()
+            },
+
+            /**
+             * Get SmithData
+             * @param {Player} p 
+             * @returns {SmithData}
+             */
+            getSmithData: (p) => {
+                return {
+                    showAuthor: true,
+                    smithId: p.id,
+                    smithName: this.api.private.getSmithName(p),
+                }
+            },
+
+            /**
+             * Create a lore string and assign it to item
+             * @param {ItemStack} item 
+             */
+            createLore(item) {
+                let lore = '§r'
+
+                // XP data
+                const xp = gDP(item, 'xp')
+                const level = gDP(item, 'level')
+                const availableUpgrades = gDP(item, 'availableUpgrades')
+
+                let skillColor
+                if (level <= 1) skillColor = '§7'
+                else if (level <= 3) skillColor = '§a'
+                else if (level <= 5) skillColor = '§b'
+                else if (level <= 7) skillColor = '§g'
+                else if (level <= 9) skillColor = '§e'
+                else if (level <= 11) skillColor = '§c'
+                else skillColor = '§d'
+
+                if (availableUpgrades > 0) {
+                    lore += `\n§a${availableUpgrades}§f skill(s) available\nUse §d/weapon§f to pick a skill\n\n`
+                } 
+                lore += `${skillColor}${level}§f level\n`
+                lore += `§5${Math.floor(xp)}/100 xp gained`
+
+                // Smith data
+                /** @type {SmithData} */
+                const smithData = gDP(item, 'smithData')
+                if (smithData?.showAuthor) {
+                    lore += '\n\n§o'
+                    lore += `Made by ${smithData.smithName}`
+                }
+                if (lore) item.setLore([lore])
+                else item.setLore([])
+            },
+
+            getSmithName: (p) => gDP(p, 'name'),
+
+            /**
+             * Save item to player's mainhand
+             * Creates lore
+             * @param {ItemStack} item 
+             * @param {Player} p 
+             */
+            saveItemToMainhand: (item, p) => {
+                this.api.private.createLore(item)
+                const equippable = p.getComponent(EntityComponentTypes.Equippable)
+                equippable.setEquipment(EquipmentSlot.Mainhand, item)
+            },
+
+            /**
+             * Save item to player's inventory
+             * Creates lore
+             * @param {ItemStack} item 
+             * @param {Container} container
+             * @param {number} slot
+             */
+            saveItemToInventory: (item, container, slot) => {
+                this.api.private.createLore(item)
+                container.setItem(slot, item)
+            },
+        }
     }
-
-    const offers = ensurePendingOffers(item)
-    if (!offers.length) {
-        sDP(item, 'pendingUpgrades', 0)
-        sDP(item, 'upgradePending', false)
-        clearPendingOffers(item)
-        refreshWeaponLore(item, undefined, player)
-        writeItemToMainhand(player, item)
-        player.sendMessage(fl(player, 'weapon_skill.ui.all_skills_learned'))
-        return 'all_skills_taken'
-    }
-
-    system.runTimeout(() => {
-        writeItemToMainhand(player, item)
-        showWeaponSkillForm(player, item, offers)
-    }, 0)
-    return 'opened'
-}
-
-export function registerWeaponIfNeeded(player, item, slot) {
-    if (!isWeapon(item) || isRegisteredWeapon(item)) return
-
-    const crafterName = gDP(player, 'name', 'Unknown')
-    sDP(item, 'madeBy', crafterName)
-    sDP(item, 'everHolded', true)
-    sDP(item, 'xp', 0)
-    sDP(item, 'level', 0)
-    sDP(item, 'abilities', [])
-    sDP(item, 'pendingUpgrades', 0)
-    sDP(item, 'upgradePending', false)
-    clearPendingOffers(item)
-    refreshWeaponLore(item, crafterName, player)
-    writeItemToSlot(player, item, slot)
-}
-
-export function onWeaponInventoryChange(event) {
-    const player = event.player
-    const item = event.itemStack
-    if (!item || !isWeapon(item)) return
-
-    registerWeaponIfNeeded(player, item, event.slot)
 }

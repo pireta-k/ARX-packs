@@ -1,5 +1,4 @@
 // Imports
-import { getNearestPlayer } from '../getNearestPlayer';
 import { getEntityFamilies } from '../_main';
 import { system, MolangVariableMap } from "@minecraft/server"
 import { spellRegistry } from './spells/_spellRegistry';

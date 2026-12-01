@@ -34,7 +34,7 @@ import { gDP, iDP, sDP } from "./arxLib/dp"
 import { checkForTrait } from "./traits/traitsOperations"
 import { getPlayersInRadius } from "./getPlayersInRadius"
 import { getItem } from "./items/getItem"
-import { onWeaponInventoryChange, grantWeaponXpFromDamage, openWeaponSkillPick, WEAPON_SKILL_COMMAND } from "./items/weaponSkills"
+import { WeaponSkillsSystem } from "./items/weaponSkills"
 import { getActiveStaffChannel } from "./magic/getActiveStaffChannel"
 import { getAdmins } from './arxLib/admin'
 import { isPlayerCompletelyLoaded } from "./isPlayerCompletelyLoaded"
@@ -78,7 +78,7 @@ import { infoAboutStats } from "./info/infoAboutStats"
  */
 export const RELEASE = {
     type: "alpha",
-    version: [0, 2, 48],
+    version: [0, 2, 52],
     repository: 'https://github.com/pireta-k/ARX-packs',
     uuid: '54d940a1-9f7c-42a9-9f41-e591764a8b60'
 }
@@ -128,8 +128,8 @@ world.afterEvents.playerInventoryItemChange.subscribe((event) => {
     const p = event.player
     const item = event.itemStack
     if (item) {
+        const container = inventoryContainerCache.get(p, () => p.getComponent('minecraft:inventory')?.container)
         if (item.typeId in bannedItems) {
-            const container = inventoryContainerCache.get(p, () => p.getComponent('minecraft:inventory')?.container)
 
             container.setItem(event.slot, undefined)
             const bannedItemData = bannedItems[item.typeId]
@@ -141,7 +141,7 @@ world.afterEvents.playerInventoryItemChange.subscribe((event) => {
             return // Exit
         }
 
-        onWeaponInventoryChange(event)
+        WeaponSkillsSystem.api.thirstProcessing(item, p, event.slot)
     }
     // Recount player's weight on the end of a current tick.
     // Prevents multiple recounts on the same tick
@@ -758,14 +758,14 @@ system.beforeEvents.startup.subscribe(initEvent => {
     // Weapon upgrade
     ccr.registerCommand(
         {
-            name: WEAPON_SKILL_COMMAND,
-            description: 'Apply an upgrade to your weapon',
+            name: 'arx:weapon',
+            description: 'Inspect your weapon',
             permissionLevel: CommandPermissionLevel.Any,
             cheatsRequired: false,
         },
         origin => {
             const player = origin.initiator ?? origin.sourceEntity
-            openWeaponSkillPick(player)
+            system.run(() => { WeaponSkillsSystem.api.showUI(player) })
             return { status: CustomCommandStatus.Success }
         }
     )
@@ -1237,7 +1237,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
         player.heartBeatFading = 0
     }
     else if (damaged.typeId === "arx:whipping_dummy") { // Если ранили куклу для битья
-        world.getPlayers({ location: damaged.location, maxDistance: 8 }).forEach(p => p.sendMessage(`§cDMG >>> §l§f${hurtEvent.damage.toFixed(1)}`))
+        damaged.dimension.getEntities({ type: 'minecraft:player', location: damaged.location, maxDistance: 8 }).forEach(p => p.sendMessage(`§cDMG >>> §l§f${hurtEvent.damage.toFixed(1)}`))
         const randomIndex = random.int(1, 4)
         damaged?.runCommand(`effect @s instant_health 1 255 true`)
 
@@ -1269,16 +1269,10 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
             if ((getEntityFamilies(damaged).includes('mob') || getEntityFamilies(damaged).includes('animal') || getEntityFamilies(damaged).includes('monster') || getEntityFamilies(damaged).includes('player'))
                 && damaged != damager) {
 
-                // Увеличиваем силу
                 XP.increaseSkillProgress(damager, "strength", hurtEvent.damage * 2)
-
-                // Увеличиваем выносливость, если мы с перегрузом
-                if (damager.getDynamicProperty("overLoading") > 0) {
-                    XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
-                }
+                WeaponSkillsSystem.api.increaseXP(damager, hurtEvent.damage)
+                if (gDP(damager, 'overLoading') > 0) XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
             }
-
-            grantWeaponXpFromDamage(damager, hurtEvent.damage)
         }
     }
 })

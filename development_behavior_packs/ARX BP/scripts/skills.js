@@ -71,25 +71,19 @@ export class XP {
         return gDP(player, this.#getProgressDP(skill), 0)
     }
 
-    static #progressDPCache = new Cache()
     /**
      * Get progress DP for a skill
      * @param {Skill} skill 
      * @returns {string}
      */
-    static #getProgressDP(skill) {
-        return this.#progressDPCache.get(skill, () => `skill:${skill}_progress`)
-    }
+    static #getProgressDP(skill) { return `skill:${skill}_progress` }
 
-    static #levelDPCache = new Cache()
     /**
      * Get level DP for a skill
      * @param {Skill} skill 
      * @returns {string}
      */
-    static #getLevelDP(skill) {
-        return this.#levelDPCache.get(skill, () => `skill:${skill}_level`)
-    }
+    static #getLevelDP(skill) { return `skill:${skill}_level` }
 
     /**
      * Increase player's skill level. Ignores math. All math is calculated in increaseSkillPregress()

@@ -2,10 +2,9 @@
 
 import { Cache } from "./cache";
 
-const str2objCache = new Cache()
 export function str2obj(str) {
     if (typeof str !== 'string') throw new Error('Cannot parse a non-string value')
-    return str2objCache.get(str, JSON.parse, str)
+    return JSON.parse(str)
 }
 
 export function obj2str(obj) {

@@ -220,8 +220,8 @@ new EffectsStacker(
         {
             count: (data) => {
                 if (checkForTrait(data.p, 'loner')) {
-                    if (world.getPlayers({ location: data.p.location, maxDistance: 8 }).length > 1) basicStrength -= 0.5
-                    else basicStrength += 0.5
+                    if (data.p.dimension.getEntities({ type: 'minecraft:player', maxDistance: 8, location: data.p.location }).length === 1) return -0.5
+                    return 0.5
                 }
             }, localizationKey: 'loner_trait'
         },
