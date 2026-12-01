@@ -1271,7 +1271,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
 
                 XP.increaseSkillProgress(damager, "strength", hurtEvent.damage * 2)
                 WeaponSkillsSystem.api.increaseXP(damager, hurtEvent.damage)
-                if (gDP(damager, 'overLoading') > 0) XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
+                if (gDP(damager, 'overLoading') > 0)  XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
             }
         }
     }

@@ -226,46 +226,26 @@ export const enLocalization = {
     'weapon_skills.on_upgrade.levelup': 'New weapon level',
     'weapon_skills.on_upgrade.pick_upgrades': '[§e!§f] You can pick §a$0$§f weapon skill(s)',
     'weapon_skills.on_upgrade.how_to_upgrade': 'Use §d/weapon§f command to choose a skill for it',
-    'weapon_skills.on_upgrade.actionbar_msg': 'New weapon level',
+    'weapon_skills.on_upgrade.actionbar_msg': '§eNew weapon level',
 
-    'weapon_skills.damage.name': 'Damage',
-    'weapon_skills.damage.description': '+0.5 damage',
+    'weapon_skills.form.actionbar_msg': '§eNew weapon level',
+    'weapon_skills.form.pick.title': 'Pick a skill',
 
-    'weapon_skills.handy.name': 'Handy',
-    'weapon_skills.handy.description': '-0.5 Weight',
-
-    'weapon_skills.balanced.name': 'Balanced',
-    'weapon_skills.balanced.description': '+10% speed while holding it',
-
-    'weapon_skills.painful.name': 'Painful',
-    'weapon_skills.painful.description': 'Melee attack applies blindness to the opponent for 5 sec. CD 1 min',
-
-    'weapon_skills.massive.name': 'Massive',
-    'weapon_skills.massive.description': 'Slows opponent for 3 sec on hit. CD 30 sec',
-
-    'weapon_skills.repair.name': 'Repair',
-    'weapon_skills.repair.description': 'Instantly repairs the weapon',
-
-    'weapon_skills.rat_slayer.name': 'Rat Slayer',
-    'weapon_skills.rat_slayer.description': 'Deals additional 1 damage to rats',
-
-    'weapon_skills.soul_stealer.name': 'Soul Stealer',
-    'weapon_skills.soul_stealer.description': 'Slightly heals you when dealing damage',
-
-    'weapon_skills.training.name': 'Training',
-    'weapon_skills.training.description': 'You upgrade battle and magic skills faster when using it',
-
-    'weapon_skills.explosive.name': 'Explosive',
-    'weapon_skills.explosive.description': 'Creates an explosion on attack with 10% chance.',
-
-    'weapon_skills.destructive.name': 'Destructive',
-    'weapon_skills.destructive.description': 'Replaces blocking with ability to dash at enemy',
-
-    'weapon_skills.obsessive.name': 'Obsessive',
-    'weapon_skills.obsessive.description': 'On attack: blinds you, but grants +6 basic strength for 10 sec. CD 5 min',
-
-    'weapon_skills.poisoned.name': 'Poisoned',
-    'weapon_skills.poisoned.description': '10% chance to apply poison for 5 sec',
+    'weapon_skills.skill.sharp.name': 'Sharp',
+    'weapon_skills.skill.sharp.description': 'Deals +$0$ damage',
+    'weapon_skills.skill.handy.name': 'Handy',
+    'weapon_skills.skill.handy.description': 'Weights less by $0$',
+    'weapon_skills.skill.parry.name': 'Parry',
+    'weapon_skills.skill.parry.description': 'Blocking right before taking a hit reduces your attack weakness by $0$sec.',
+    'weapon_skills.skill.mana.name': 'Aura',
+    'weapon_skills.skill.mana.description': '+$0$ mana when holding this item',
+    'weapon_skills.skill.manaRegen.name': 'Conductor',
+    'weapon_skills.skill.manaRegen.description': '+$0$ mana regen when holding this item',
+    'weapon_skills.skill.adrenaline.name': 'Adrenaline',
+    'weapon_skills.skill.adrenaline.description': '+$0$% damage if HP < 50%',
+    'weapon_skills.skill.manualRepair.name': 'Manual repair',
+    'weapon_skills.skill.manualRepair.description': 'Instantly restore 33% of durability',
+    
 
     // Spell descriptions TO-DO
     'spell.scire': 'get ready spells (4 channels)',
