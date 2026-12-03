@@ -52,8 +52,6 @@ scoreboard objectives add saturation dummy saturation
         scoreboard objectives add count_broken_blocks dummy count_broken_blocks
         scoreboard objectives add count_placed_blocks dummy count_placed_blocks
 
-scoreboard objectives add weighLoading dummy weighLoading
-
 # Watchdog
 scoreboard objectives add watchdog_last_pass dummy watchdog_last_pass
 scoreboard objectives add watchdog_counter dummy watchdog_counter

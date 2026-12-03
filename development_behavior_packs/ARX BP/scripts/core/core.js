@@ -10,7 +10,6 @@ import { ModalFormData, MessageFormData, MessageFormResponse, uiManager } from "
 import { getPlayersInRadius } from '../getPlayersInRadius'
 import { getActiveStaffChannel } from '../magic/getActiveStaffChannel'
 import { channelRomanNums } from '../magic/channelRomanNums'
-import { weighAnalysis } from '../weighAnalysis'
 import { checkForTrait } from "../traits/traitsOperations"
 import { killingTimeAnimDelay, animate_killing_time } from './animate_killing_time'
 import { sDP, iDP, gDP } from '../arxLib/dp'
@@ -33,6 +32,7 @@ import { playSound } from "../arxLib/audio"
 import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
 import { EffectsStacker } from "../effectStacker"
+import { Weight } from "../items/weight"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -938,9 +938,7 @@ export const coreFramework = {
     weightAnalysis: {
         tickSpeed: 60,
         operations: (data) => {
-            for (const player of data.players) {
-                weighAnalysis(player)
-            }
+            for (const player of data.players) Weight.recount(player)
         }
     },
     // Mana calculation

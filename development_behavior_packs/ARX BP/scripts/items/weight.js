@@ -1,3 +1,60 @@
+import { ItemStack, Player } from "@minecraft/server";
+import { getItem } from "./getItem";
+import { gDP, sDP } from '../arxLib/dp'
+import { EffectsStacker } from "../effectStacker";
+
+export class Weight {
+    /**
+     * Get player's inventory total weight
+     * @param {Player} player 
+     * @returns {number}
+     */
+    static countInventoryLoading(player) {
+        /** @type {ItemStack[]} */
+        const allItems = getItem(player, 'all')
+        let invLoading = 0
+
+        for (const item of allItems) {
+            const typeId = item.typeId
+
+            if (typeId in itemsWeight) {
+                invLoading += itemsWeight[typeId]
+            }
+        }
+
+        return invLoading
+    }
+
+    /**
+     * Recount player's weight
+     * @param {Player} player 
+     * @returns {undefined}
+     */
+    static recount(player) {
+        const weighLimit = EffectsStacker.get('weightLimit').count(player)
+        let weightLoading = this.countInventoryLoading(player)
+
+        // От переносимого игрока
+        if (player.hasRiders) {
+            // Player's butt weight
+            weightLoading += 3
+            // Grant a weight from a carried player
+            const carriedPlayer = player.riders[0]
+            if (carriedPlayer) {
+                weightLoading += gDP(carriedPlayer, "weightLoading")
+            }
+        }
+
+        // Save
+        sDP(player, 'weighLimit', weighLimit)
+        sDP(player, 'weightLoading', weightLoading)
+
+        const overLoadingSkew = weightLoading - weighLimit
+        const overLoading = overLoadingSkew >= 0 ? overLoadingSkew : 0
+        sDP(player, 'overLoading', overLoading)
+    }
+}
+
 const itemsWeight = {
     'arx:costorub': 4,
     'arx:cult_warrior_sword': 2,

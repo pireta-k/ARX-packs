@@ -13,7 +13,7 @@ import { registerCharacter } from "./registerCharacter"
 import { showDialog } from './dialogues'
 import { isEntityInCube } from './core/music_core'
 import { interactWithViciousDemonSpawner } from './bosses/vicious_demon'
-import { weighAnalysis } from './weighAnalysis'
+import { Weight } from "./items/weight"
 import { fl, sl, slfs } from './lang/fetchLocalization'
 
 // Imports - Local scripts
@@ -147,7 +147,7 @@ world.afterEvents.playerInventoryItemChange.subscribe((event) => {
     // Prevents multiple recounts on the same tick
     if (!p.recountWeightOnNextTick) {
         system.run(() => {
-            weighAnalysis(p)
+            Weight.recount(p)
             p.recountWeightOnNextTick = false
         })
     }

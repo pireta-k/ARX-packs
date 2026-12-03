@@ -5,7 +5,7 @@ import { sl } from '../../lang/fetchLocalization'
 
 // Магический рывок
 export function magicDash(player, ticks, ghostDash = false) {
-    if (gDP(player, 'weighLoading') <= 7) { // Допуск по весу
+    if (gDP(player, 'weightLoading') <= 7) { // Допуск по весу
         player.runCommand('particle arx:magic_dash ~ ~1.3 ~ ')
         sDP(player, 'dash', ticks)
         dash(player, ghostDash)

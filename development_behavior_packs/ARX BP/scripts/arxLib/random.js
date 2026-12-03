@@ -42,8 +42,10 @@ export const random = {
     },
     /**
      * Choose one element from an array
-     * @param {Array} array 
+     * @template T
+     * @param {T[]} array 
      * @param {number} [seed]
+     * @returns {T}
      */
     choice(array, seed = undefined) {
         const len = array.length
@@ -54,9 +56,10 @@ export const random = {
 
     /**
      * Choose an item from an array with weights
-     * @param {WeightItem[]} items 
-     * @param {number} seed 
-     * @returns {any} - a chosen item (form weightItem.item)
+     * @template T
+     * @param {{ item: T, weight: number }[]} items 
+     * @param {number} [seed]
+     * @returns {T}
      */
     weights(items, seed = undefined) {
         if (!items || !items.length) return undefined

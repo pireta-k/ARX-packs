@@ -8,6 +8,8 @@ import { XP } from "./skills";
 import { checkForItem } from "./items/checkForItem";
 import { infoAboutStats } from "./info/infoAboutStats";
 import { RELEASE } from "./_main";
+import { WeaponSkillsSystem } from "./items/weaponSkills";
+import { Weight } from "./items/weight";
 
 /**
  * @typedef {object} EffectsStackerItem
@@ -16,6 +18,7 @@ import { RELEASE } from "./_main";
  * 
  * @typedef {object} EffectsStackerOptions
  * @prop {boolean} [includeRingsInData]
+ * @prop {boolean} [includeMainhandItemInData]
  * @prop {number} [initialValue]
  * @prop {import("./arxLib/jsDocInterfaces").MinMaxOptionalInterface<number>} [bounds]
  * @prop {string} [iconPath]
@@ -24,6 +27,7 @@ import { RELEASE } from "./_main";
  * @prop {Player} p
  * @prop {ItemStack} [ringL]
  * @prop {ItemStack} [ringR]
+ * @prop {ItemStack} [mainhandItem]
  * @prop {number} [value] - current value
  */
 
@@ -77,6 +81,10 @@ export class EffectsStacker {
         if (this.options?.includeRingsInData) {
             data.ringL = getItem(p, 'offhand')
             data.ringR = getItem(p, 'feet')
+        }
+
+        if (this.options?.includeMainhandItemInData) {
+            data.mainhandItem = getItem(p, 'mainhand')
         }
 
         return data
@@ -246,8 +254,10 @@ new EffectsStacker(
         { count: (data) => { if (gDP(data.p, 'prohibit_damage') > 0) return -99999 }, localizationKey: 'prohibit_damage' },
         { count: (data) => Math.ceil(gDP(data.p, 'attackCD') / 20) * -4, localizationKey: 'cd' },
 
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'sharp').attackBuff, localizationKey: 'sharp_wskill_buff' }
+
     ],
-    { includeRingsInData: true, initialValue: 0.5, iconPath: 'textures/ui/effects_stacker/basicStrength.png' }
+    { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 0.5, iconPath: 'textures/ui/effects_stacker/basicStrength.png' }
 )
 
 new EffectsStacker(
@@ -415,7 +425,7 @@ new EffectsStacker(
 
         { count: (data) => gDP(data.p, 'speedBoostAfterKnockout'), localizationKey: 'speed_boost_after_knockout' },
         { count: (data) => gDP(data.p, 'overLoading') * -12, localizationKey: 'overLoading' },
-        { count: (data) => gDP(data.p, 'weighLoading') * -2, localizationKey: 'weighLoading' },
+        { count: (data) => gDP(data.p, 'weightLoading') * -2, localizationKey: 'weightLoading' },
         { count: (data) => -(Math.abs(gDP(data.p, 'freezing')) / 2), localizationKey: 'temperature' },
         {
             count: (data) => {
@@ -575,6 +585,30 @@ new EffectsStacker(
         { count: (data) => { if (gDP(data.p, 'statsBonusByFiolix', 0) > 0) return 2 }, localizationKey: 'fiolix' },
     ],
     { includeRingsInData: true, initialValue: 4, bounds: { min: 3 }, iconPath: 'textures/ui/effects_stacker/weightLimit.png' }
+)
+
+new EffectsStacker(
+    'weightLoading',
+    [
+        { count: (data) => Weight.countInventoryLoading(data.p), localizationKey: 'from_inv' },
+        {
+            count: (data) => {
+                if (data.p.hasRiders) {
+                    return 3
+                }
+            },
+            localizationKey: 'from_carried_player_base'
+        },
+        {
+            count: (data) => {
+                if (data.p.hasRiders) {
+                    const carriedPlayer = data.p.riders[0]
+                    return gDP(carriedPlayer, 'weightLoading', 0)
+                }
+            },
+            localizationKey: 'from_carried_player_inv'
+        },
+    ], { bounds: { min: 0 } }
 )
 
 new EffectsStacker(

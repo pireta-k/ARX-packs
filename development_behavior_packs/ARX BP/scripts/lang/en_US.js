@@ -231,21 +231,95 @@ export const enLocalization = {
     'weapon_skills.form.actionbar_msg': '§eNew weapon level',
     'weapon_skills.form.pick.title': 'Pick a skill',
 
+    // Common
     'weapon_skills.skill.sharp.name': 'Sharp',
-    'weapon_skills.skill.sharp.description': 'Deals +$0$ damage',
+    'weapon_skills.skill.sharp.description': '+$0$ base damage',
     'weapon_skills.skill.handy.name': 'Handy',
-    'weapon_skills.skill.handy.description': 'Weights less by $0$',
+    'weapon_skills.skill.handy.description': 'Weighs less by $0$',
     'weapon_skills.skill.parry.name': 'Parry',
-    'weapon_skills.skill.parry.description': 'Blocking right before taking a hit reduces your attack weakness by $0$sec.',
+    'weapon_skills.skill.parry.description': 'Blocking right before taking a hit reduces your attack weakness by $0$ sec',
     'weapon_skills.skill.mana.name': 'Aura',
-    'weapon_skills.skill.mana.description': '+$0$ mana when holding this item',
+    'weapon_skills.skill.mana.description': '+$0$ max mana when holding this item',
     'weapon_skills.skill.manaRegen.name': 'Conductor',
     'weapon_skills.skill.manaRegen.description': '+$0$ mana regen when holding this item',
     'weapon_skills.skill.adrenaline.name': 'Adrenaline',
-    'weapon_skills.skill.adrenaline.description': '+$0$% damage if HP < 50%',
+    'weapon_skills.skill.adrenaline.description': '+$0$% damage if HP < $1$%',
     'weapon_skills.skill.manualRepair.name': 'Manual repair',
-    'weapon_skills.skill.manualRepair.description': 'Instantly restore 33% of durability',
-    
+    'weapon_skills.skill.manualRepair.description': 'Instantly repairs this weapon by $0$%',
+
+    // Uncommon
+    'weapon_skills.skill.balanced.name': 'Balanced',
+    'weapon_skills.skill.balanced.description': '+$0$% running speed',
+    'weapon_skills.skill.ratSlayer.name': 'Rat\'s doom',
+    'weapon_skills.skill.ratSlayer.description': '+$0$% damage VS rats',
+    'weapon_skills.skill.maniacWeapon.name': 'Maniac\'s weapon',
+    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage VS humans',
+    'weapon_skills.skill.orbSpawner.name': 'Soul extractor',
+    'weapon_skills.skill.orbSpawner.description': 'Spawns $0$ additional small XP orbs',
+    'weapon_skills.skill.pillar.name': 'Pillar',
+    'weapon_skills.skill.pillar.description': '-$0$% knockback taken when your attack is blocked',
+    'weapon_skills.skill.beautiful.name': 'Beautiful',
+    'weapon_skills.skill.beautiful.description': '+$0$ happiness per second (1000 happiness = +1 happiness level)',
+
+    // Rare
+    'weapon_skills.skill.repair.name': 'Repair',
+    'weapon_skills.skill.repair.description': 'Instantly and fully repairs this item',
+    'weapon_skills.skill.bloody.name': 'Bloody',
+    'weapon_skills.skill.bloody.description': 'Increases blood spatter by $0$% and damage by $1$%',
+    'weapon_skills.skill.heavy.name': 'Heavy',
+    'weapon_skills.skill.heavy.description': 'Increases base damage by $0$ and weight by $1$',
+    'weapon_skills.skill.guardless.name': 'Guardless',
+    'weapon_skills.skill.guardless.description': 'Your attacks deal +$0$% damage, but you take +$1$% more damage',
+    'weapon_skills.skill.mass.name': 'Momentum',
+    'weapon_skills.skill.mass.description': 'If you\'re overloaded, damage +$0$%',
+    'weapon_skills.skill.ugly.name': 'Ugly',
+    'weapon_skills.skill.ugly.description': 'Terrifies your enemies, inflicting +$0$ stress per hit (1000 stress = +1 stress level)',
+
+    // Epic
+    'weapon_skills.skill.drawer.name': 'Greedy',
+    'weapon_skills.skill.drawer.description': 'Grants +$0$ additional skill choice when upgrading',
+    'weapon_skills.skill.painful.name': 'Painful',
+    'weapon_skills.skill.painful.description': 'Blinds your poor victim for $0$ sec on hit',
+    'weapon_skills.skill.crippling.name': 'Crippling',
+    'weapon_skills.skill.crippling.description': 'Slows your target by $0$% for $1$ sec on hit',
+    'weapon_skills.skill.poisoned.name': 'Poisoned',
+    'weapon_skills.skill.poisoned.description': '$0$% chance to poison your enemy',
+    'weapon_skills.skill.training.name': 'Training',
+    'weapon_skills.skill.training.description': 'You gain +$0$% XP when holding this weapon',
+    'weapon_skills.skill.domination.name': 'Domination',
+    'weapon_skills.skill.domination.description': 'Deal +$1$% damage when your victim\'s HP is below $0$%',
+    'weapon_skills.skill.synergy.name': 'Synergy',
+    'weapon_skills.skill.synergy.description': '-$0$% attack cooldown',
+
+    // Legendary
+    'weapon_skills.skill.soulStealer.name': 'Soul stealer',
+    'weapon_skills.skill.soulStealer.description': 'Grants weak regeneration for $0$ sec on hit',
+    'weapon_skills.skill.aoe.name': 'Smasher',
+    'weapon_skills.skill.aoe.description': 'Hits all targets within a $0$m radius of the victim for $1$% of the original damage',
+    'weapon_skills.skill.armorPiercer.name': 'Armor piercer',
+    'weapon_skills.skill.armorPiercer.description': '$0$% of your damage ignores enemy\'s armor',
+    'weapon_skills.skill.carnivore.name': 'Carnivore',
+    'weapon_skills.skill.carnivore.description': 'Saturates you and keeps you full for $0$ sec when you kill an animal',
+    'weapon_skills.skill.mastersBlade.name': 'Master\'s blade',
+    'weapon_skills.skill.mastersBlade.description': 'This weapon gains +$0$% XP',
+
+    // Mythical
+    'weapon_skills.skill.explosive.name': 'Explosive',
+    'weapon_skills.skill.explosive.description': 'Creates $0$ explosion(s) on hit that deal(s) AoE damage',
+    'weapon_skills.skill.dash.name': 'Dash',
+    'weapon_skills.skill.dash.description': 'Replaces blocking with a dash (speed: $0$)',
+    'weapon_skills.skill.obsessive.name': 'Obsessive',
+    'weapon_skills.skill.obsessive.description': 'On hit: Blinds you and grants +$0$ base strength for $1$ sec ($2$ min cooldown)',
+    'weapon_skills.skill.invisible.name': 'Shadow',
+    'weapon_skills.skill.invisible.description': 'On hit: Makes you invisible for $0$ sec ($1$ sec cooldown)',
+    'weapon_skills.skill.killingMachine.name': 'Killing machine',
+    'weapon_skills.skill.killingMachine.description': 'When you kill an enemy, clears your CD, gives +$0$% damage for $1$ sec and heals you',
+
+    // Divine
+    'weapon_skills.skill.moreSkills.name': 'Epiphany',
+    'weapon_skills.skill.moreSkills.description': 'Grants 2 weapon upgrade points',
+    'weapon_skills.skill.slasher.name': 'Slasher',
+    'weapon_skills.skill.slasher.description': '$0$% chance to bypass an enemy\'s block',
 
     // Spell descriptions TO-DO
     'spell.scire': 'get ready spells (4 channels)',
@@ -473,14 +547,14 @@ export const enLocalization = {
     'effectsStacker.speed.spell3': 'best speed spell',
     'effectsStacker.speed.speed_boost_after_knockout': 'post-knockout speed',
     'effectsStacker.speed.overLoading': 'overloading',
-    'effectsStacker.speed.weighLoading': 'carried weight',
+    'effectsStacker.speed.weightLoading': 'carried weight',
     'effectsStacker.speed.temperature': 'uncomfortable temperature',
     'effectsStacker.speed.darkness': 'darkness',
     'effectsStacker.speed.wet': 'getting a little soaked',
     'effectsStacker.speed.very_wet': 'getting soaked',
     'effectsStacker.speed.sprinting': 'sprinting',
     'effectsStacker.speed.stress': 'stress',
-    
+
     'effectsStacker.jumpBoost': 'Jump boost',
     'effectsStacker.jumpBoost.result': '+$0$ total',
 
@@ -530,6 +604,13 @@ export const enLocalization = {
     'effectsStacker.weightLimit.skill': 'skill',
     'effectsStacker.weightLimit.fiolix': 'fiolix',
 
+    'effectsStacker.weightLoading': 'Carry Weight',
+    'effectsStacker.weightLoading.result': '$0$ total',
+
+    'effectsStacker.weightLoading.from_inv': 'items in inventory',
+    'effectsStacker.weightLoading.from_carried_player_base': 'carried player (base)',
+    'effectsStacker.weightLoading.from_carried_player_inv': 'carried player\'s inventory',
+
     'effectsStacker.spellDistance': 'Spells range',
     'effectsStacker.spellDistance.result': '$0$ meters',
 
@@ -558,7 +639,7 @@ export const enLocalization = {
     'effectsStacker.rangedAccuracy.darkness': 'darkness',
     'effectsStacker.rangedAccuracy.stress': 'stress',
 
-    'effectsStacker.basicStrength': 'Basic strength',
+    'effectsStacker.basicStrength': 'Base strength',
     'effectsStacker.basicStrength.result': '$0$ damage',
 
     'effectsStacker.basicStrength.ring_gold': 'gold ring',
@@ -579,5 +660,5 @@ export const enLocalization = {
     'effectsStacker.basicStrength.overLoading': 'overloading',
     'effectsStacker.basicStrength.prohibit_damage': 'prohibit damage',
     'effectsStacker.basicStrength.cd': 'attack cooldown',
-    'effectsStacker.basicStrength.gladiator_ring': 'gladiator\'s ring',
+    'effectsStacker.basicStrength.sharp_wskill_buff': 'weapon\'s Sharp skill',
 }

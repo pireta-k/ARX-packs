@@ -17,6 +17,8 @@ import { getItem } from "./getItem";
 import { str2obj, obj2str, md5 } from "../arxLib/converters";
 import { NPCManager } from "../npcManager";
 import { sPerm } from "../arxLib/shortcuts";
+import { vector } from "../arxLib/3d";
+import { Weight } from "./weight";
 
 // RMB
 world.afterEvents.itemUse.subscribe(async (event) => {
@@ -117,7 +119,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             player.runCommand('loot give @s loot "custom/book_case_d"')
             break
 
-        case 'book_about_ancients': 
+        case 'book_about_ancients':
             break
         case 'book_about_march':
             break

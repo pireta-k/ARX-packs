@@ -12,18 +12,19 @@ import { RELEASE } from "../_main"
  * @typedef {object} WeaponSkill
  * @prop {(data: WeaponSystemEventData) => ItemStack} [afterPickSkill] - run instantly after a player picked this skill
  * @prop {(item: ItemStack) => boolean} [itemFilter] - can be picked for an item only if this func will return true
- * @prop {Record<string, WeaponSkillArg>} args
+ * @prop {Record<string, WeaponSkillArg>} [args]
  * @prop {WeaponSkillRaritiy} rarity
  * 
  * @typedef {object} WeaponSkillArg
- * @prop {number} addPerLevel
+ * @prop {number} [addPerLevel] - For every level, add this to result arg value
+ * @prop {number} [static] - Always the same, level doesn't matter
  * 
  * @typedef WeaponSystemEventData
  * @prop {ItemStack} item
  * @prop {Player} p
  * 
  * @typedef SmithData
- * @prop {number} [smithId] - only if a smith is a player
+ * @prop {string} [smithId] - only if a smith is a player
  * @prop {string} smithName
  * @prop {boolean} showAuthor
  * 
@@ -31,7 +32,7 @@ import { RELEASE } from "../_main"
  * 
  * @typedef {keyof typeof WeaponSkillsSystem.rarities} WeaponSkillRaritiy
  * 
- * @typedef {Record<WeaponSkillId, number>} WeaponSkillsList - skills and their levels. This object records to an item
+ * @typedef {Partial<Record<WeaponSkillId, number>>} WeaponSkillsList - skills and their levels. This object records to an item
  */
 
 export class WeaponSkillsSystem {
@@ -50,58 +51,310 @@ export class WeaponSkillsSystem {
      * @satisfies {Record<string, WeaponSkill>} 
      */
     static skills = {
-        moreSkills: { rarity: 'divine' }, // Grant 2 additional skills to pick
-        slasher: { rarity: 'divine' }, // 25% chance to ignore player's blocking
+        // DIVINE
+        moreSkills: {
+            rarity: 'divine',
+            afterPickSkill: (data) => {
+                iDP(item, 'availableUpgrades', 2)
 
-
-        destructive: { rarity: 'myth' }, // Dash at enemy
-        soulStealer: { rarity: 'myth' }, // Slightly heals you when dealing damage
-        obsessive: { rarity: 'myth' }, // Blinds you, but grants +6 basic strength for 10 sec. CD 2 min
-        invisible: { rarity: 'myth' }, // Makes you invisible for 1 sec after dealing damage. CD 5 sec
-
-
-        explosive: { rarity: 'legend' }, // Creates an explosion
-        drawer: { rarity: 'legend' }, // +1 to available skills to pick
-        skullCrusher: { rarity: 'legend' }, // deals more damage when falling
-        aoe: { rarity: 'legend' }, // Your attack can damage other enities in 0.8 radius
-        armorPiercer: { rarity: 'legend' }, // 8% of your damage ignores enemy's armor 
-        killingMachine: { rarity: 'legend' }, // When you kill an enemy, clears your CD, gives +3 damage for 5 sec and heals you
-
-
-        painful: { rarity: 'epic' }, // Blind opponent
-        stunning: { rarity: 'epic' }, // Slow opponent
-        poisoned: { rarity: 'epic' }, // 10% chance to apply poison
-        training: { rarity: 'epic' }, // +10% learning speed when holding this weapon
-        carnivore: { rarity: 'epic' }, // Saturates you when you kill an animal
-        domination: { rarity: 'epic' }, // If entity's hp is less then 30%, deal 10% more damage
-
-
-        repair: { rarity: 'rare' }, // Repair this item
-        bloody: { rarity: 'rare' }, // Spawn more blood
-        heavy: { rarity: 'rare' }, // +1 weigth and +0.5 damage
-        mastersBlade: { rarity: 'rare' }, // this weapon gains +10% XP
-        guardless: { rarity: 'rare' }, // Your strikes deal +15% damage, but when you get striked, damage will be +20%
-        mass: { rarity: 'rare' }, // If you're overloaded and attacking, your damage +10%, but you'll slowdown a little
-
-        balanced: { rarity: 'uncommon' }, // +10% speed when holding it
-        ratSlayer: { rarity: 'uncommon' }, // +15% damage VS rats
-        fast: { rarity: 'uncommon' }, // +5% speed after dealing damage. Lasts for 10 seconds
-        hunter: { rarity: 'uncommon' }, // +7% damage VS humans
-        scavanger: { rarity: 'uncommon' }, // Creates additional XP orbs after killing
-
-        sharp: { // +0.2 damage
-            rarity: 'common',
+                return data.item
+            }
+        },
+        slasher: {
+            rarity: 'divine',
             args: {
-                attackBuff: {
-                    addPerLevel: 0.2
+                chanceToIgnoreBlocking: {
+                    addPerLevel: 50
                 }
             },
         },
-        handy: { // -0.4 weight
+
+        // MYTH
+        explosive: {
+            rarity: 'myth',
+            args: {
+                numOfExplosions: {
+                    addPerLevel: 1
+                }
+            },
+        },
+        dash: {
+            rarity: 'myth',
+            args: {
+                dashRelativePower: {
+                    addPerLevel: 1
+                }
+            },
+        },
+        obsessive: {
+            rarity: 'myth',
+            basicStrengthBonus: {
+                addPerLevel: 6
+            },
+            timeSec: {
+                static: 10
+            },
+            coolDownSec: {
+                static: 120
+            }
+        },
+        invisible: {
+            rarity: 'myth',
+            args: {
+                invisibleSec: {
+                    addPerLevel: 1
+                },
+                cdSec: {
+                    static: 5
+                }
+            },
+        },
+        killingMachine: {
+            rarity: 'myth',
+            args: {
+                damageBoostPercent: {
+                    addPerLevel: 25
+                },
+                timeSec: {
+                    static: 5
+                }
+            }
+        },
+
+        // LEGEND
+        soulStealer: {
+            rarity: 'myth',
+            args: {
+                regenSec: {
+                    addPerLevel: 5
+                }
+            },
+        },
+        aoe: {
+            rarity: 'legend',
+            args: {
+                radius: {
+                    addPerLevel: 0.8
+                },
+                damagePercent: {
+                    static: 50
+                }
+            },
+        },
+        armorPiercer: {
+            rarity: 'legend',
+            args: {
+                ignoresArmorPercent: {
+                    addPerLevel: 5
+                }
+            },
+        },
+        carnivore: {
+            rarity: 'legend',
+            args: {
+                effectSec: {
+                    addPerLevel: 15
+                }
+            },
+        },
+        mastersBlade: {
+            rarity: 'legend',
+            args: {
+                weaponXPBonus: {
+                    addPerLevel: 120
+                }
+            },
+        },
+
+        // EPIC
+        drawer: {
+            rarity: 'epic',
+            args: {
+                additionalCards: {
+                    addPerLevel: 1
+                }
+            },
+        },
+        painful: {
+            rarity: 'epic',
+            args: {
+                blindSec: {
+                    addPerLevel: 3
+                }
+            },
+        },
+        crippling: {
+            rarity: 'epic',
+            args: {
+                slowPercent: {
+                    static: 25
+                },
+                slowSec: {
+                    addPerLevel: 3
+                }
+            },
+        },
+        poisoned: {
+            rarity: 'epic',
+            args: {
+                chancePercent: {
+                    addPerLevel: 10
+                }
+            },
+
+        },
+        training: {
+            rarity: 'epic',
+            args: {
+                xpBonusPercent: {
+                    addPerLevel: 10
+                }
+            },
+        },
+        domination: {
+            rarity: 'epic',
+            args: {
+                victimHPPercentThreshold: {
+                    static: 30
+                },
+                damageBonusPercent: {
+                    addPerLevel: 15
+                }
+            },
+        },
+        synergy: {
+            rarity: 'epic',
+            args: {
+                reduceAttackCDPercent: {
+                    addPerLevel: 10
+                }
+            },
+        },
+
+        // RARE
+        repair: {
+            rarity: 'rare',
+            afterPickSkill: (data) => {
+                const durComp = data.item.getComponent(ItemComponentTypes.Durability)
+                if (durComp) durComp.damage = 0
+
+                return data.item
+            },
+        },
+        bloody: {
+            rarity: 'rare',
+            args: {
+                bloodPercent: {
+                    addPerLevel: 50
+                },
+                damageBuffPercent: {
+                    addPerLevel: 4
+                }
+            },
+        },
+        heavy: {
+            rarity: 'rare',
+            args: {
+                damageBonus: {
+                    addPerLevel: 1.5
+                },
+                weightBonus: {
+                    addPerLevel: 1
+                }
+            },
+        },
+        guardless: {
+            rarity: 'rare',
+            args: {
+                outcomingDamageBonusPercent: {
+                    addPerLevel: 15
+                },
+                incomingDamageBonusPercent: {
+                    addPerLevel: 20
+                }
+            },
+        },
+        mass: {
+            rarity: 'rare',
+            args: {
+                damageBonusPercent: {
+                    addPerLevel: 15
+                }
+            },
+        },
+        ugly: {
+            rarity: 'rare',
+            args: {
+                stress: {
+                    addPerLevel: 200
+                }
+            },
+        },
+
+        // UNCOMMON
+        balanced: {
+            rarity: 'uncommon',
+            args: {
+                speedBuffPercent: {
+                    addPerLevel: 5
+                }
+            },
+        },
+        ratSlayer: {
+            rarity: 'uncommon',
+            args: {
+                damageVSRatsBuffPercent: {
+                    addPerLevel: 15
+                }
+            },
+        },
+        maniacWeapon: {
+            rarity: 'uncommon',
+            args: {
+                damageVSHumansBuffPercent: {
+                    addPerLevel: 12
+                }
+            },
+        },
+        orbSpawner: {
+            rarity: 'uncommon',
+            args: {
+                numOfOrbsCreated: {
+                    addPerLevel: 3
+                }
+            },
+        },
+        pillar: {
+            rarity: 'uncommon',
+            args: {
+                knockbackFromBlockingReductionPercent: {
+                    addPerLevel: 25
+                }
+            },
+        },
+        beautiful: {
+            rarity: 'uncommon',
+            args: {
+                happinessBuffPerSec: {
+                    addPerLevel: 2
+                }
+            },
+        },
+
+        // COMMON
+        sharp: {
+            rarity: 'common',
+            args: {
+                attackBuff: {
+                    addPerLevel: 0.25
+                }
+            },
+        },
+        handy: {
             rarity: 'common',
             args: {
                 weightReduction: {
-                    addPerLevel: -0.4
+                    addPerLevel: 0.4
                 }
             },
         },
@@ -114,7 +367,7 @@ export class WeaponSkillsSystem {
                 }
             },
         },
-        mana: { // +3 mana when holding this item
+        mana: {
             rarity: 'common',
             itemFilter: (item) => item.getTags().includes('is_staff'),
             args: {
@@ -123,7 +376,7 @@ export class WeaponSkillsSystem {
                 }
             },
         },
-        manaRegen: { // +0.3 mana per second when holding this item
+        manaRegen: {
             rarity: 'common',
             itemFilter: (item) => item.getTags().includes('is_staff'),
             args: {
@@ -132,16 +385,31 @@ export class WeaponSkillsSystem {
                 }
             },
         },
-        manualRepair: { // Restore 33% of this item's durability
+        manualRepair: {
             rarity: 'common',
             afterPickSkill: (data) => {
                 const durComp = data.item.getComponent(ItemComponentTypes.Durability)
-                if (durComp) durComp.damage = Math.max(0, durComp.damage - Math.floor(durComp.maxDurability * 0.33))
+                if (durComp) durComp.damage = Math.max(0, durComp.damage - Math.floor(durComp.maxDurability * (100 / this.api.getArgValues(data.item, 'manualRepair').repairPercent)))
 
                 return data.item
-            }
+            },
+            args: {
+                repairPercent: {
+                    static: 33
+                }
+            },
         },
-        adrenaline: { rarity: 'common' }, // +10% damage if HP < 50%
+        adrenaline: { // +10% damage if HP < 50%
+            rarity: 'common',
+            args: {
+                damageBonusPercent: {
+                    addPerLevel: 10
+                },
+                healthThresholdPercent: {
+                    static: 50
+                }
+            },
+        },
     }
 
     static api = {
@@ -165,13 +433,17 @@ export class WeaponSkillsSystem {
          * @returns {Record<string, number>} 
          */
         getArgValues: (item, skillId, nextLevel = false) => {
+            if (!item?.getTags()?.includes('is_weapon')) return {}
+
             let skillLevel = this.api.getSkillLevel(item, skillId)
             if (nextLevel) skillLevel++
+
             const skillArgs = this.skills[skillId].args
             if (!skillArgs) return {}
             const result = {}
             for (const [argName, data] of Object.entries(skillArgs)) {
-                result[argName] = data.addPerLevel * skillLevel
+                let value = data.static === undefined ? data.addPerLevel * skillLevel : data.static
+                result[argName] = Number(value.toFixed(8))
             }
             return result
         },
@@ -206,6 +478,23 @@ export class WeaponSkillsSystem {
                         this.api.private.pickSkill(p, item)
                     })
                     form.spacer()
+                }
+
+                const hasAnySkill = Object.keys(this.api.private.getSkills(item)).length > 0
+
+                const hideSkillsInInventoryO = new ObservableBoolean(gDP(item, 'hideSkillsInInventory', false), { clientWritable: true })
+                hideSkillsInInventoryO.subscribe(arg => {
+                    sDP(item, 'hideSkillsInInventory', arg)
+                })
+
+                // Skills 
+                if (hasAnySkill) {
+                    form.button('View skills', () => {
+                        form.close()
+                        this.api.private.showSkills(p, item)
+                    })
+                    form.spacer()
+                    form.toggle('Hide skills in item description', hideSkillsInInventoryO, { visible: hasAnySkill })
                 }
 
                 form.divider()
@@ -338,6 +627,27 @@ export class WeaponSkillsSystem {
 
         private: {
             /**
+             * Show weapon's skills to a player with a form
+             * @param {Player} p 
+             * @param {ItemStack} item 
+             */
+            showSkills: (p, item) => {
+                const form = new CustomForm(p, 'Skills')
+                const skills = this.api.private.getSkills(item)
+                for (const skillId in skills) {
+                    form.divider()
+                    form.image(`textures/ui/weapon_skills/${skillId}.png?`, RELEASE.uuid)
+                    form.spacer()
+                    form.label(`x${skills[skillId]} ${fl(p, `weapon_skills.skill.${skillId}.name`)}`)
+                    form.spacer()
+                    const argsArray = Object.values(this.api.getArgValues(item, skillId))
+                    form.label(fl(p, `weapon_skills.skill.${skillId}.description`, argsArray))
+                }
+
+                form.show().then(() => this.api.showUI(p))
+            },
+
+            /**
              * Add weapon skill
              * @param {WeaponSkillId} skill 
              */
@@ -350,12 +660,22 @@ export class WeaponSkillsSystem {
 
             /**
              * Get weapon skills
+             * Returns sorted: the most rare go thirst
              * @param {ItemStack} item 
              * @returns {WeaponSkillsList}
              */
             getSkills: (item) => {
-                return gDP(item, 'skills', {})
+                const skills = gDP(item, 'skills', {})
+                const order = Object.keys(WeaponSkillsSystem.skills)
+                const sorted = {}
+
+                for (const skillId of Object.keys(skills).sort((a, b) => order.indexOf(a) - order.indexOf(b))) {
+                    sorted[skillId] = skills[skillId]
+                }
+
+                return sorted
             },
+
 
             /**
              * Pick a skill
@@ -371,16 +691,25 @@ export class WeaponSkillsSystem {
 
                 const itemsNum = 3 + this.api.getSkillLevel(item, 'drawer')
                 let skillsToPick = {}
+
+                const filterSkillId = (skillIdF, rarityIdF) => {
+                    return (WeaponSkillsSystem.skills[skillIdF].rarity === rarityIdF)
+                        && (!(skillIdF in skillsToPick))
+                        && (WeaponSkillsSystem.skills[skillIdF].itemFilter === undefined || WeaponSkillsSystem.skills[skillIdF].itemFilter(item))
+                }
+
                 for (let i = 0; i < itemsNum; i++) {
+
                     const uniqueSeed = seed + i
-                    const rarityId = random.weights(this.api.private.getRaritiesWeights(), uniqueSeed)
-                    const availableSkills = Object.keys(this.skills).filter(
-                        skillId =>
-                            (WeaponSkillsSystem.skills[skillId].rarity === rarityId)
-                            && (!(skillId in skillsToPick))
-                            && (WeaponSkillsSystem.skills[skillId].itemFilter === undefined || WeaponSkillsSystem.skills[skillId].itemFilter(item))
-                    )
-                    const skillId = random.choice(availableSkills, uniqueSeed + 10000)
+
+                    const rarityWeightItems = this.api.private.getRaritiesWeights()
+                    rarityWeightItems.forEach(weightItem => {
+                        if (!Object.keys(WeaponSkillsSystem.skills).some(skillIdS => filterSkillId(skillIdS, weightItem.item))) weightItem.weight = 0
+                    })
+
+                    const rarityId = random.weights(rarityWeightItems, uniqueSeed)
+                    const availableSkillIds = Object.keys(this.skills).filter((sk) => filterSkillId(sk, rarityId))
+                    const skillId = random.choice(availableSkillIds, uniqueSeed + 10000)
 
                     skillsToPick[skillId] = {
                         rarityId: rarityId,
@@ -389,46 +718,46 @@ export class WeaponSkillsSystem {
                     }
                 }
 
-                console.warn(Object.keys(skillsToPick))
-
                 const form = new CustomForm(p, fl(p, 'weapon_skills.form.pick.title'))
 
                 // Place items
                 for (const [skillId, data] of Object.entries(skillsToPick)) {
                     form.divider()
-                    form.image(data.imagePathO, RELEASE.uuid,
-                        {
-                            onClick: () => {
-                                if (data.isRevealed.getData()) {
-                                    // Pick skill
-                                    form.close()
-                                    this.api.private.addSkill(skillId, item)
-                                    iDP(item, 'availableUpgrades', -1)
-
-                                    const afterFunc = this.skills[skillId].afterPickSkill
-                                    if (afterFunc) {
-                                        item = afterFunc({ item: item, p: p })
-                                    }
-
-                                    this.api.private.saveItemToMainhand(item, p)
-                                    this.api.showUI(p)
-                                }
-                                else {
-                                    data.imagePathO.setData(`textures/ui/weapon_skills/${skillId}.png?`)
-                                    data.isRevealed.setData(true)
-                                }
-
-                            }
+                    form.image(data.imagePathO, RELEASE.uuid, {
+                        onClick: () => {
+                            data.imagePathO.setData(`textures/ui/weapon_skills/${skillId}.png?`)
+                            data.isRevealed.setData(true)
+                            p.playSound('random.click')
                         }
-                    )
+                    })
                     const thisLevel = this.api.getSkillLevel(item, skillId)
-                    const text = thisLevel === 0 ? 'New skill' : 'Upgrade skill'
+                    const text = thisLevel === 0 ? 'New skill' : `Upgrade to lv. ${thisLevel + 1}`
                     form.spacer({ visible: data.isRevealed })
-                    form.label(`${text}: ${fl(p, `weapon_skills.skill.${skillId}.name`)}`, { visible: data.isRevealed })
+                    const skillIdNameLoc = fl(p, `weapon_skills.skill.${skillId}.name`)
+                    form.label(`${text}: ${skillIdNameLoc}`, { visible: data.isRevealed })
                     // Descr
                     const argsArray = Object.values(this.api.getArgValues(item, skillId, true))
                     form.spacer({ visible: data.isRevealed })
-                    form.label(fl(p, `weapon_skills.skill.${skillId}.description`, [argsArray]), { visible: data.isRevealed })
+                    form.label(fl(p, `weapon_skills.skill.${skillId}.description`, argsArray), { visible: data.isRevealed })
+                    form.spacer({ visible: data.isRevealed })
+                    // Button
+                    form.button(`Pick ${skillIdNameLoc}`,
+                        () => {
+                            // Pick skill
+                            form.close()
+                            this.api.private.addSkill(skillId, item)
+                            iDP(item, 'availableUpgrades', -1)
+                            sDP(item, 'seed', this.api.private.getRandomSeed())
+
+                            const afterFunc = this.skills[skillId].afterPickSkill
+                            if (afterFunc) {
+                                item = afterFunc({ item: item, p: p })
+                            }
+
+                            this.api.private.saveItemToMainhand(item, p)
+                            this.api.showUI(p)
+
+                        }, { visible: data.isRevealed })
                 }
 
                 form.show().then(() => { this.api.showUI(p) })
@@ -503,8 +832,8 @@ export class WeaponSkillsSystem {
 
                 // Skills
                 const skills = this.api.private.getSkills(item)
-                const hasAnySkills = Object.values(skills).reduce((acc, num) => acc + num, 0) > 0
-                if (hasAnySkills) {
+                const hasAnySkills = Object.keys(skills).length > 0
+                if (hasAnySkills && !gDP(item, 'hideSkillsInInventory')) {
                     lore += '\n'
                     for (const skillId in skills) {
                         const lv = skills[skillId]
