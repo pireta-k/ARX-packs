@@ -2309,10 +2309,17 @@
           "arx:is_knocked": true
         }
       },
-      "arx:set_blocking_damage_sensor": { // Игрок запустил блокировку
+      "arx:set_blocking_damage_sensor": {
         "add": {
           "component_groups": [
             "arx:set_blocking_damage_sensor"
+          ]
+        }
+      },
+      "arx:set_default_damage_sensor": {
+        "add": {
+          "component_groups": [
+            "arx:return_default_damage_sensor"
           ]
         }
       }

@@ -202,7 +202,7 @@ export const enLocalization = {
     'info.settings.back': 'Return to menu',
 
     'info.stats.title': 'Your stats',
-    'info.stats.click_to_see_details': 'Click to see details',
+    'info.stats.click_to_see_details': 'Click to see details. Hover to see current value',
 
     'quest.ui.title': 'Quests',
     'quest.ui.active': '§aActive',
@@ -251,9 +251,9 @@ export const enLocalization = {
     'weapon_skills.skill.balanced.name': 'Balanced',
     'weapon_skills.skill.balanced.description': '+$0$% running speed',
     'weapon_skills.skill.ratSlayer.name': 'Rat\'s doom',
-    'weapon_skills.skill.ratSlayer.description': '+$0$% damage VS rats',
+    'weapon_skills.skill.ratSlayer.description': '+$0$% damage vs rats',
     'weapon_skills.skill.maniacWeapon.name': 'Maniac\'s weapon',
-    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage VS humans',
+    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage vs players and humanoids (villagers, pillagers, witches, etc)',
     'weapon_skills.skill.orbSpawner.name': 'Soul extractor',
     'weapon_skills.skill.orbSpawner.description': 'Spawns $0$ additional small XP orbs',
     'weapon_skills.skill.pillar.name': 'Pillar',
@@ -299,7 +299,7 @@ export const enLocalization = {
     'weapon_skills.skill.armorPiercer.name': 'Armor piercer',
     'weapon_skills.skill.armorPiercer.description': '$0$% of your damage ignores enemy\'s armor',
     'weapon_skills.skill.carnivore.name': 'Carnivore',
-    'weapon_skills.skill.carnivore.description': 'Saturates you and keeps you full for $0$ sec when you kill an animal',
+    'weapon_skills.skill.carnivore.description': 'Saturates you and keeps you full for $0$ sec when you kill something hypothetically edible',
     'weapon_skills.skill.mastersBlade.name': 'Master\'s blade',
     'weapon_skills.skill.mastersBlade.description': 'This weapon gains +$0$% XP',
 
@@ -317,7 +317,7 @@ export const enLocalization = {
 
     // Divine
     'weapon_skills.skill.moreSkills.name': 'Epiphany',
-    'weapon_skills.skill.moreSkills.description': 'Grants 2 weapon upgrade points',
+    'weapon_skills.skill.moreSkills.description': 'Instantly grants 2 weapon upgrades',
     'weapon_skills.skill.slasher.name': 'Slasher',
     'weapon_skills.skill.slasher.description': '$0$% chance to bypass an enemy\'s block',
 
@@ -490,7 +490,7 @@ export const enLocalization = {
     'effectsStacker.cant_be_less': 'Can\'t be less then $0$',
     'effectsStacker.bounds': 'Limits',
 
-    'effectsStacker.manaRegeneration': 'Mana regeneration',
+    'effectsStacker.manaRegeneration': 'Mana regen.',
     'effectsStacker.manaRegeneration.result': '$0$ per sec',
 
     'effectsStacker.manaRegeneration.ring_aluminum': 'aluminum ring',
@@ -506,6 +506,7 @@ export const enLocalization = {
     'effectsStacker.manaRegeneration.trait_paranoid': 'trait paranoid',
     'effectsStacker.manaRegeneration.stress': 'stress',
     'effectsStacker.manaRegeneration.skill': 'skill',
+    'effectsStacker.manaRegeneration.manaRegen_wskill_buff': 'weapon\'s Conductor skill',
 
     'effectsStacker.maxMana': 'Max mana',
     'effectsStacker.maxMana.result': '$0$ total',
@@ -525,6 +526,7 @@ export const enLocalization = {
     'effectsStacker.maxMana.stress': 'stress',
     'effectsStacker.maxMana.skill': 'skill',
     'effectsStacker.maxMana.perma_bonus': 'permanent bonus',
+    'effectsStacker.maxMana.manaRegen_wskill_buff': 'weapon\'s Aura skill',
 
     'effectsStacker.speed': 'Running speed',
     'effectsStacker.speed.result': '$0$%',
@@ -554,6 +556,8 @@ export const enLocalization = {
     'effectsStacker.speed.very_wet': 'getting soaked',
     'effectsStacker.speed.sprinting': 'sprinting',
     'effectsStacker.speed.stress': 'stress',
+    'effectsStacker.speed.balanced_wskill_buff': 'weapon\'s Balanced skill',
+    'effectsStacker.speed.slow_by_crippling': 'enemy weapon\'s Crippling skill',
 
     'effectsStacker.jumpBoost': 'Jump boost',
     'effectsStacker.jumpBoost.result': '+$0$ total',
@@ -584,6 +588,7 @@ export const enLocalization = {
     'effectsStacker.xpBonus.amul_higher_knowledge': 'pretty amulet',
     'effectsStacker.xpBonus.trait_genius': 'genius trait',
     'effectsStacker.xpBonus.trait_lazy': 'lazy trait',
+    'effectsStacker.xpBonus.training_wskill_buff': 'weapon\'s Training skill',
 
     'effectsStacker.weightLimit': 'Carried weight limit',
     'effectsStacker.weightLimit.result': '$0$ total',
@@ -661,4 +666,5 @@ export const enLocalization = {
     'effectsStacker.basicStrength.prohibit_damage': 'prohibit damage',
     'effectsStacker.basicStrength.cd': 'attack cooldown',
     'effectsStacker.basicStrength.sharp_wskill_buff': 'weapon\'s Sharp skill',
+    'effectsStacker.basicStrength.heavy_wskill_buff': 'weapon\'s Heavy skill',
 }

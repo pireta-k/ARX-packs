@@ -55,6 +55,19 @@ export const random = {
     },
 
     /**
+     * Get a randomized bool via percent
+     * @param {number} percentValue 
+     * @param {number} seed 
+     * @returns {boolean}
+     */
+    percent(percentValue, seed = undefined) {
+        if (percentValue >= 100) return true
+        if (percentValue <= 0) return false
+        const randRaw = random.random(seed)
+        return randRaw < percentValue / 100
+    },
+
+    /**
      * Choose an item from an array with weights
      * @template T
      * @param {{ item: T, weight: number }[]} items 

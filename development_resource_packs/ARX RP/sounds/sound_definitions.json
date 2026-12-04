@@ -15,23 +15,6 @@
          "sounds/swords/axec"
       ]
    },
-   "elemental_use": {
-      "category": "neutral",
-      "sounds": [
-         "sounds/swords/elementala",
-         "sounds/swords/elementalb",
-         "sounds/swords/elementalc",
-         "sounds/swords/elementald",
-         "sounds/swords/elementale",
-         "sounds/swords/elementalf",
-         "sounds/swords/elementalg",
-         "sounds/swords/elementalh",
-         "sounds/swords/elementali",
-         "sounds/swords/elementalj",
-         "sounds/swords/elementalk",
-         "sounds/swords/elementall"
-      ]
-   },
    "sword_use_a": {
       "category": "neutral",
       "sounds": [
@@ -812,6 +795,21 @@
             "name": "sounds/music/Devonshire_Waltz_Allegretto",
             "stream": true
          }
+      ]
+   },
+   "weapon.parry": {
+      "__use_legacy_max_distance": "true",
+      "category": "block",
+      "max_distance": 8.0,
+      "min_distance": null,
+      "sounds": [
+         "sounds/swords/parry0",
+         "sounds/swords/parry1",
+         "sounds/swords/parry2",
+         "sounds/swords/parry3",
+         "sounds/swords/parry4",
+         "sounds/swords/parry5",
+         "sounds/swords/parry6"
       ]
    }
 }

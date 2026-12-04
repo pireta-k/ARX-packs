@@ -23,13 +23,15 @@ export function infoAboutStats(p) {
             stacker.showStats(p)
         }
         const label = fl(p, 'effectsStacker.' + stackerName)
-        
+
+        /** @type {import("@minecraft/server-ui").ButtonOptions} */
         const options = {}
         if (stacker.options?.iconPath) {
             options.imageDetails = {
                 imagePackId: RELEASE.uuid,
                 imageSrc: stacker.options.iconPath + '?'
             }
+            options.tooltip = fl(p, `effectsStacker.${stacker.name}.result`, [Number(stacker.count(p).toFixed(2))])
         }
 
         form.button(label, func, options)

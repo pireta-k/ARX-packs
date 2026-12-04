@@ -18,7 +18,6 @@ import { str2obj, obj2str, md5 } from "../arxLib/converters";
 import { NPCManager } from "../npcManager";
 import { sPerm } from "../arxLib/shortcuts";
 import { vector } from "../arxLib/3d";
-import { Weight } from "./weight";
 
 // RMB
 world.afterEvents.itemUse.subscribe(async (event) => {

@@ -55,7 +55,7 @@ export class WeaponSkillsSystem {
         moreSkills: {
             rarity: 'divine',
             afterPickSkill: (data) => {
-                iDP(item, 'availableUpgrades', 2)
+                iDP(data.item, 'availableUpgrades', 2)
 
                 return data.item
             }
@@ -134,7 +134,7 @@ export class WeaponSkillsSystem {
             rarity: 'legend',
             args: {
                 radius: {
-                    addPerLevel: 0.8
+                    addPerLevel: 1
                 },
                 damagePercent: {
                     static: 50
@@ -198,7 +198,7 @@ export class WeaponSkillsSystem {
             rarity: 'epic',
             args: {
                 chancePercent: {
-                    addPerLevel: 10
+                    addPerLevel: 15
                 }
             },
 
@@ -218,7 +218,7 @@ export class WeaponSkillsSystem {
                     static: 30
                 },
                 damageBonusPercent: {
-                    addPerLevel: 15
+                    addPerLevel: 30
                 }
             },
         },
@@ -245,10 +245,10 @@ export class WeaponSkillsSystem {
             rarity: 'rare',
             args: {
                 bloodPercent: {
-                    addPerLevel: 50
+                    static: 50
                 },
                 damageBuffPercent: {
-                    addPerLevel: 4
+                    addPerLevel: 5
                 }
             },
         },
@@ -312,7 +312,7 @@ export class WeaponSkillsSystem {
             rarity: 'uncommon',
             args: {
                 damageVSHumansBuffPercent: {
-                    addPerLevel: 12
+                    addPerLevel: 15
                 }
             },
         },
@@ -324,7 +324,7 @@ export class WeaponSkillsSystem {
                 }
             },
         },
-        pillar: {
+        pillar: { // TO-TEST
             rarity: 'uncommon',
             args: {
                 knockbackFromBlockingReductionPercent: {
@@ -336,7 +336,7 @@ export class WeaponSkillsSystem {
             rarity: 'uncommon',
             args: {
                 happinessBuffPerSec: {
-                    addPerLevel: 2
+                    addPerLevel: 5
                 }
             },
         },
@@ -354,7 +354,7 @@ export class WeaponSkillsSystem {
             rarity: 'common',
             args: {
                 weightReduction: {
-                    addPerLevel: 0.4
+                    addPerLevel: 0.5
                 }
             },
         },
@@ -421,8 +421,19 @@ export class WeaponSkillsSystem {
          * @returns {number} 
          */
         getSkillLevel: (item, skillId) => {
+            if (!item) return undefined
             const skills = this.api.private.getSkills(item)
             return skills[skillId] ?? 0
+        },
+
+        /**
+         * Checks if a weapon has a skill
+         * @param {ItemStack} item 
+         * @param {WeaponSkillId} skillId 
+         * @returns {boolean}
+         */
+        hasSkill: (item, skillId) => {
+            return this.api.getSkillLevel(item, skillId) > 0
         },
 
         /**
@@ -435,10 +446,10 @@ export class WeaponSkillsSystem {
         getArgValues: (item, skillId, nextLevel = false) => {
             if (!item?.getTags()?.includes('is_weapon')) return {}
 
-            let skillLevel = this.api.getSkillLevel(item, skillId)
+            let skillLevel = WeaponSkillsSystem.api.getSkillLevel(item, skillId)
             if (nextLevel) skillLevel++
 
-            const skillArgs = this.skills[skillId].args
+            const skillArgs = WeaponSkillsSystem.skills[skillId].args
             if (!skillArgs) return {}
             const result = {}
             for (const [argName, data] of Object.entries(skillArgs)) {
@@ -650,6 +661,7 @@ export class WeaponSkillsSystem {
             /**
              * Add weapon skill
              * @param {WeaponSkillId} skill 
+             * @param {ItemStack} item
              */
             addSkill: (skill, item) => {
                 const skills = this.api.private.getSkills(item)

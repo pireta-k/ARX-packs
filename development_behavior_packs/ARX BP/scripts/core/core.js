@@ -33,6 +33,7 @@ import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
 import { EffectsStacker } from "../effectStacker"
 import { Weight } from "../items/weight"
+import { WeaponSkillsSystem } from "../items/weaponSkills"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -115,15 +116,14 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.players) {
                 // Blocking CD
-                if (player.getDynamicProperty('blockingResistanceCD') > 0) {
+                if (gDP(player, 'blockingResistanceCD') > 0) {
                     iDP(player, 'blockingResistanceCD', -1)
-                    if (player.getDynamicProperty('blockingResistanceCD') === 0) {
-                        player.runCommand('event entity @s arx:exit_knockout')
+                    if (gDP(player, 'blockingResistanceCD') === 0) {
+                        // CD ended
+                        player.runCommand('event entity @s arx:set_default_damage_sensor')
                     }
                 }
-                if (player.getDynamicProperty('blockingPlayerWasAttacked') > 0) {
-                    iDP(player, 'blockingPlayerWasAttacked', -1)
-                }
+                if (gDP(player, 'blockingPlayerWasAttacked') > 0) iDP(player, 'blockingPlayerWasAttacked', -1)
 
                 // Attack CD
                 let attackCD = player.getDynamicProperty("attackCD")
@@ -1102,7 +1102,7 @@ export const coreFramework = {
     // Impulsive paranoid
     impulsive_par: {
         tickSpeed: 20,
-        preFilterPlayers: p => checkForTrait(p, 'impulsive_par') && !player.getProperty('arx:is_knocked'),
+        preFilterPlayers: p => checkForTrait(p, 'impulsive_par') && !p.getProperty('arx:is_knocked'),
         operations: (data) => {
             for (const player of data.playersF) {
                 if (Math.random() < 0.015) {
@@ -1217,6 +1217,26 @@ export const coreFramework = {
             for (const p of data.playersF) {
                 p.runCommand('playanimation @s animation.player.invisible_head')
             }
+        }
+    },
+
+    adrenalineWSkillTitle: {
+        tickSpeed: 20,
+        preFilterPlayers: (p) => {
+            const item = getItem(p, 'mainhand')
+            if (WeaponSkillsSystem.api.hasSkill(item, 'adrenaline')
+                && p.wellness < WeaponSkillsSystem.api.getArgValues(item, 'adrenaline').healthThresholdPercent / 100) return true
+        },
+        operations: (data) => {
+            for (const p of data.playersF) sendToActionBar(p, 'adrenaline', '§cADRENALINE', 30)
+        }
+    },
+
+    beautifulWSKillEffect: {
+        tickSpeed: 20,
+        preFilterPlayers: (p) => WeaponSkillsSystem.api.hasSkill(getItem(p, 'mainhand'), 'beautiful'),
+        operations: (data) => {
+            for (const p of data.playersF) iDP(p, 'stress', -WeaponSkillsSystem.api.getArgValues(getItem(p, 'mainhand'), 'beautiful').happinessBuffPerSec)
         }
     }
 }
@@ -1355,6 +1375,8 @@ const dynamicPropertiesToDecrease = {
     'weighLimitBonusByPotionImproved': '§6Бонус к весу (+6) от зелья закончился',
 
     'fiolix': undefined,
+
+    'slowByCrippling': undefined,
 };
 
 const movementComponentCache = new Cache()

@@ -2,6 +2,7 @@ import { ItemStack, Player } from "@minecraft/server";
 import { getItem } from "./getItem";
 import { gDP, sDP } from '../arxLib/dp'
 import { EffectsStacker } from "../effectStacker";
+import { WeaponSkillsSystem } from "./weaponSkills";
 
 export class Weight {
     /**
@@ -18,7 +19,16 @@ export class Weight {
             const typeId = item.typeId
 
             if (typeId in itemsWeight) {
-                invLoading += itemsWeight[typeId]
+                // Add weight
+                let itemWeight = itemsWeight[typeId]
+
+                // WSkills
+                itemWeight -= WeaponSkillsSystem.api.getArgValues(item, 'handy').weightReduction ?? 0
+                itemWeight += WeaponSkillsSystem.api.getArgValues(item, 'heavy').weightBonus ?? 0
+
+                if (itemWeight < 0) itemWeight = 0
+
+                invLoading += itemWeight
             }
         }
 

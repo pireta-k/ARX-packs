@@ -254,7 +254,8 @@ new EffectsStacker(
         { count: (data) => { if (gDP(data.p, 'prohibit_damage') > 0) return -99999 }, localizationKey: 'prohibit_damage' },
         { count: (data) => Math.ceil(gDP(data.p, 'attackCD') / 20) * -4, localizationKey: 'cd' },
 
-        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'sharp').attackBuff, localizationKey: 'sharp_wskill_buff' }
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'sharp').attackBuff, localizationKey: 'sharp_wskill_buff' },
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'heavy').damageBonus, localizationKey: 'heavy_wskill_buff' },
 
     ],
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 0.5, iconPath: 'textures/ui/effects_stacker/basicStrength.png' }
@@ -306,8 +307,9 @@ new EffectsStacker(
         },
 
         { count: (data) => XP.getLevel(data.p, 'mp_regen') / 3, localizationKey: 'skill' },
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'manaRegen').mpRegenBonus, localizationKey: 'manaRegen_wskill_buff' },
     ],
-    { includeRingsInData: true, initialValue: 0.1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/manaRegeneration.png' }
+    { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 0.1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/manaRegeneration.png' }
 )
 
 new EffectsStacker(
@@ -359,8 +361,9 @@ new EffectsStacker(
 
         { count: (data) => XP.getLevel(data.p, 'mana') * 5, localizationKey: 'skill' },
         { count: (data) => gDP(data.p, 'MPPermanentBonus', 0), localizationKey: 'perma_bonus' },
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'mana').manaBonus, localizationKey: 'mana_wskill_buff' },
     ],
-    { includeRingsInData: true, initialValue: 20, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/maxMana.png' }
+    { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 20, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/maxMana.png' }
 )
 
 new EffectsStacker(
@@ -457,8 +460,10 @@ new EffectsStacker(
                 return result
             }, localizationKey: 'stress'
         },
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'balanced').speedBuffPercent, localizationKey: 'balanced_wskill_buff' },
+        { count: (data) => -gDP(data.p, 'slowByCrippling', 0) * WeaponSkillsSystem.skills.crippling.args.slowPercent, localizationKey: 'slow_by_crippling' },
     ],
-    { includeRingsInData: true, initialValue: 100, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/speed.png' }
+    { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 100, bounds: { min: 5 }, iconPath: 'textures/ui/effects_stacker/speed.png' }
 )
 
 new EffectsStacker(
@@ -534,8 +539,10 @@ new EffectsStacker(
         { count: (data) => { if (checkForTrait(data.p, 'genius')) return 0.1 }, localizationKey: 'trait_genius' },
         { count: (data) => { if (checkForTrait(data.p, 'lazy')) return -0.1 }, localizationKey: 'trait_lazy' },
 
+        { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'training').xpBonusPercent / 100, localizationKey: 'training_wskill_buff' },
+
     ],
-    { includeRingsInData: true, initialValue: 1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/xpBonus.png' }
+    { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/xpBonus.png' }
 )
 
 new EffectsStacker(

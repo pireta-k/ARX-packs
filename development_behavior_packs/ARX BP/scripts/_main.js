@@ -1,7 +1,7 @@
 // ARX javascript
 
 // Imports - Minecraft
-import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, TicksPerSecond, EntityHealthComponent, Dimension, BlockComponentTypes, BlockTypes } from "@minecraft/server"
+import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, TicksPerSecond, EntityHealthComponent, Dimension, BlockComponentTypes, BlockTypes, Entity, EntityDamageCause } from "@minecraft/server"
 
 import './vanillaPrototypes'
 
@@ -59,6 +59,7 @@ import { NPCManager } from "./npcManager"
 import { arxSettings } from "./info/arxSettings"
 import { EffectsStacker } from "./effectStacker"
 import { infoAboutStats } from "./info/infoAboutStats"
+import { sendToActionBar } from "./core/actionBarCore"
 
 /**
  * Type of Arx release
@@ -248,6 +249,129 @@ world.beforeEvents.entityHurt.subscribe((event) => {
     const e = event.hurtEntity
     const damager = event.damageSource.damagingEntity
     const cause = event.damageSource.cause
+    let damagerItem
+
+    // === Edit damage ===
+    if (damager?.typeId === 'minecraft:player') {
+
+        dmg += EffectsStacker.get('basicStrength').count(damager)
+
+        damagerItem = getItem(damager, 'mainhand')
+        if (damagerItem) {
+
+            // Adrenaline wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'adrenaline')) {
+                const adrenalineArgs = WeaponSkillsSystem.api.getArgValues(damagerItem, 'adrenaline')
+                if (damager.wellness < adrenalineArgs.healthThresholdPercent / 100) dmg *= ((100 + adrenalineArgs.damageBonusPercent) / 100)
+            }
+
+            // RatSlayer wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'ratSlayer')) {
+                if (e.getComponent(EntityComponentTypes.TypeFamily)?.hasTypeFamily('rat')) {
+                    dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'ratSlayer').damageVSRatsBuffPercent) / 100)
+                }
+            }
+
+            // maniacWeapon wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'maniacWeapon')) {
+                if (e.typeId === 'minecraft:player' || ['villager', 'illager', 'wandering_trader', 'witch'].some(f => e.getComponent(EntityComponentTypes.TypeFamily)?.hasTypeFamily(f))) {
+                    dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'maniacWeapon').damageVSHumansBuffPercent) / 100)
+                }
+            }
+
+            // Bloody wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'bloody')) {
+                dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'bloody').damageBuffPercent) / 100)
+            }
+
+            // Guardless wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'guardless')) {
+                dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'guardless').outcomingDamageBonusPercent) / 100)
+            }
+
+            // Mass wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'mass')) {
+                if (gDP(damager, 'overLoading') > 0) dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'mass').damageBonusPercent) / 100)
+            }
+
+            // Crippling wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'crippling')) {
+                sDP(e, 'slowByCrippling', WeaponSkillsSystem.api.getArgValues(damagerItem, 'crippling').slowSec)
+            }
+
+            // Poisoned wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'poisoned')) {
+                if (random.percent(WeaponSkillsSystem.api.getArgValues(damagerItem, 'poisoned').chancePercent)) system.run(() => e.addEffect('poison', 6 * TicksPerSecond))
+            }
+
+            // Domination wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'domination')) {
+                const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'domination')
+                const victimHPPercent = e.wellness * 100
+
+                if (victimHPPercent < args.victimHPPercentThreshold) {
+                    dmg *= ((100 + args.damageBonusPercent) / 100)
+                }
+            }
+
+            // Soul stealer wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'soulStealer')) {
+                if (e.getComponent(EntityComponentTypes.TypeFamily).hasTypeFamily('mob')) {
+                    system.run(() => {
+                        damager.addEffect('regeneration', WeaponSkillsSystem.api.getArgValues(damagerItem, 'soulStealer').regenSec * TicksPerSecond)
+                    })
+                }
+            }
+
+            // Armor piercer wskill
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'armorPiercer')) {
+                system.run(() => {
+                    const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'armorPiercer')
+                    dmg *= (1 - (args.ignoresArmorPercent / 100))
+                    const pierceDmg = dmg *= (args.ignoresArmorPercent / 100)
+                    e.applyDamage(pierceDmg, { cause: EntityDamageCause.magic })
+                })
+            }
+        }
+    }
+
+    if (e.typeId === 'minecraft:player') {
+
+        const victimItem = getItem(e, 'mainhand')
+
+        // Guardless wskill
+        if (WeaponSkillsSystem.api.hasSkill(victimItem, 'guardless')) {
+            dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(victimItem, 'guardless').incomingDamageBonusPercent) / 100)
+        }
+
+        // Ugly wskill
+        if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'ugly')) {
+            iDP(e, 'stress', WeaponSkillsSystem.api.getArgValues(damagerItem, 'ugly').stress)
+        }
+
+        // Painful
+        if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'painful')) {
+            e.addEffect('blindness', WeaponSkillsSystem.api.getArgValues(damagerItem, 'painful').blindSec * TicksPerSecond)
+        }
+    }
+
+    // AoE wskill (must be the last one)
+    if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'aoe')) {
+        const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'aoe')
+        system.run(() => {
+            const entitiesToDamage = e.dimension.getEntities(
+                {
+                    location: e.location,
+                    maxDistance: args.radius
+                }
+            ).filter(entityF => entityF !== e && entityF !== damager)
+
+            entitiesToDamage.forEach(entityFE => {
+                const dir = damager.getViewDirection()
+                entityFE.applyDamage(dmg * (args.damagePercent / 100), { cause: cause })
+            })
+        })
+    }
 
     // getComponent('minecraft:health')?.currentValue returns hp AFTER the entity has taken damage despite the fact that this is BEFORE event (wtf mojang?)
     /** @type {EntityHealthComponent} */
@@ -255,20 +379,12 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
     const healthAfter = healthComponent?.currentValue
     const healthBefore = healthAfter !== undefined ? healthAfter + dmg : undefined
-    // Is the hit killing the entity?
-    const fatal = healthAfter !== undefined && (healthAfter <= 0)
 
-    // === Edit damage ===
-    if (damager?.typeId === 'minecraft:player') {
-        dmg += EffectsStacker.get('basicStrength').count(damager)
-    }
-
-    const healthAfterModification = healthBefore - dmg
+    const fatal = healthBefore - dmg <= 0
 
     // console.warn(
     //     '\nhealthBefore: ', healthBefore,
     //     '\nhealthAfter: ', healthAfter,
-    //     '\nhealthAfterModification: ', healthAfterModification,
     //     '\ndmg: ', dmg,
     //     '\nfatal: ', fatal
     // )
@@ -288,7 +404,28 @@ world.beforeEvents.entityHurt.subscribe((event) => {
         }
     }
 
+    if (fatal && damagerItem) {
+
+        // orbSpawner
+        if (damagerItem && WeaponSkillsSystem.api.hasSkill(damagerItem, 'orbSpawner')) {
+            system.run(() => {
+                for (let i = 0; i < WeaponSkillsSystem.api.getArgValues(damagerItem, 'orbSpawner').numOfOrbsCreated; i++) e.dimension.spawnEntity('minecraft:xp_orb', e.location)
+            })
+        }
+
+        // Carnivore
+        if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'carnivore')) {
+            if (e.getComponent(EntityComponentTypes.TypeFamily).hasTypeFamily('mob')) {
+                system.run(() => {
+                    damager.addEffect('saturation', WeaponSkillsSystem.api.getArgValues(damagerItem, 'carnivore').effectSec * TicksPerSecond, { showParticles: false })
+                    sendToActionBar(damager, 'wSkillCarnivore', '§eYUMMY!', 40)
+                })
+            }
+        }
+    }
+
     // === Apply result damage ===
+    if (dmg <= 0) event.cancel = true
     event.damage = dmg
 })
 
@@ -329,7 +466,8 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
     }
     // По игроку
     if (damaged.typeId === 'minecraft:player') {
-        // Блокировка
+
+        // Blocking
         if (gDP(damaged, 'blockingResistanceCD', 0) > 0) {
 
             // === ПРОВЕРКА: АТАКА СЗАДИ? ===
@@ -395,23 +533,47 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
 
                 damaged.runCommand('playsound on_block @a ~ ~ ~')
                 damaged.runCommand('execute positioned ~ ~1.0 ~ positioned ^ ^ ^0.5 run particle arx:blocking_sparks')
-                // Отбрасываем
-                const viewDirection = damager.getViewDirection() // Отталкиваем в направлении взгляда атакующего
-                const blockingSkill = Math.cbrt(XP.getLevel(damaged, 'blocking') + 1)
-                damaged.applyKnockback({ x: viewDirection.x * 2 / blockingSkill, z: viewDirection.z * 2 / blockingSkill }, 0.4 / blockingSkill)
-                damager.applyKnockback({ x: viewDirection.x * -1 / blockingSkill, z: viewDirection.z * -1 / blockingSkill }, 0.2 / blockingSkill)
-                // Обработка переменных
-                if (damaged.getDynamicProperty('blockingResistanceCD') > 12) {
-                    iDP(damaged, 'blockingResistanceCD', -12)
-                } else {
-                    sDP(damaged, 'blockingResistanceCD', 1)
+
+                // Knockback
+                // Damager
+                const viewDirection = damager.getViewDirection()
+                let pillarWSkillMult = 1
+                if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'pillar')) {
+                    const pillarWSkillEffect = WeaponSkillsSystem.api.getArgValues(damagerItem, 'pillar').knockbackFromBlockingReductionPercent
+                    pillarWSkillMult = Math.max(0, 1 - pillarWSkillEffect / 100)
                 }
-                if (damaged.getDynamicProperty('prohibit_damage') > 12) {
-                    iDP(damaged, 'prohibit_damage', -12)
-                } else {
-                    sDP(damaged, 'prohibit_damage', 1)
-                }
-                sDP(damaged, 'blockingPlayerWasAttacked', 25)
+                damager.applyKnockback(
+                    {
+                        x: -viewDirection.x * pillarWSkillMult,
+                        z: -viewDirection.z * pillarWSkillMult
+                    },
+                    0.2 * pillarWSkillMult
+                )
+
+                // Damaged
+                const damagedBlockingSkill = Math.cbrt(XP.getLevel(damaged, 'blocking') + 1)
+                damaged.applyKnockback(
+                    {
+                        x: viewDirection.x * 2 / damagedBlockingSkill,
+                        z: viewDirection.z * 2 / damagedBlockingSkill
+                    },
+                    0.4 / damagedBlockingSkill
+                )
+
+                // Parry
+                if (WeaponSkillsSystem.api.getSkillLevel(damagedItem, 'parry') > 0)
+                    if (gDP(damaged, 'blockingResistanceCD') > 20) {
+                        const deleteAttackCDTicks = WeaponSkillsSystem.api.getArgValues(damagedItem, 'parry').cdReductionSec * 20
+
+                        const currCD = gDP(damaged, 'attackCD')
+
+                        sDP(damaged, 'attackCD', Math.max(0, currCD - deleteAttackCDTicks))
+                        sendToActionBar(damaged, 'parry', '§ePARRY', 5)
+                        damaged.dimension.playSound('weapon.parry', damaged.location)
+                    }
+
+                sDP(damaged, 'blockingPlayerWasAttacked', 25) // Slow down blocking player a little
+
                 XP.increaseSkillProgress(damaged, 'blocking', 20)
             }
         }
@@ -767,6 +929,34 @@ system.beforeEvents.startup.subscribe(initEvent => {
             const player = origin.initiator ?? origin.sourceEntity
             system.run(() => { WeaponSkillsSystem.api.showUI(player) })
             return { status: CustomCommandStatus.Success }
+        }
+    )
+    ccr.registerEnum('arx:weaponSkill', Object.keys(WeaponSkillsSystem.skills))
+    // Weapon cheat
+    ccr.registerCommand(
+        {
+            name: 'arx:add-weapon-skill',
+            description: 'Add a skill to your weapon',
+            permissionLevel: CommandPermissionLevel.Admin,
+            cheatsRequired: false,
+            mandatoryParameters: [
+                {
+                    name: 'arx:weaponSkill',
+                    type: CustomCommandParamType.Enum
+                }
+            ],
+        },
+        (origin, skillId) => {
+            const player = origin.initiator ?? origin.sourceEntity
+            system.run(() => {
+                const item = getItem(player, 'mainhand')
+                if (item) {
+                    WeaponSkillsSystem.api.private.addSkill(skillId, item)
+                    WeaponSkillsSystem.api.private.saveItemToMainhand(item, player)
+                    player.sendMessage('Success')
+                }
+                else player.sendMessage('Fail')
+            })
         }
     )
     // Structure Builder
@@ -1125,35 +1315,52 @@ world.afterEvents.projectileHitEntity.subscribe((hitEvent) => {
     }
 })
 
-function bleed(entity, intencity, damager) {
+/**
+ * @param {Entity} entity 
+ * @param {Entity} damager 
+ * @param {number} damage 
+ * @param {EntityDamageCause} cause 
+ */
+function bleed(entity, damager, damage, cause) {
+    // If dmg < threshold, do not bleed
+    const bleedThreshold = 2
+    if (damage < bleedThreshold) return
+
+    // Check cause
+    if (['campfire', 'drowning', 'magma', 'soulCampfire', 'starve', 'suffocation', 'fire', 'fireTick', 'freezing', 'lava'].includes(cause)) return
+
+    let intencity = damage - bleedThreshold
+
+    if (damager?.typeId === 'minecraft:player') {
+        if (checkForItem(damager, 'legs', 'arx:amul_bloody_circle')) intencity *= 3
+        const mainhandItem = getItem(damager, 'mainhand')
+        if (WeaponSkillsSystem.api.hasSkill(mainhandItem, 'bloody')) intencity *= (1 + WeaponSkillsSystem.api.getArgValues(mainhandItem, 'bloody').bloodPercent / 100)
+    }
+
+    if (intencity > 100) intencity = 100
+
     const particleLoc = entity.getHeadLocation()
     const molang = new MolangVariableMap()
     const hitDirection = damager?.getViewDirection() ?? { x: 0, y: 0, z: 0 }
     molang.setVector3('variable.direction', hitDirection)
 
     if (intencity > 0) {
-        for (let i = 0; i < intencity * 5; i++) {
-            entity.dimension.spawnParticle('arx:blood_drop_bright', particleLoc, molang)
-        }
-        for (let i = 0; i < intencity; i++) {
-            entity.dimension.spawnParticle('arx:blood_drop_brightest', particleLoc, molang)
-        }
-        for (let i = 0; i < intencity * 2; i++) {
-            entity.dimension.spawnParticle('arx:blood_drop_dark', particleLoc, molang)
-        }
-        if (intencity > 5) {
-            entity.dimension.spawnParticle('arx:blood_drop_darkest', particleLoc, molang)
-        }
+        for (let i = 0; i < intencity * 5; i++)  entity.dimension.spawnParticle('arx:blood_drop_bright', particleLoc, molang)
+        for (let i = 0; i < intencity; i++)  entity.dimension.spawnParticle('arx:blood_drop_brightest', particleLoc, molang)
+        for (let i = 0; i < intencity * 2; i++)   entity.dimension.spawnParticle('arx:blood_drop_dark', particleLoc, molang)
+        if (intencity > 5) entity.dimension.spawnParticle('arx:blood_drop_darkest', particleLoc, molang)
     }
 }
 
-const bleedingMobs = [
+const bleedingMobIds = [
     // Vanilla mobs
     'minecraft:cow', 'minecraft:sheep', 'minecraft:chicken', 'minecraft:pig', 'minecraft:bat', 'minecraft:wolf', 'minecraft:polar_bear', 'minecraft:ocelot', 'minecraft:cat',
     'minecraft:parrot', 'minecraft:rabbit', 'minecraft:llama', 'minecraft:horse', 'minecraft:donkey', 'minecraft:mule', 'minecraft:turtle', 'minecraft:panda', 'minecraft:fox', 'minecraft:cave_spider',
     'minecraft:piglin', 'minecraft:hoglin', 'minecraft:goat', 'minecraft:axolotl', 'minecraft:frog', 'minecraft:camel', 'minecraft:sniffer', 'minecraft:armadillo',
 
     'minecraft:villager', 'minecraft:pillager',
+
+    'minecraft:player',
 
     // Arx
     "arx:cave_rat", "arx:fat_larva", "arx:deer", "arx:tsugunder", "arx:snow_lady", "arx:snow_bars", "arx:small_rat_white", "arx:small_rat_black", "arx:rat_monster_white", "arx:rat_monster",
@@ -1167,17 +1374,9 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
     const damaged = hurtEvent.hurtEntity
     const damageCause = hurtEvent.damageSource.cause
 
-    // Если нам надо кровоточить за моба
-    if (bleedingMobs.includes(damaged.typeId)) {
-
-        let bloodIntencity = hurtEvent.damage - 2
-
-        // Если есть колесо крови
-        if (checkForItem(damager, "Legs", "arx:amul_bloody_circle")) {
-            bloodIntencity *= 3
-        }
-
-        bleed(damaged, bloodIntencity, damager)
+    // Bleed
+    if (bleedingMobIds.includes(damaged.typeId)) {
+        bleed(damaged, damager, hurtEvent.damage, damageCause)
     }
 
     // Если ранили игрока
@@ -1185,31 +1384,13 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
         const player = damaged
 
         // Проверяем тип урона
-        if (damaged != damager && damageCause != 'campfire' && damageCause != 'contact' && damageCause != 'drowning' && damageCause != 'fall' && damageCause != 'magma' &&
-            damageCause != 'soulCampfire' && damageCause != 'starve' && damageCause != 'suffocation' && damageCause != 'fire' && damageCause != 'fireTick' && damageCause != 'freezing') {
+        if (damaged.id !== damager?.id && ['campfire', 'contact', 'drowning', 'fall', 'magma', 'soulCampfire', 'starve', 'suffocation', 'fire', 'fireTick', 'freezing'].includes(damageCause)) {
 
             XP.increaseSkillProgress(damaged, "hp", hurtEvent.damage * 10)
 
-            if (checkForItem(player, 'Legs', 'arx:amul_dash')) {
-                player.applyKnockback({ x: (Math.random() - 0.5) * 6, z: (Math.random() - 0.5) * 6 }, 0.3)
-            }
+            if (checkForItem(player, 'Legs', 'arx:amul_dash')) player.applyKnockback({ x: (Math.random() - 0.5) * 6, z: (Math.random() - 0.5) * 6 }, 0.3)
         }
 
-        // Кровь игрока
-        if (damageCause != 'campfire' && damageCause != 'drowning' && damageCause != 'magma' && damageCause != 'soulCampfire' && damageCause != 'starve' && damageCause != 'suffocation' &&
-            damageCause != 'fire' && damageCause != 'fireTick' && damageCause != 'freezing' && damageCause != 'lava') {
-
-            let bloodIntencity = hurtEvent.damage - 2 // Определяем интенсивность кровотечения
-
-            // Если есть колесо крови
-            if (damager && checkForItem(damager, "Legs", "arx:amul_bloody_circle")) {
-                bloodIntencity *= 3
-            }
-
-            if (bloodIntencity > 100) { bloodIntencity = 100 }
-
-            bleed(damaged, bloodIntencity, damager)
-        }
         // Стресс
         {
             const stressMultiplier = checkForTrait(player, 'cowardly') ? 2 : 1
@@ -1271,72 +1452,84 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
 
                 XP.increaseSkillProgress(damager, "strength", hurtEvent.damage * 2)
                 WeaponSkillsSystem.api.increaseXP(damager, hurtEvent.damage)
-                if (gDP(damager, 'overLoading') > 0)  XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
+                if (gDP(damager, 'overLoading') > 0) XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
             }
         }
     }
 })
 
-// Обрабатываем атаку. Выдаем кд + анимируем
+/** Обрабатываем атаку. Выдаем кд + анимируем */
 function processAttack(player, playSound = true) {
-    const weapon = player.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand)
-    if (weapon !== undefined) { // Определяем, есть ли какие-то теги на том, чем наносим удар
+    const weapon = getItem(player, 'mainhand')
 
-        if (weapon.getTags().includes("is_dagger")) {
-            iDP(player, 'attackCD', 20)
+    let cdToAdd = 0
+
+    if (weapon) { // Определяем, есть ли какие-то теги на том, чем наносим удар
+
+        const tags = weapon.getTags()
+
+        if (tags.includes("is_dagger")) {
+            cdToAdd = 20
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             if (player.isOnGround) playRandomAnimation(player, ['animation.attack.dagger.a', 'animation.attack.dagger.b'])
             else playRandomAnimation(player, ['animation.attack.dagger.c'])
         }
-        else if (weapon.getTags().includes("is_default_sword")) {
-            iDP(player, 'attackCD', 30)
+        else if (tags.includes("is_default_sword")) {
+            cdToAdd = 30
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             if (player.isMoving) playRandomAnimation(player, ['animation.attack.default.fast_moving'])
             else playRandomAnimation(player, ['animation.attack.default.a', 'animation.attack.default.b', 'animation.attack.default.c'])
         }
-        else if (weapon.getTags().includes("is_heavy_sword")) {
-            iDP(player, 'attackCD', 60)
+        else if (tags.includes("is_heavy_sword")) {
+            cdToAdd = 60
             if (playSound) player.runCommand('playsound axe_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.heavy.a'])
         }
-        else if (weapon.getTags().includes("is_lance")) {
-            iDP(player, 'attackCD', 40)
+        else if (tags.includes("is_lance")) {
+            cdToAdd = 40
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.lance.a', 'animation.attack.lance.b'])
         }
-        else if (weapon.getTags().includes("is_long_sword")) {
-            iDP(player, 'attackCD', 40)
+        else if (tags.includes("is_long_sword")) {
+            cdToAdd = 40
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.longsword.a', 'animation.attack.longsword.b', 'animation.attack.longsword.c'])
         }
-        else if (weapon.getTags().includes("is_scythe")) {
-            iDP(player, 'attackCD', 40)
+        else if (tags.includes("is_scythe")) {
+            cdToAdd = 40
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.scythe.a'])
         }
-        else if (weapon.getTags().includes("is_staff")) {
-            iDP(player, 'attackCD', 40)
+        else if (tags.includes("is_staff")) {
+            cdToAdd = 40
             if (playSound) player.runCommand('playsound knife_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.staff.a'])
         }
-        else if (weapon.getTags().includes("is_hheavy_sword")) {
-            iDP(player, 'attackCD', 80)
+        else if (tags.includes("is_hheavy_sword")) {
+            cdToAdd = 80
             if (playSound) player.runCommand('playsound axe_use @a ~ ~ ~')
             playRandomAnimation(player, ['animation.attack.veryheavy.a'])
         }
-        else if (weapon.getTags().includes("is_wand")) {
-            iDP(player, 'attackCD', 30)
+        else if (tags.includes("is_wand")) {
+            cdToAdd = 30
             playRandomAnimation(player, ['animation.attack.unarmed.a'])
         }
         else { // Например, игрок атакует куриным мясом. Оно не регистрируется, как оружие
-            iDP(player, 'attackCD', 35)
+            cdToAdd = 35
             playRandomAnimation(player, ['animation.attack.unarmed.a'])
         }
     }
     else { // Атакующий атакует руками
-        iDP(player, 'attackCD', 35)
+        cdToAdd = 35
         playRandomAnimation(player, ['animation.attack.unarmed.a'])
     }
+
+    // Decrease by wskill
+    if (WeaponSkillsSystem.api.hasSkill(weapon, 'synergy')) {
+        cdToAdd *= (1 - WeaponSkillsSystem.api.getArgValues(weapon, 'synergy').reduceAttackCDPercent / 100)
+    }
+
+    iDP(player, 'attackCD', cdToAdd)
 }
 
 /**
@@ -1413,4 +1606,10 @@ world.afterEvents.entityDie.subscribe(async event => {
         d.spawnEntity('arx:rat_eliminator', initialLocation)
         d.spawnParticle('arx:rat_eliminator_spawn_end', locationToFartParticlesHigh)
     }
+})
+
+world.beforeEvents.playerPlaceBlock.subscribe(event => {
+    const p = event.player
+
+    if (p.getProperty('arx:is_knocked')) event.cancel = true
 })
