@@ -132,6 +132,7 @@
 				"must_see_forget_duration": 12.0,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 							"any_of": [
 								{
@@ -210,6 +211,7 @@
 					"must_see_forget_duration": 25.0,
 					"entity_types": [
 						{
+							"reevaluate_description": true,
 							"filters": {
 								"all_of": [
 									{
@@ -252,6 +254,7 @@
 					"must_see_forget_duration": 25.0,
 					"entity_types": [
 						{
+							"reevaluate_description": true,
 							"filters": {
 								"any_of": [
 									{

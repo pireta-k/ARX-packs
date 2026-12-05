@@ -111,6 +111,7 @@
 				"reselect_targets": true,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 								"all_of": [
 									{

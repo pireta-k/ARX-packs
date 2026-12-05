@@ -79,6 +79,7 @@
 				"must_see": true,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 							"test": "is_family",
 							"subject": "other",

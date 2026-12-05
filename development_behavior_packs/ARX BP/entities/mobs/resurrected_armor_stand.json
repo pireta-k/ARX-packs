@@ -91,6 +91,7 @@
 				"within_radius": 25.0,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 							"all_of": [
 								{

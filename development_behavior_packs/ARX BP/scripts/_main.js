@@ -60,6 +60,7 @@ import { arxSettings } from "./info/arxSettings"
 import { EffectsStacker } from "./effectStacker"
 import { infoAboutStats } from "./info/infoAboutStats"
 import { sendToActionBar } from "./core/actionBarCore"
+import { launchBlocking } from "./items/on_use_general"
 
 /**
  * Type of Arx release
@@ -657,6 +658,7 @@ world.afterEvents.playerInteractWithEntity.subscribe(async (interactEvent) => {
                 { title: target.RPName }
             )
         }
+        else if (getItem(self, 'mainhand')?.getTags()?.includes('is_weapon')) launchBlocking(self)
     }
     // Создание персонажа в лобби
     else if (interactEvent.target?.typeId == "arx:lobby_character_creation") {

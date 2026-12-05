@@ -1,5 +1,5 @@
 // Imports - Minecraft
-import { world, system, TicksPerSecond, ItemStack, EntityComponent, EntityComponentTypes, EquipmentSlot, EntitySwingSource } from "@minecraft/server";
+import { world, system, TicksPerSecond, ItemStack, EntityComponent, EntityComponentTypes, EquipmentSlot, EntitySwingSource, Player } from "@minecraft/server";
 import { ActionFormData, CustomForm, ModalFormData, ObservableBoolean, ObservableNumber, ObservableString } from "@minecraft/server-ui";
 
 import { setScore } from "../arxLib/scoresOperations";
@@ -285,15 +285,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
 
         case "arx:xp_megashard":
             player.runCommand('xp 270')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
-            player.runCommand('summon xp_orb')
+            for (let i = 0; i < 9; i++) player.dimension.spawnEntity('minecraft:xp_orb', player.location)
             player.runCommand('clear @s arx:xp_megashard 0 1')
             break
 
@@ -516,48 +508,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
 
         // Сравнение НЕ через ID предмета
         default:
-            if (item?.getTags().includes("is_dagger")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.dagger.a')
-                }
-            }
-            else if (item?.getTags().includes("is_default_sword")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.default.a')
-                }
-            }
-            else if (item?.getTags().includes("is_heavy_sword")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.heavy.a')
-                }
-            }
-            else if (item?.getTags().includes("is_lance")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.lance.a')
-                }
-            }
-            else if (item?.getTags().includes("is_long_sword")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.longsword.a')
-                }
-            }
-            else if (item?.getTags().includes("is_scythe")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.scythe.a')
-                }
-            }
-            else if (item?.getTags().includes("is_hheavy_sword")) {
-                if (manageCD(player)) {
-                    launchBlocking(player)
-                    player.runCommand('playanimation @s animation.block.veryheavy.a')
-                }
-            }
+            if (item?.getTags().includes("is_weapon")) launchBlocking(player)
     }
 })
 
@@ -627,10 +578,39 @@ world.afterEvents.playerSwingStart.subscribe((event) => {
     }
 })
 
-function launchBlocking(player) {
-    // Выдаем группу компонентов для блокировки
-    player.runCommand('event entity @s arx:set_blocking_damage_sensor')
+const weaponBlockingAnimations = {
+    'is_dagger': 'animation.block.dagger.a',
+    'is_default_sword': 'animation.block.default.a',
+    'is_heavy_sword': 'animation.block.heavy.a',
+    'is_lance': 'animation.block.lance.a',
+    'is_long_sword': 'animation.block.longsword.a',
+    'is_scythe': 'animation.block.scythe.a',
+    'is_hheavy_sword': 'animation.block.veryheavy.a',
+}
+
+/**
+ * Launch blocking effect
+ * @param {Player} player 
+ * @param {ItemStack} mainhandItem 
+ */
+export function launchBlocking(player, mainhandItem) {
+    if (!mainhandItem) mainhandItem = getItem(player, 'mainhand')
+    if (!mainhandItem) return
+
+    const itemTags = mainhandItem.getTags()
+    if (!itemTags.includes('is_weapon')) return
+
+    // Player's logic
+    if (!manageCD(player)) return
+    player.triggerEvent('arx:set_blocking_damage_sensor')
     sDP(player, 'blockingResistanceCD', 30)
-    // Запрещаем урон
     sDP(player, 'prohibit_damage', 30)
+
+    // Animations and sounds
+    for (const [tag, animation] of Object.entries(weaponBlockingAnimations)) {
+        if (itemTags.includes(tag)) {
+            player.playAnimation(animation)
+            break
+        }
+    }
 }

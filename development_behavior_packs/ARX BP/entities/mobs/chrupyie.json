@@ -8,7 +8,7 @@
 		},
 		"components": {
 			"minecraft:behavior.avoid_mob_type": {
-				"priority": 3,
+				"priority": 6,
 				"entity_types": [
 					{
 						"filters": {
@@ -78,7 +78,7 @@
 				"value": 0.36
 			},
 			"minecraft:behavior.random_stroll": {
-				"priority": 6,
+				"priority": 7,
 				"speed_multiplier": 0.5
 			},
 			"minecraft:balloonable": {},
@@ -89,7 +89,7 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:behavior.look_at_entity": {
-				"priority": 7,
+				"priority": 8,
 				"look_distance": 16,
 				"look_time": [
 					1,
@@ -98,19 +98,22 @@
 				"probability": 0.5
 			},
 			"minecraft:behavior.melee_attack": {
-				"priority": 1
+				"priority": 5,
+				"track_target": false
 			},
 			"minecraft:attack": {
 				"damage": 12
 			},
 			"minecraft:behavior.nearest_attackable_target": {
-				"priority": 2,
+				"priority": 4,
 				"must_see": true,
 				"reselect_targets": true,
 				"within_radius": 15.0,
 				"must_see_forget_duration": 25.0,
+				"scan_interval": 20,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 							"any_of": [
 								{

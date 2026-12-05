@@ -99,6 +99,7 @@
 				"must_see_forget_duration": 25.0,
 				"entity_types": [
 					{
+						"reevaluate_description": true,
 						"filters": {
 								"all_of": [
 									{

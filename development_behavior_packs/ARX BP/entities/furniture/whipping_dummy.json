@@ -85,6 +85,13 @@
 										"domain": "hand",
 										"operator": "not",
 										"value": "crossbow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"subject": "player",
+										"domain": "hand",
+										"operator": "not",
+										"value": "is_weapon"
 									}
 								]
 							},
