@@ -18,6 +18,7 @@ import { str2obj, obj2str, md5 } from "../arxLib/converters";
 import { NPCManager } from "../npcManager";
 import { sPerm } from "../arxLib/shortcuts";
 import { vector } from "../arxLib/3d";
+import { WeaponSkillsSystem } from "./weaponSkills";
 
 // RMB
 world.afterEvents.itemUse.subscribe(async (event) => {
@@ -602,9 +603,18 @@ export function launchBlocking(player, mainhandItem) {
 
     // Player's logic
     if (!manageCD(player)) return
-    player.triggerEvent('arx:set_blocking_damage_sensor')
-    sDP(player, 'blockingResistanceCD', 30)
-    sDP(player, 'prohibit_damage', 30)
+    if (WeaponSkillsSystem.api.hasSkill(mainhandItem, 'dash')) {
+        const dashPowerMultiplier = 1
+        const power = WeaponSkillsSystem.api.getArgValues(mainhandItem, 'dash').dashRelativePower * dashPowerMultiplier
+        const viewDir = player.getViewDirection()
+        vector.multiplyScalar(viewDir, power)
+        player.applyImpulse({ x: viewDir.x, y: viewDir.y * 0.5, z: viewDir.z })
+    }
+    else {
+        player.triggerEvent('arx:set_blocking_damage_sensor')
+        sDP(player, 'blockingResistanceCD', 30)
+        sDP(player, 'prohibit_damage', 30)
+    }
 
     // Animations and sounds
     for (const [tag, animation] of Object.entries(weaponBlockingAnimations)) {

@@ -1221,7 +1221,7 @@ export const coreFramework = {
     },
 
     adrenalineWSkillTitle: {
-        tickSpeed: 20,
+        tickSpeed: 10,
         preFilterPlayers: (p) => {
             const item = getItem(p, 'mainhand')
             if (WeaponSkillsSystem.api.hasSkill(item, 'adrenaline')
@@ -1238,7 +1238,36 @@ export const coreFramework = {
         operations: (data) => {
             for (const p of data.playersF) iDP(p, 'stress', -WeaponSkillsSystem.api.getArgValues(getItem(p, 'mainhand'), 'beautiful').happinessBuffPerSec)
         }
-    }
+    },
+
+    explosiveWSKillTitle: {
+        tickSpeed: 10,
+        preFilterPlayers: (p) => WeaponSkillsSystem.api.hasSkill(getItem(p, 'mainhand'), 'explosive') && !gDP(p, 'explosiveWSkillCD'),
+        operations: (data) => {
+            for (const p of data.playersF) sendToActionBar(p, 'adrenaline', '§cExplosion READY', 30)
+        }
+    },
+
+    invisibleWSKillTitle: {
+        tickSpeed: 10,
+        preFilterPlayers: (p) => WeaponSkillsSystem.api.hasSkill(getItem(p, 'mainhand'), 'invisible') && !gDP(p, 'invisibleWSkillCD'),
+        operations: (data) => {
+            for (const p of data.playersF) sendToActionBar(p, 'invisibleWSkill', '§7Invisibility READY', 30)
+        }
+    },
+
+    killingMachineWSKillTitle: {
+        tickSpeed: 4,
+        preFilterPlayers: (p) => WeaponSkillsSystem.api.hasSkill(getItem(p, 'mainhand'), 'killingMachine') && gDP(p, 'killingMachineWSkill'),
+        operations: (data) => {
+            for (const p of data.playersF) {
+                const isBright = !!gDP(p, 'killingMachine:isBright')
+                const color = isBright ? '§c' : '§4'
+                sDP(p, 'killingMachine:isBright', !isBright)
+                sendToActionBar(p, 'killingMachine', color + 'KILLING MACHINE', 30)
+            }
+        }
+    },
 }
 
 /** Счётчик ошибок operations() по ключам coreFramework (для dev UI) */
@@ -1377,6 +1406,10 @@ const dynamicPropertiesToDecrease = {
     'fiolix': undefined,
 
     'slowByCrippling': undefined,
+
+    'explosiveWSkillCD': undefined,
+    'invisibleWSkillCD': undefined,
+    'killingMachineWSkill': undefined,
 };
 
 const movementComponentCache = new Cache()

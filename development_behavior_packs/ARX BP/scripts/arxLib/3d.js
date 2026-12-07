@@ -90,6 +90,21 @@ export const vector = {
         }
 
         return vector
+    },
+
+    /**
+     * Scalar multiplication of a vector. Multiplies every axis by multiplier. Mutates the provided vector
+     * @template {Vector4 | import("@minecraft/server").Vector3 | import("@minecraft/server").Vector2 | VectorXZ} T
+     * @param {T} vector 
+     * @param {number} multiplier 
+     * @returns {T}
+     */
+    multiplyScalar(vector, multiplier) {
+        for (const axis in vector) {
+            vector[axis] *= multiplier
+        }
+
+        return vector
     }
 }
 

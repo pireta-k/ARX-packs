@@ -228,8 +228,38 @@ export const enLocalization = {
     'weapon_skills.on_upgrade.how_to_upgrade': 'Use §d/weapon§f command to choose a skill for it',
     'weapon_skills.on_upgrade.actionbar_msg': '§eNew weapon level',
 
-    'weapon_skills.form.actionbar_msg': '§eNew weapon level',
+    'weapon_skills.form.main.title': 'Weapon',
+    'weapon_skills.form.main.weapon_level': '$0$ level',
+    'weapon_skills.form.main.xp_gained': '$0$/100 xp gained',
+    'weapon_skills.form.main.available_upgrades': 'Available upgrades: $0$',
+    'weapon_skills.form.main.pick_a_skill_button': 'Pick a skill',
+    'weapon_skills.form.main.view_skills_button': 'View skills',
+    'weapon_skills.form.main.hide_skills_button': 'Hide skills in item description',
+    'weapon_skills.form.main.smith_options_title': 'Smith\'s options',
+    'weapon_skills.form.main.you_are_author': 'You crafted this sword',
+    'weapon_skills.form.main.show_author_button': 'Show smith\'s name',
+    'weapon_skills.form.main.update_name_button': 'Update smith\'s name on sword',
+    'weapon_skills.form.main.description': 'Description',
+    'weapon_skills.form.main.no_weapon': 'You aren\'t holding a weapon right now',
+    'weapon_skills.form.main.help_title': 'Info',
+    'weapon_skills.form.main.how_it_works': 'How it works',
+
+    'weapon_skills.form.info.title': 'Guide on weapon skill system',
+    'weapon_skills.form.info.text': 'Acquire XP for a weapon in a fight. For staffs, XP can also be acquired by successfully casted spells. The more the weapon\'s level is, the more XP is needed for levelup. When a weapon acquiers a new level, it gains 1 skill point. Use /weapon command and select \'Pick a skill\' button. There, you can pick one of 3 skills. If you\'re the person who created this item, you can set up some display parameters.',
+    'weapon_skills.form.info.back': 'Back',
+
+    'weapon_skills.form.view_skills.title': 'Skills',
+
     'weapon_skills.form.pick.title': 'Pick a skill',
+    'weapon_skills.form.pick.new_skill': 'New skill',
+    'weapon_skills.form.pick.upgrade_to': 'Upgrade to lv. $0$',
+    'weapon_skills.form.pick.pick_this_one': 'Pick $0$',
+
+    'weapon_skills.lore.upgrades_available': '§a$0$§f skill(s) available',
+    'weapon_skills.lore.upgrades_available_tip': 'Use §9/weapon§f to pick a skill',
+    'weapon_skills.lore.level': '$0$$1$§f level',
+    'weapon_skills.lore.xp': '§9$0$/100 xp gained',
+    'weapon_skills.lore.made_by': 'Made by $0$',
 
     // Common
     'weapon_skills.skill.sharp.name': 'Sharp',
@@ -253,7 +283,7 @@ export const enLocalization = {
     'weapon_skills.skill.ratSlayer.name': 'Rat\'s doom',
     'weapon_skills.skill.ratSlayer.description': '+$0$% damage vs rats',
     'weapon_skills.skill.maniacWeapon.name': 'Maniac\'s weapon',
-    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage vs players and humanoids (villagers, pillagers, witches, etc)',
+    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage vs players and humanoids (players, villagers, pillagers, witches, etc)',
     'weapon_skills.skill.orbSpawner.name': 'Soul extractor',
     'weapon_skills.skill.orbSpawner.description': 'Spawns $0$ additional small XP orbs',
     'weapon_skills.skill.pillar.name': 'Pillar',
@@ -273,7 +303,7 @@ export const enLocalization = {
     'weapon_skills.skill.mass.name': 'Momentum',
     'weapon_skills.skill.mass.description': 'If you\'re overloaded, damage +$0$%',
     'weapon_skills.skill.ugly.name': 'Ugly',
-    'weapon_skills.skill.ugly.description': 'Terrifies your enemies, inflicting +$0$ stress per hit (1000 stress = +1 stress level)',
+    'weapon_skills.skill.ugly.description': 'Terrifies your enemies, inflicting +$0$ stress per hit (1000 stress = +1 stress level). Can affect only players',
 
     // Epic
     'weapon_skills.skill.drawer.name': 'Greedy',
@@ -305,21 +335,19 @@ export const enLocalization = {
 
     // Mythical
     'weapon_skills.skill.explosive.name': 'Explosive',
-    'weapon_skills.skill.explosive.description': 'Creates $0$ explosion(s) on hit that deal(s) AoE damage',
+    'weapon_skills.skill.explosive.description': 'On hit: creates an explosion with radius $0$m that deals AoE damage (it can hurt you btw). Can occur once in $1$ seconds',
     'weapon_skills.skill.dash.name': 'Dash',
     'weapon_skills.skill.dash.description': 'Replaces blocking with a dash (speed: $0$)',
-    'weapon_skills.skill.obsessive.name': 'Obsessive',
-    'weapon_skills.skill.obsessive.description': 'On hit: Blinds you and grants +$0$ base strength for $1$ sec ($2$ min cooldown)',
     'weapon_skills.skill.invisible.name': 'Shadow',
     'weapon_skills.skill.invisible.description': 'On hit: Makes you invisible for $0$ sec ($1$ sec cooldown)',
     'weapon_skills.skill.killingMachine.name': 'Killing machine',
-    'weapon_skills.skill.killingMachine.description': 'When you kill an enemy, clears your CD, gives +$0$% damage for $1$ sec and heals you',
+    'weapon_skills.skill.killingMachine.description': 'When you kill an enemy, clears your CD and gives +$0$% damage for $1$ sec',
 
     // Divine
     'weapon_skills.skill.moreSkills.name': 'Epiphany',
     'weapon_skills.skill.moreSkills.description': 'Instantly grants 2 weapon upgrades',
     'weapon_skills.skill.slasher.name': 'Slasher',
-    'weapon_skills.skill.slasher.description': '$0$% chance to bypass an enemy\'s block',
+    'weapon_skills.skill.slasher.description': '$0$% chance to bypass an enemy\'s block and deal him $1$x of your base damage',
 
     // Spell descriptions TO-DO
     'spell.scire': 'get ready spells (4 channels)',
@@ -526,7 +554,7 @@ export const enLocalization = {
     'effectsStacker.maxMana.stress': 'stress',
     'effectsStacker.maxMana.skill': 'skill',
     'effectsStacker.maxMana.perma_bonus': 'permanent bonus',
-    'effectsStacker.maxMana.manaRegen_wskill_buff': 'weapon\'s Aura skill',
+    'effectsStacker.maxMana.mana_wskill_buff': 'weapon\'s Aura skill',
 
     'effectsStacker.speed': 'Running speed',
     'effectsStacker.speed.result': '$0$%',

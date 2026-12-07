@@ -64,7 +64,10 @@ export class WeaponSkillsSystem {
             rarity: 'divine',
             args: {
                 chanceToIgnoreBlocking: {
-                    addPerLevel: 50
+                    static: 50
+                },
+                dmgMult: {
+                    addPerLevel: 1
                 }
             },
         },
@@ -72,40 +75,33 @@ export class WeaponSkillsSystem {
         // MYTH
         explosive: {
             rarity: 'myth',
+            itemFilter: (item) => !item.getTags().includes('is_staff'),
             args: {
-                numOfExplosions: {
-                    addPerLevel: 1
+                explosionRangeM: {
+                    addPerLevel: 1.5
+                },
+                cd: {
+                    static: 10
                 }
             },
         },
         dash: {
             rarity: 'myth',
+            itemFilter: (item) => !item.getTags().includes('is_hheavy_sword') && !item.getTags().includes('is_staff'),
             args: {
                 dashRelativePower: {
                     addPerLevel: 1
                 }
             },
         },
-        obsessive: {
-            rarity: 'myth',
-            basicStrengthBonus: {
-                addPerLevel: 6
-            },
-            timeSec: {
-                static: 10
-            },
-            coolDownSec: {
-                static: 120
-            }
-        },
         invisible: {
             rarity: 'myth',
             args: {
                 invisibleSec: {
-                    addPerLevel: 1
+                    addPerLevel: 2
                 },
                 cdSec: {
-                    static: 5
+                    static: 7
                 }
             },
         },
@@ -123,7 +119,7 @@ export class WeaponSkillsSystem {
 
         // LEGEND
         soulStealer: {
-            rarity: 'myth',
+            rarity: 'legend',
             args: {
                 regenSec: {
                     addPerLevel: 5
@@ -132,6 +128,7 @@ export class WeaponSkillsSystem {
         },
         aoe: {
             rarity: 'legend',
+            itemFilter: (item) => !item.getTags().includes('is_dagger'),
             args: {
                 radius: {
                     addPerLevel: 1
@@ -160,7 +157,7 @@ export class WeaponSkillsSystem {
         mastersBlade: {
             rarity: 'legend',
             args: {
-                weaponXPBonus: {
+                weaponXPBonusPercent: {
                     addPerLevel: 120
                 }
             },
@@ -464,7 +461,7 @@ export class WeaponSkillsSystem {
          * @param {Player} p 
          */
         showUI: (p) => {
-            const form = new CustomForm(p, 'Weapon system')
+            const form = new CustomForm(p, fl(p, 'weapon_skills.form.main.title'))
             const item = getItem(p, 'mainhand')
             const hasWeapon = item?.getTags()?.includes('is_weapon')
 
@@ -477,14 +474,14 @@ export class WeaponSkillsSystem {
                 const xpToShow = Math.floor(xp)
 
                 form.divider()
-                form.header(`${level} level`)
+                form.header(fl(p, 'weapon_skills.form.main.weapon_level', [level]))
                 form.spacer()
-                form.label(`${xpToShow}/100 xp gained`)
-                form.label(`Available upgrades: ${availableUpgrades}`)
+                form.label(fl(p, 'weapon_skills.form.main.xp_gained', [xpToShow]))
+                form.label(fl(p, 'weapon_skills.form.main.available_upgrades', [availableUpgrades]))
                 form.spacer()
 
                 if (availableUpgrades > 0) {
-                    form.button('Pick a skill', () => {
+                    form.button(fl(p, 'weapon_skills.form.main.pick_a_skill_button'), () => {
                         form.close()
                         this.api.private.pickSkill(p, item)
                     })
@@ -500,12 +497,12 @@ export class WeaponSkillsSystem {
 
                 // Skills 
                 if (hasAnySkill) {
-                    form.button('View skills', () => {
+                    form.button(fl(p, 'weapon_skills.form.main.view_skills_button'), () => {
                         form.close()
                         this.api.private.showSkills(p, item)
                     })
                     form.spacer()
-                    form.toggle('Hide skills in item description', hideSkillsInInventoryO, { visible: hasAnySkill })
+                    form.toggle(fl(p, 'weapon_skills.form.main.hide_skills_button'), hideSkillsInInventoryO, { visible: hasAnySkill })
                 }
 
                 form.divider()
@@ -515,7 +512,7 @@ export class WeaponSkillsSystem {
                 const smithData = gDP(item, 'smithData', this.api.private.getSmithData(p))
 
                 if (p.id === smithData.smithId) {
-                    form.header('Smith\'s options')
+                    form.header(fl(p, 'weapon_skills.form.main.smith_options_title'))
                     form.spacer()
 
                     const showSmithNameO = new ObservableBoolean(smithData.showAuthor, { clientWritable: true })
@@ -534,27 +531,27 @@ export class WeaponSkillsSystem {
                     const getUpdateSmithNameVisibleO = () => showSmithNameO.getData() && this.api.private.getSmithName(p) !== smithData.smithName
                     const updateSmithNameVisibleO = new ObservableBoolean(getUpdateSmithNameVisibleO())
 
-                    form.label('You crafted this sword')
+                    form.label(fl(p, 'weapon_skills.form.main.you_are_author'))
                     form.spacer()
-                    form.toggle('Show smith\'s name', showSmithNameO)
-                    form.button('Update smith\'s name on sword', () => {
+                    form.toggle(fl(p, 'weapon_skills.form.main.show_author_button'), showSmithNameO)
+                    form.button(fl(p, 'weapon_skills.form.main.update_name_button'), () => {
                         smithData.smithName = this.api.private.getSmithName(p)
                         sDP(item, 'smithData', smithData)
                         updateSmithNameVisibleO.setData(getUpdateSmithNameVisibleO())
                     }, { visible: updateSmithNameVisibleO })
                     form.spacer({ visible: updateSmithNameVisibleO })
-                    form.textField('Description', comment)
+                    form.textField(fl(p, 'weapon_skills.form.main.description'), comment)
                     form.spacer()
                 }
             }
             else {
-                form.label('You aren\'t holding a weapon right now')
+                form.label(fl(p, 'weapon_skills.form.main.no_weapon'))
                 form.divider()
             }
 
-            form.header('Info')
+            form.header(fl(p, 'weapon_skills.form.main.help_title'))
             form.spacer()
-            form.button('How it works', () => {
+            form.button(fl(p, 'weapon_skills.form.main.how_it_works'), () => {
                 form.close()
                 this.api.private.showGuide(p)
             })
@@ -597,8 +594,7 @@ export class WeaponSkillsSystem {
          * @param {ItemStack} item 
          * @param {number} accrue 100 = 0 -> 1 level
          */
-        increaseXP: (p, accrue) => {
-            const item = getItem(p, 'mainhand')
+        increaseXP: (p, item, accrue) => {
             if (!item || !item?.getTags().includes('is_weapon')) return
 
             let xp = gDP(item, 'xp', 0)
@@ -606,6 +602,11 @@ export class WeaponSkillsSystem {
             let availableUpgrades = gDP(item, 'availableUpgrades', 0)
 
             if (accrue <= 0) return
+
+            // Multiply by Master's sword
+            if (WeaponSkillsSystem.api.hasSkill(item, 'mastersBlade')) {
+                accrue *= ((100 + WeaponSkillsSystem.api.getArgValues(item, 'mastersBlade').weaponXPBonusPercent) / 100)
+            }
 
             // Cut by level
             accrue /= (1.92 ** level)
@@ -643,7 +644,7 @@ export class WeaponSkillsSystem {
              * @param {ItemStack} item 
              */
             showSkills: (p, item) => {
-                const form = new CustomForm(p, 'Skills')
+                const form = new CustomForm(p, fl(p, 'weapon_skills.form.view_skills.title'))
                 const skills = this.api.private.getSkills(item)
                 for (const skillId in skills) {
                     form.divider()
@@ -743,7 +744,7 @@ export class WeaponSkillsSystem {
                         }
                     })
                     const thisLevel = this.api.getSkillLevel(item, skillId)
-                    const text = thisLevel === 0 ? 'New skill' : `Upgrade to lv. ${thisLevel + 1}`
+                    const text = thisLevel === 0 ? fl(p, 'weapon_skills.form.pick.new_skill') : fl(p, 'weapon_skills.form.pick.upgrade_to', [thisLevel + 1])
                     form.spacer({ visible: data.isRevealed })
                     const skillIdNameLoc = fl(p, `weapon_skills.skill.${skillId}.name`)
                     form.label(`${text}: ${skillIdNameLoc}`, { visible: data.isRevealed })
@@ -753,7 +754,7 @@ export class WeaponSkillsSystem {
                     form.label(fl(p, `weapon_skills.skill.${skillId}.description`, argsArray), { visible: data.isRevealed })
                     form.spacer({ visible: data.isRevealed })
                     // Button
-                    form.button(`Pick ${skillIdNameLoc}`,
+                    form.button(fl(p, 'weapon_skills.form.pick.pick_this_one', [skillIdNameLoc]),
                         () => {
                             // Pick skill
                             form.close()
@@ -800,10 +801,10 @@ export class WeaponSkillsSystem {
              * @param {Player} p 
              */
             showGuide: (p) => {
-                const form = new CustomForm(p, 'Guide on weapon skill system')
-                form.label('BlaBlaBla')
+                const form = new CustomForm(p, fl(p, 'weapon_skills.form.info.title'))
+                form.label(fl(p, 'weapon_skills.form.info.text'))
                 form.divider()
-                form.button('Back', () => {
+                form.button(fl(p, 'weapon_skills.form.info.back'), () => {
                     form.close()
                     this.api.showUI(p)
                 })
@@ -837,10 +838,15 @@ export class WeaponSkillsSystem {
                 const availableUpgrades = gDP(item, 'availableUpgrades', 0)
 
                 if (availableUpgrades > 0) {
-                    lore += `\n§a${availableUpgrades}§f skill(s) available\nUse §9/weapon§f to pick a skill\n\n`
+                    lore += '\n'
+                    lore += fl(p, 'weapon_skills.lore.upgrades_available', [availableUpgrades])
+                    lore += '\n'
+                    lore += fl(p, 'weapon_skills.lore.upgrades_available_tip')
+                    lore += '\n\n'
                 }
-                lore += `${this.api.private.getLevelColor(level)}${level}§f level\n`
-                lore += `§9${Math.floor(xp)}/100 xp gained`
+                lore += fl(p, 'weapon_skills.lore.level', [this.api.private.getLevelColor(level), level])
+                lore += '\n'
+                lore += fl(p, 'weapon_skills.lore.xp', [Math.floor(xp)])
 
                 // Skills
                 const skills = this.api.private.getSkills(item)
@@ -864,7 +870,7 @@ export class WeaponSkillsSystem {
                 const smithData = gDP(item, 'smithData')
                 if (smithData?.showAuthor) {
                     lore += '\n\n§o'
-                    lore += `Made by ${smithData.smithName}`
+                    lore += fl(p, 'weapon_skills.lore.made_by', [smithData.smithName])
                 }
                 if (lore) item.setLore([lore])
                 else item.setLore([])

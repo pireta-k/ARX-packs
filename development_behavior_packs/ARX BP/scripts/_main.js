@@ -80,7 +80,7 @@ import { launchBlocking } from "./items/on_use_general"
  */
 export const RELEASE = {
     type: "alpha",
-    version: [0, 2, 52],
+    version: [0, 3, 0],
     repository: 'https://github.com/pireta-k/ARX-packs',
     uuid: '54d940a1-9f7c-42a9-9f41-e591764a8b60'
 }
@@ -333,6 +333,11 @@ world.beforeEvents.entityHurt.subscribe((event) => {
                     e.applyDamage(pierceDmg, { cause: EntityDamageCause.magic })
                 })
             }
+
+            // killingMachine wskill effect
+            if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'killingMachine')) {
+                if (gDP(damager, 'killingMachineWSkill') > 0) dmg *= ((100 + WeaponSkillsSystem.api.getArgValues(damagerItem, 'killingMachine').damageBoostPercent) / 100)
+            }
         }
     }
 
@@ -352,7 +357,9 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
         // Painful
         if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'painful')) {
-            e.addEffect('blindness', WeaponSkillsSystem.api.getArgValues(damagerItem, 'painful').blindSec * TicksPerSecond)
+            system.run(() => {
+                e.addEffect('blindness', WeaponSkillsSystem.api.getArgValues(damagerItem, 'painful').blindSec * TicksPerSecond)
+            })
         }
     }
 
@@ -382,13 +389,6 @@ world.beforeEvents.entityHurt.subscribe((event) => {
     const healthBefore = healthAfter !== undefined ? healthAfter + dmg : undefined
 
     const fatal = healthBefore - dmg <= 0
-
-    // console.warn(
-    //     '\nhealthBefore: ', healthBefore,
-    //     '\nhealthAfter: ', healthAfter,
-    //     '\ndmg: ', dmg,
-    //     '\nfatal: ', fatal
-    // )
 
     // === Custom logic ===
 
@@ -423,11 +423,50 @@ world.beforeEvents.entityHurt.subscribe((event) => {
                 })
             }
         }
+
+        // Killing machine 
+        if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'killingMachine')) {
+            const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'killingMachine')
+            sDP(damager, 'attackCD', 0)
+            sDP(damager, 'doNotTouchAttackCDThisTime', true)
+            sDP(damager, 'killingMachineWSkill', args.timeSec)
+        }
     }
 
-    // === Apply result damage ===
     if (dmg <= 0) event.cancel = true
+
+    // An attack dealed damage
+    else {
+        if (damagerItem) {
+            if (!gDP(damager, 'explosiveWSkillCD') && WeaponSkillsSystem.api.hasSkill(damagerItem, 'explosive')) {
+                system.run(async () => {
+                    const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'explosive')
+                    sDP(damager, 'explosiveWSkillCD', args.cd)
+                    e.dimension.createExplosion(e.location, args.explosionRangeM, { breaksBlocks: false, causesFire: false })
+                    await sleep(10)
+                    e.applyDamage(5, { cause: EntityDamageCause.entityExplosion })
+                })
+            }
+
+            if (!gDP(damager, 'invisibleWSkillCD') && WeaponSkillsSystem.api.hasSkill(damagerItem, 'invisible')) {
+                system.run(async () => {
+                    const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'invisible')
+                    sDP(damager, 'invisibleWSkillCD', args.cdSec)
+                    damager.addEffect('invisibility', args.invisibleSec * TicksPerSecond)
+                    damager.dimension.playSound('mob.evocation_illager.cast_spell', damager.location)
+                })
+            }
+        }
+    }
+
     event.damage = dmg
+
+    // console.warn(
+    //     '\nhealthBefore: ', healthBefore,
+    //     '\nhealthAfter: ', healthAfter,
+    //     '\ndmg: ', dmg,
+    //     '\nfatal: ', fatal
+    // )
 })
 
 // Удары сущностей
@@ -508,11 +547,28 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
             // Игроку попали в лицо
             else {
 
-                // Animate attack + give CD. Default processAttack trigger won't trigger cus it triggers only when entity deals damage.
-                if (damager.typeId === 'minecraft:player') processAttack(damager, false)
-
                 const damagerItem = damager.typeId === 'minecraft:player' ? damager.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand) : undefined
                 const damagedItem = damaged.getComponent(EntityComponentTypes.Equippable).getEquipment(EquipmentSlot.Mainhand)
+
+                // Bypass blocking with WSkill slasher
+                if (
+                    gDP(damaged, 'blockingResistanceCD') > 0
+                    && WeaponSkillsSystem.api.hasSkill(damagerItem, 'slasher')
+                    && random.percent(WeaponSkillsSystem.api.getArgValues(damagerItem, 'slasher').chanceToIgnoreBlocking)
+                ) {
+                    console.warn(1)
+                    system.run(async () => {
+                        damaged.triggerEvent('arx:set_default_damage_sensor')
+                        await (sleep(1))
+                        damaged.dimension.playSound('item.break', damaged.location)
+                        damaged.applyDamage(EffectsStacker.get('basicStrength').count(damager) * WeaponSkillsSystem.api.getArgValues(damagerItem, 'slasher').dmgMult, { cause: EntityDamageCause.entityAttack, damagingEntity: damager })
+                        damaged.triggerEvent('arx:set_blocking_damage_sensor')
+                    })
+                    return
+                }
+
+                // Animate attack + give CD. Default processAttack trigger won't trigger cus it triggers only when entity deals damage.
+                if (damager.typeId === 'minecraft:player') processAttack(damager, false)
 
                 const damagerItemTags = damagerItem?.getTags()
                 const damagedItemTags = damagedItem?.getTags()
@@ -1453,7 +1509,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
                 && damaged != damager) {
 
                 XP.increaseSkillProgress(damager, "strength", hurtEvent.damage * 2)
-                WeaponSkillsSystem.api.increaseXP(damager, hurtEvent.damage)
+                WeaponSkillsSystem.api.increaseXP(damager, getItem(damager, 'mainhand'), hurtEvent.damage)
                 if (gDP(damager, 'overLoading') > 0) XP.increaseSkillProgress(damager, "endurance", hurtEvent.damage * 4)
             }
         }
@@ -1531,6 +1587,10 @@ function processAttack(player, playSound = true) {
         cdToAdd *= (1 - WeaponSkillsSystem.api.getArgValues(weapon, 'synergy').reduceAttackCDPercent / 100)
     }
 
+    if (gDP(player, 'doNotTouchAttackCDThisTime')) {
+        sDP(player, 'doNotTouchAttackCDThisTime', false)
+        return
+    }
     iDP(player, 'attackCD', cdToAdd)
 }
 

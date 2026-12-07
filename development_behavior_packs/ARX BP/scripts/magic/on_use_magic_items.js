@@ -232,7 +232,7 @@ function smartRound(num) {
 function withdrawMP(player, spellCostReq, spellCostMult, spellData) {
     // spellCostReq - уже с рассчётом скидки
     iDP(player, 'mp', -spellCostReq)
-    WeaponSkillsSystem.api.increaseXP(getItem(player, 'mainhand'), spellCostReq)
+    WeaponSkillsSystem.api.increaseXP(player, getItem(player, 'mainhand'), spellCostReq)
 
     // РЕГЕН mpRegenSkillIncreaseValue: Низкое значение до 30, резкий рост после.
     const mpRegenSkillIncreaseValue = spellCostReq <= 30 ? spellCostReq / 6 : spellCostReq;
