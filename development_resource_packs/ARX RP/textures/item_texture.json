@@ -881,50 +881,11 @@
         "arx:umbrella_small_silk": {
             "textures": "textures/items/umbrellas/umbrella_small_silk.png"
         },
-        "arx:bone_dagger": {
-            "textures": "textures/items/weapons/daggers/bone_dagger.png"
-        },
-        "arx:chloronite_dagger": {
-            "textures": "textures/items/weapons/daggers/chloronite_dagger.png"
-        },
-        "arx:dagger_fang": {
-            "textures": "textures/items/weapons/daggers/dagger_fang.png"
-        },
-        "arx:dagger_of_the_gap": {
-            "textures": "textures/items/weapons/daggers/dagger_of_the_gap.png"
-        },
-        "arx:dagger_with_golden_blade": {
-            "textures": "textures/items/weapons/daggers/dagger_with_golden_blade.png"
-        },
         "arx:fish_knife": {
             "textures": "textures/items/weapons/daggers/fish_knife.png"
         },
-        "arx:golden_dagger_fang": {
-            "textures": "textures/items/weapons/daggers/golden_dagger_fang.png"
-        },
-        "arx:golden_ossified_dagger": {
-            "textures": "textures/items/weapons/daggers/golden_ossified_dagger.png"
-        },
-        "arx:hunting_cast_iron_knife": {
-            "textures": "textures/items/weapons/daggers/hunting_cast_iron_knife.png"
-        },
-        "arx:longed_cast_iron_dagger": {
-            "textures": "textures/items/weapons/daggers/longed_cast_iron_dagger.png"
-        },
-        "arx:notched_durasteel_dagger": {
-            "textures": "textures/items/weapons/daggers/notched_durasteel_dagger.png"
-        },
         "arx:podlik": {
             "textures": "textures/items/weapons/daggers/podlik.png"
-        },
-        "arx:simple_iron_dagger": {
-            "textures": "textures/items/weapons/daggers/simple_iron_dagger.png"
-        },
-        "arx:simple_stone_dagger": {
-            "textures": "textures/items/weapons/daggers/simple_stone_dagger.png"
-        },
-        "arx:steel_advanced_guard_dagger": {
-            "textures": "textures/items/weapons/daggers/steel_advanced_guard_dagger.png"
         },
         "arx:vicious_dagger": {
             "textures": "textures/items/weapons/daggers/vicious_dagger.png"
@@ -932,191 +893,17 @@
         "arx:vicious_dagger_refined": {
             "textures": "textures/items/weapons/daggers/vicious_dagger_refined.png"
         },
-        "arx:aluminium_simple_sword": {
-            "textures": "textures/items/weapons/default/aluminium_simple_sword.png"
-        },
         "arx:blood_waiting": {
             "textures": "textures/items/weapons/default/blood_waiting.png"
-        },
-        "arx:cast_iron_tooth": {
-            "textures": "textures/items/weapons/default/cast_iron_tooth.png"
-        },
-        "arx:chloronite_shortsword": {
-            "textures": "textures/items/weapons/default/chloronite_shortsword.png"
-        },
-        "arx:holy_sword": {
-            "textures": "textures/items/weapons/default/holy_sword.png"
-        },
-        "arx:plumbum_dark_sword": {
-            "textures": "textures/items/weapons/default/plumbum_dark_sword.png"
-        },
-        "arx:plumbum_saber": {
-            "textures": "textures/items/weapons/default/plumbum_saber.png"
-        },
-        "arx:plumbum_simple_sword": {
-            "textures": "textures/items/weapons/default/plumbum_simple_sword.png"
-        },
-        "arx:powered_steel_shortsword": {
-            "textures": "textures/items/weapons/default/powered_steel_shortsword.png"
-        },
-        "arx:powered_steel_wide_shortsword": {
-            "textures": "textures/items/weapons/default/powered_steel_wide_shortsword.png"
-        },
-        "arx:steel_classic_sword": {
-            "textures": "textures/items/weapons/default/steel_classic_sword.png"
-        },
-        "arx:steel_cleaver": {
-            "textures": "textures/items/weapons/default/steel_cleaver.png"
-        },
-        "arx:steel_dark_shortsword": {
-            "textures": "textures/items/weapons/default/steel_dark_shortsword.png"
-        },
-        "arx:steel_sharp_sword": {
-            "textures": "textures/items/weapons/default/steel_sharp_sword.png"
-        },
-        "arx:steel_shortsword": {
-            "textures": "textures/items/weapons/default/steel_shortsword.png"
-        },
-        "arx:steel_simple_blade": {
-            "textures": "textures/items/weapons/default/steel_simple_blade.png"
-        },
-        "arx:steel_sword_with_gold_inlay": {
-            "textures": "textures/items/weapons/default/steel_sword_with_gold_inlay.png"
-        },
-        "arx:steel_sword_with_red_guard": {
-            "textures": "textures/items/weapons/default/steel_sword_with_red_guard.png"
-        },
-        "arx:steel_tooth": {
-            "textures": "textures/items/weapons/default/steel_tooth.png"
-        },
-        "arx:steel_wide_shortsword": {
-            "textures": "textures/items/weapons/default/steel_wide_shortsword.png"
-        },
-        "arx:steel_wide_shortsword_with_special_guard": {
-            "textures": "textures/items/weapons/default/steel_wide_shortsword_with_special_guard.png"
         },
         "arx:tearing_flesh": {
             "textures": "textures/items/weapons/default/tearing_flesh.png"
         },
-        "arx:altaite_battlehammer": {
-            "textures": "textures/items/weapons/heavy/altaite_battlehammer.png"
-        },
-        "arx:bronze_great_battleaxe": {
-            "textures": "textures/items/weapons/heavy/bronze_great_battleaxe.png"
-        },
         "arx:cast_iron_board": {
             "textures": "textures/items/weapons/heavy/cast_iron_board.png"
         },
-        "arx:cast_iron_hammer": {
-            "textures": "textures/items/weapons/heavy/cast_iron_hammer.png"
-        },
-        "arx:copper_heavy_battleaxe": {
-            "textures": "textures/items/weapons/heavy/copper_heavy_battleaxe.png"
-        },
         "arx:costorub": {
             "textures": "textures/items/weapons/heavy/costorub.png"
-        },
-        "arx:dorionite_small_battleaxe": {
-            "textures": "textures/items/weapons/heavy/dorionite_small_battleaxe.png"
-        },
-        "arx:durasteel_ripper": {
-            "textures": "textures/items/weapons/heavy/durasteel_ripper.png"
-        },
-        "arx:full_golden_longsword": {
-            "textures": "textures/items/weapons/heavy/full_golden_longsword.png"
-        },
-        "arx:iron_default_axe": {
-            "textures": "textures/items/weapons/heavy/iron_default_axe.png"
-        },
-        "arx:naginitis_battleaxe": {
-            "textures": "textures/items/weapons/heavy/naginitis_battleaxe.png"
-        },
-        "arx:naginits_and_forfacorite_sword": {
-            "textures": "textures/items/weapons/heavy/naginits_and_forfacorite_sword.png"
-        },
-        "arx:netherite_crusher": {
-            "textures": "textures/items/weapons/heavy/netherite_crusher.png"
-        },
-        "arx:netherite_heavy_secyra": {
-            "textures": "textures/items/weapons/heavy/netherite_heavy_secyra.png"
-        },
-        "arx:netherite_secyra": {
-            "textures": "textures/items/weapons/heavy/netherite_secyra.png"
-        },
-        "arx:plumbum_full_small_hammer": {
-            "textures": "textures/items/weapons/heavy/plumbum_full_small_hammer.png"
-        },
-        "arx:plumbum_small_hammer": {
-            "textures": "textures/items/weapons/heavy/plumbum_small_hammer.png"
-        },
-        "arx:riolik_hammer": {
-            "textures": "textures/items/weapons/heavy/riolik_hammer.png"
-        },
-        "arx:riolik_heavy_sword": {
-            "textures": "textures/items/weapons/heavy/riolik_heavy_sword.png"
-        },
-        "arx:rose_crusher": {
-            "textures": "textures/items/weapons/heavy/rose_crusher.png"
-        },
-        "arx:stone_heavy_crusher": {
-            "textures": "textures/items/weapons/heavy/stone_heavy_crusher.png"
-        },
-        "arx:stone_tomahawk": {
-            "textures": "textures/items/weapons/heavy/stone_tomahawk.png"
-        },
-        "arx:tin_heavy_sword": {
-            "textures": "textures/items/weapons/heavy/tin_heavy_sword.png"
-        },
-        "arx:wooden_heavy_crusher": {
-            "textures": "textures/items/weapons/heavy/wooden_heavy_crusher.png"
-        },
-        "arx:bronze_lance": {
-            "textures": "textures/items/weapons/lances/bronze_lance.png"
-        },
-        "arx:cast_iron_alebard": {
-            "textures": "textures/items/weapons/lances/cast_iron_alebard.png"
-        },
-        "arx:cast_iron_lance": {
-            "textures": "textures/items/weapons/lances/cast_iron_lance.png"
-        },
-        "arx:dorionite_lance": {
-            "textures": "textures/items/weapons/lances/dorionite_lance.png"
-        },
-        "arx:duraluminium_lance": {
-            "textures": "textures/items/weapons/lances/duraluminium_lance.png"
-        },
-        "arx:durasteel_and_aluminium_lance": {
-            "textures": "textures/items/weapons/lances/durasteel_and_aluminium_lance.png"
-        },
-        "arx:durasteel_lance": {
-            "textures": "textures/items/weapons/lances/durasteel_lance.png"
-        },
-        "arx:durasteel_lance_with_draphorite_inlays": {
-            "textures": "textures/items/weapons/lances/durasteel_lance_with_draphorite_inlays.png"
-        },
-        "arx:durasteel_spear": {
-            "textures": "textures/items/weapons/lances/durasteel_spear.png"
-        },
-        "arx:jagged_lance": {
-            "textures": "textures/items/weapons/lances/jagged_lance.png"
-        },
-        "arx:netherite_lance": {
-            "textures": "textures/items/weapons/lances/netherite_lance.png"
-        },
-        "arx:netherite_naginata": {
-            "textures": "textures/items/weapons/lances/netherite_naginata.png"
-        },
-        "arx:spear_with_gold_inlays": {
-            "textures": "textures/items/weapons/lances/spear_with_gold_inlays.png"
-        },
-        "arx:steel_alebard": {
-            "textures": "textures/items/weapons/lances/steel_alebard.png"
-        },
-        "arx:steel_lance": {
-            "textures": "textures/items/weapons/lances/steel_lance.png"
-        },
-        "arx:steel_spear": {
-            "textures": "textures/items/weapons/lances/steel_spear.png"
         },
         "arx:vicious_lance": {
             "textures": "textures/items/weapons/lances/vicious_lance.png"
@@ -1124,263 +911,11 @@
         "arx:vicious_lance_refined": {
             "textures": "textures/items/weapons/lances/vicious_lance_refined.png"
         },
-        "arx:altaite_saber": {
-            "textures": "textures/items/weapons/long/altaite_saber.png"
-        },
-        "arx:altaite_small_hammer": {
-            "textures": "textures/items/weapons/long/altaite_small_hammer.png"
-        },
-        "arx:aluminium_curved_sword": {
-            "textures": "textures/items/weapons/long/aluminium_curved_sword.png"
-        },
-        "arx:aluminium_sword": {
-            "textures": "textures/items/weapons/long/aluminium_sword.png"
-        },
-        "arx:bronze_fang": {
-            "textures": "textures/items/weapons/long/bronze_fang.png"
-        },
-        "arx:bronze_heighted_battleaxe": {
-            "textures": "textures/items/weapons/long/bronze_heighted_battleaxe.png"
-        },
-        "arx:bronze_longed_sword": {
-            "textures": "textures/items/weapons/long/bronze_longed_sword.png"
-        },
-        "arx:bronze_longsword": {
-            "textures": "textures/items/weapons/long/bronze_longsword.png"
-        },
-        "arx:bronze_sword": {
-            "textures": "textures/items/weapons/long/bronze_sword.png"
-        },
-        "arx:bronze_trident": {
-            "textures": "textures/items/weapons/long/bronze_trident.png"
-        },
-        "arx:caryite_heavysword": {
-            "textures": "textures/items/weapons/long/caryite_heavysword.png"
-        },
-        "arx:caryite_saber": {
-            "textures": "textures/items/weapons/long/caryite_saber.png"
-        },
-        "arx:caryite_small_battleaxe": {
-            "textures": "textures/items/weapons/long/caryite_small_battleaxe.png"
-        },
-        "arx:caryite_sword": {
-            "textures": "textures/items/weapons/long/caryite_sword.png"
-        },
-        "arx:cast_iron_longsword": {
-            "textures": "textures/items/weapons/long/cast_iron_longsword.png"
-        },
-        "arx:cast_iron_long_saber": {
-            "textures": "textures/items/weapons/long/cast_iron_long_saber.png"
-        },
-        "arx:copper_sword_hook": {
-            "textures": "textures/items/weapons/long/copper_sword_hook.png"
-        },
         "arx:cult_warrior_sword": {
             "textures": "textures/items/weapons/long/cult_warrior_sword.png"
         },
-        "arx:dorionite_battleaxe_with_caryite_inlays": {
-            "textures": "textures/items/weapons/long/dorionite_battleaxe_with_caryite_inlays.png"
-        },
-        "arx:dorionite_double_edged_sword": {
-            "textures": "textures/items/weapons/long/dorionite_double_edged_sword.png"
-        },
-        "arx:dorionite_hammer": {
-            "textures": "textures/items/weapons/long/dorionite_hammer.png"
-        },
-        "arx:dorionite_long_sword": {
-            "textures": "textures/items/weapons/long/dorionite_long_sword.png"
-        },
-        "arx:dorionite_secyra_with_sapphiers": {
-            "textures": "textures/items/weapons/long/dorionite_secyra_with_sapphiers.png"
-        },
-        "arx:duraluminium_battleaxe_with_draphorite_inlays": {
-            "textures": "textures/items/weapons/long/duraluminium_battleaxe_with_draphorite_inlays.png"
-        },
-        "arx:duraluminium_great_battleaxe": {
-            "textures": "textures/items/weapons/long/duraluminium_great_battleaxe.png"
-        },
-        "arx:duraluminium_short_sword": {
-            "textures": "textures/items/weapons/long/duraluminium_short_sword.png"
-        },
-        "arx:durasteel_longsword": {
-            "textures": "textures/items/weapons/long/durasteel_longsword.png"
-        },
-        "arx:durasteel_simple_longsword": {
-            "textures": "textures/items/weapons/long/durasteel_simple_longsword.png"
-        },
-        "arx:durasteel_small_longsword": {
-            "textures": "textures/items/weapons/long/durasteel_small_longsword.png"
-        },
-        "arx:durasteel_streight_longsword": {
-            "textures": "textures/items/weapons/long/durasteel_streight_longsword.png"
-        },
-        "arx:durasteel_sword_with_bronze_inlays": {
-            "textures": "textures/items/weapons/long/durasteel_sword_with_bronze_inlays.png"
-        },
-        "arx:durasteel_sword_with_dorionite": {
-            "textures": "textures/items/weapons/long/durasteel_sword_with_dorionite.png"
-        },
-        "arx:elder_crusher": {
-            "textures": "textures/items/weapons/long/elder_crusher.png"
-        },
-        "arx:even": {
-            "textures": "textures/items/weapons/long/even.png"
-        },
-        "arx:flesh_sword": {
-            "textures": "textures/items/weapons/long/flesh_sword.png"
-        },
-        "arx:forfacorite_longsword": {
-            "textures": "textures/items/weapons/long/forfacorite_longsword.png"
-        },
-        "arx:golden_longsword": {
-            "textures": "textures/items/weapons/long/golden_longsword.png"
-        },
-        "arx:golden_trident": {
-            "textures": "textures/items/weapons/long/golden_trident.png"
-        },
-        "arx:ideal_altaite_sword": {
-            "textures": "textures/items/weapons/long/ideal_altaite_sword.png"
-        },
-        "arx:iron_wide_heavy_sword": {
-            "textures": "textures/items/weapons/long/iron_wide_heavy_sword.png"
-        },
-        "arx:iron_wide_sword": {
-            "textures": "textures/items/weapons/long/iron_wide_sword.png"
-        },
-        "arx:long_steel_sword_with_draphorite_inlays": {
-            "textures": "textures/items/weapons/long/long_steel_sword_with_draphorite_inlays.png"
-        },
-        "arx:naginitis_longsword": {
-            "textures": "textures/items/weapons/long/naginitis_longsword.png"
-        },
-        "arx:naginitis_weighted_battleaxe": {
-            "textures": "textures/items/weapons/long/naginitis_weighted_battleaxe.png"
-        },
-        "arx:netherite_ripper": {
-            "textures": "textures/items/weapons/long/netherite_ripper.png"
-        },
-        "arx:plumbum_axe": {
-            "textures": "textures/items/weapons/long/plumbum_axe.png"
-        },
-        "arx:plumbum_heighted_longsword": {
-            "textures": "textures/items/weapons/long/plumbum_heighted_longsword.png"
-        },
-        "arx:plumbum_lighted_small_longsword": {
-            "textures": "textures/items/weapons/long/plumbum_lighted_small_longsword.png"
-        },
-        "arx:plumbum_longsword": {
-            "textures": "textures/items/weapons/long/plumbum_longsword.png"
-        },
-        "arx:plumbum_small_longsword": {
-            "textures": "textures/items/weapons/long/plumbum_small_longsword.png"
-        },
-        "arx:plumbum_sword": {
-            "textures": "textures/items/weapons/long/plumbum_sword.png"
-        },
-        "arx:sacrificial_iron_sword": {
-            "textures": "textures/items/weapons/long/sacrificial_iron_sword.png"
-        },
-        "arx:simple_iron_axe": {
-            "textures": "textures/items/weapons/long/simple_iron_axe.png"
-        },
-        "arx:simple_iron_longsword": {
-            "textures": "textures/items/weapons/long/simple_iron_longsword.png"
-        },
-        "arx:simple_iron_sword": {
-            "textures": "textures/items/weapons/long/simple_iron_sword.png"
-        },
-        "arx:steel_battleaxe": {
-            "textures": "textures/items/weapons/long/steel_battleaxe.png"
-        },
-        "arx:steel_big_longsword": {
-            "textures": "textures/items/weapons/long/steel_big_longsword.png"
-        },
-        "arx:steel_crossword": {
-            "textures": "textures/items/weapons/long/steel_crossword.png"
-        },
-        "arx:steel_heavy_longsword": {
-            "textures": "textures/items/weapons/long/steel_heavy_longsword.png"
-        },
-        "arx:steel_light_sword": {
-            "textures": "textures/items/weapons/long/steel_light_sword.png"
-        },
-        "arx:steel_longsword": {
-            "textures": "textures/items/weapons/long/steel_longsword.png"
-        },
-        "arx:steel_longsword_with_copper_guard": {
-            "textures": "textures/items/weapons/long/steel_longsword_with_copper_guard.png"
-        },
-        "arx:steel_mace": {
-            "textures": "textures/items/weapons/long/steel_mace.png"
-        },
-        "arx:steel_saber": {
-            "textures": "textures/items/weapons/long/steel_saber.png"
-        },
-        "arx:steel_simple_sword": {
-            "textures": "textures/items/weapons/long/steel_simple_sword.png"
-        },
-        "arx:steel_sword_with_copper_guard": {
-            "textures": "textures/items/weapons/long/steel_sword_with_copper_guard.png"
-        },
-        "arx:steel_sword_with_golden_guard": {
-            "textures": "textures/items/weapons/long/steel_sword_with_golden_guard.png"
-        },
-        "arx:steel_weighted_sword": {
-            "textures": "textures/items/weapons/long/steel_weighted_sword.png"
-        },
-        "arx:stone_longsword": {
-            "textures": "textures/items/weapons/long/stone_longsword.png"
-        },
-        "arx:tin_curved_saber": {
-            "textures": "textures/items/weapons/long/tin_curved_saber.png"
-        },
-        "arx:tin_small_battleaxe": {
-            "textures": "textures/items/weapons/long/tin_small_battleaxe.png"
-        },
-        "arx:wooden_battleaxe": {
-            "textures": "textures/items/weapons/long/wooden_battleaxe.png"
-        },
-        "arx:wooden_carved_sword": {
-            "textures": "textures/items/weapons/long/wooden_carved_sword.png"
-        },
-        "arx:wooden_longsword": {
-            "textures": "textures/items/weapons/long/wooden_longsword.png"
-        },
-        "arx:wooden_one_sided_sword": {
-            "textures": "textures/items/weapons/long/wooden_one_sided_sword.png"
-        },
-        "arx:wooden_simple_sword": {
-            "textures": "textures/items/weapons/long/wooden_simple_sword.png"
-        },
-        "arx:wooden_wide_sword": {
-            "textures": "textures/items/weapons/long/wooden_wide_sword.png"
-        },
-        "arx:scythe_altaite": {
-            "textures": "textures/items/weapons/scythes/scythe_altaite.png"
-        },
-        "arx:scythe_caryite": {
-            "textures": "textures/items/weapons/scythes/scythe_caryite.png"
-        },
-        "arx:scythe_chloronite": {
-            "textures": "textures/items/weapons/scythes/scythe_chloronite.png"
-        },
-        "arx:scythe_lamenite": {
-            "textures": "textures/items/weapons/scythes/scythe_lamenite.png"
-        },
         "arx:scythe_naginitis": {
             "textures": "textures/items/weapons/scythes/scythe_naginitis.png"
-        },
-        "arx:scythe_netherite": {
-            "textures": "textures/items/weapons/scythes/scythe_netherite.png"
-        },
-        "arx:scythe_steel": {
-            "textures": "textures/items/weapons/scythes/scythe_steel.png"
-        },
-        "arx:scythe_tin": {
-            "textures": "textures/items/weapons/scythes/scythe_tin.png"
-        },
-        "arx:scythe_toliriite": {
-            "textures": "textures/items/weapons/scythes/scythe_toliriite.png"
         },
         "arx:golden_moon_radiance": {
             "textures": "textures/items/weapons/staffs/golden_moon_radiance.png"
@@ -1388,101 +923,23 @@
         "arx:master_of_fates": {
             "textures": "textures/items/weapons/staffs/master_of_fates.png"
         },
-        "arx:staff_battle": {
-            "textures": "textures/items/weapons/staffs/staff_battle.png"
-        },
-        "arx:staff_caryite": {
-            "textures": "textures/items/weapons/staffs/staff_caryite.png"
-        },
-        "arx:staff_cast_iron_with_chrysolite": {
-            "textures": "textures/items/weapons/staffs/staff_cast_iron_with_chrysolite.png"
-        },
-        "arx:staff_chloronite": {
-            "textures": "textures/items/weapons/staffs/staff_chloronite.png"
-        },
-        "arx:staff_chrysolite": {
-            "textures": "textures/items/weapons/staffs/staff_chrysolite.png"
-        },
-        "arx:staff_dark_netherite": {
-            "textures": "textures/items/weapons/staffs/staff_dark_netherite.png"
-        },
-        "arx:staff_din": {
-            "textures": "textures/items/weapons/staffs/staff_din.png"
-        },
         "arx:staff_dorionite": {
             "textures": "textures/items/weapons/staffs/staff_dorionite.png"
-        },
-        "arx:staff_dorionite_with_caryite": {
-            "textures": "textures/items/weapons/staffs/staff_dorionite_with_caryite.png"
         },
         "arx:staff_dragon": {
             "textures": "textures/items/weapons/staffs/staff_dragon.png"
         },
-        "arx:staff_fulminant": {
-            "textures": "textures/items/weapons/staffs/staff_fulminant.png"
-        },
         "arx:staff_gold": {
             "textures": "textures/items/weapons/staffs/staff_gold.png"
-        },
-        "arx:staff_golden_cross": {
-            "textures": "textures/items/weapons/staffs/staff_golden_cross.png"
         },
         "arx:staff_golden_with_chrysolite": {
             "textures": "textures/items/weapons/staffs/staff_golden_with_chrysolite.png"
         },
-        "arx:staff_golden_with_sapphire": {
-            "textures": "textures/items/weapons/staffs/staff_golden_with_sapphire.png"
-        },
-        "arx:staff_golden_with_violet_handle": {
-            "textures": "textures/items/weapons/staffs/staff_golden_with_violet_handle.png"
-        },
-        "arx:staff_kon": {
-            "textures": "textures/items/weapons/staffs/staff_kon.png"
-        },
-        "arx:staff_naginitis": {
-            "textures": "textures/items/weapons/staffs/staff_naginitis.png"
-        },
-        "arx:staff_netherite_with_ruby": {
-            "textures": "textures/items/weapons/staffs/staff_netherite_with_ruby.png"
-        },
-        "arx:staff_of_angel": {
-            "textures": "textures/items/weapons/staffs/staff_of_angel.png"
-        },
-        "arx:staff_of_forest": {
-            "textures": "textures/items/weapons/staffs/staff_of_forest.png"
-        },
-        "arx:staff_of_heaven": {
-            "textures": "textures/items/weapons/staffs/staff_of_heaven.png"
-        },
-        "arx:staff_of_hell": {
-            "textures": "textures/items/weapons/staffs/staff_of_hell.png"
-        },
-        "arx:staff_of_phoenix": {
-            "textures": "textures/items/weapons/staffs/staff_of_phoenix.png"
-        },
         "arx:staff_of_scarlet_moon": {
             "textures": "textures/items/weapons/staffs/staff_of_scarlet_moon.png"
         },
-        "arx:staff_of_shaman": {
-            "textures": "textures/items/weapons/staffs/staff_of_shaman.png"
-        },
-        "arx:staff_of_snowlands": {
-            "textures": "textures/items/weapons/staffs/staff_of_snowlands.png"
-        },
-        "arx:staff_of_twilight": {
-            "textures": "textures/items/weapons/staffs/staff_of_twilight.png"
-        },
-        "arx:staff_precious": {
-            "textures": "textures/items/weapons/staffs/staff_precious.png"
-        },
-        "arx:staff_san": {
-            "textures": "textures/items/weapons/staffs/staff_san.png"
-        },
         "arx:staff_simple_with_ruby": {
             "textures": "textures/items/weapons/staffs/staff_simple_with_ruby.png"
-        },
-        "arx:staff_sin": {
-            "textures": "textures/items/weapons/staffs/staff_sin.png"
         },
         "arx:staff_steel_with_topaz": {
             "textures": "textures/items/weapons/staffs/staff_steel_with_topaz.png"
@@ -1492,12 +949,6 @@
         },
         "arx:staff_with_beryl": {
             "textures": "textures/items/weapons/staffs/staff_with_beryl.png"
-        },
-        "arx:staff_with_ruby": {
-            "textures": "textures/items/weapons/staffs/staff_with_ruby.png"
-        },
-        "arx:staff_with_skull": {
-            "textures": "textures/items/weapons/staffs/staff_with_skull.png"
         },
         "arx:staff_wooden": {
             "textures": "textures/items/weapons/staffs/staff_wooden.png"
@@ -1517,164 +968,8 @@
         "arx:vicious_staff_refined": {
             "textures": "textures/items/weapons/staffs/vicious_staff_refined.png"
         },
-        "arx:bronze_and_caryite_axe": {
-            "textures": "textures/items/weapons/very_heavy/bronze_and_caryite_axe.png"
-        },
-        "arx:bronze_and_gold_alloy_battleaxe": {
-            "textures": "textures/items/weapons/very_heavy/bronze_and_gold_alloy_battleaxe.png"
-        },
-        "arx:bronze_crusher": {
-            "textures": "textures/items/weapons/very_heavy/bronze_crusher.png"
-        },
-        "arx:bronze_crusher_with_cornelian": {
-            "textures": "textures/items/weapons/very_heavy/bronze_crusher_with_cornelian.png"
-        },
-        "arx:bronze_hammer": {
-            "textures": "textures/items/weapons/very_heavy/bronze_hammer.png"
-        },
-        "arx:caryite_and_toliriite_sword": {
-            "textures": "textures/items/weapons/very_heavy/caryite_and_toliriite_sword.png"
-        },
-        "arx:caryite_and_toliriite_wide_sword": {
-            "textures": "textures/items/weapons/very_heavy/caryite_and_toliriite_wide_sword.png"
-        },
-        "arx:caryite_delimiter": {
-            "textures": "textures/items/weapons/very_heavy/caryite_delimiter.png"
-        },
-        "arx:caryite_sword_with_sapphire": {
-            "textures": "textures/items/weapons/very_heavy/caryite_sword_with_sapphire.png"
-        },
-        "arx:cast_iron_battleaxe_with_chloronite_inlays": {
-            "textures": "textures/items/weapons/very_heavy/cast_iron_battleaxe_with_chloronite_inlays.png"
-        },
-        "arx:cast_iron_greatsword": {
-            "textures": "textures/items/weapons/very_heavy/cast_iron_greatsword.png"
-        },
-        "arx:cast_iron_hammer_crusher": {
-            "textures": "textures/items/weapons/very_heavy/cast_iron_hammer_crusher.png"
-        },
-        "arx:cast_iron_heavy_crusher": {
-            "textures": "textures/items/weapons/very_heavy/cast_iron_heavy_crusher.png"
-        },
-        "arx:cast_netherite_crusher": {
-            "textures": "textures/items/weapons/very_heavy/cast_netherite_crusher.png"
-        },
-        "arx:chloronite_big_sword": {
-            "textures": "textures/items/weapons/very_heavy/chloronite_big_sword.png"
-        },
-        "arx:clear_caryite_crusher": {
-            "textures": "textures/items/weapons/very_heavy/clear_caryite_crusher.png"
-        },
-        "arx:clear_dorionite_sword": {
-            "textures": "textures/items/weapons/very_heavy/clear_dorionite_sword.png"
-        },
         "arx:composite_toothed_sawsword": {
             "textures": "textures/items/weapons/very_heavy/composite_toothed_sawsword.png"
-        },
-        "arx:delimiter": {
-            "textures": "textures/items/weapons/very_heavy/delimiter.png"
-        },
-        "arx:dorionite_battleaxe": {
-            "textures": "textures/items/weapons/very_heavy/dorionite_battleaxe.png"
-        },
-        "arx:dorionite_dismantler": {
-            "textures": "textures/items/weapons/very_heavy/dorionite_dismantler.png"
-        },
-        "arx:dorionite_megahammer": {
-            "textures": "textures/items/weapons/very_heavy/dorionite_megahammer.png"
-        },
-        "arx:dorionite_powered_battleaxe": {
-            "textures": "textures/items/weapons/very_heavy/dorionite_powered_battleaxe.png"
-        },
-        "arx:dorionite_ripper": {
-            "textures": "textures/items/weapons/very_heavy/dorionite_ripper.png"
-        },
-        "arx:draphorite_sword": {
-            "textures": "textures/items/weapons/very_heavy/draphorite_sword.png"
-        },
-        "arx:duraluminium_crusher": {
-            "textures": "textures/items/weapons/very_heavy/duraluminium_crusher.png"
-        },
-        "arx:duraluminium_delimiter": {
-            "textures": "textures/items/weapons/very_heavy/duraluminium_delimiter.png"
-        },
-        "arx:duraluminium_dismantler_with_draphorite_inlays": {
-            "textures": "textures/items/weapons/very_heavy/duraluminium_dismantler_with_draphorite_inlays.png"
-        },
-        "arx:duraluminium_sword_with_draphorite_inlays": {
-            "textures": "textures/items/weapons/very_heavy/duraluminium_sword_with_draphorite_inlays.png"
-        },
-        "arx:durasteel_extreme_long_sword": {
-            "textures": "textures/items/weapons/very_heavy/durasteel_extreme_long_sword.png"
-        },
-        "arx:durasteel_wide_greatsword": {
-            "textures": "textures/items/weapons/very_heavy/durasteel_wide_greatsword.png"
-        },
-        "arx:elder_battleboard": {
-            "textures": "textures/items/weapons/very_heavy/elder_battleboard.png"
-        },
-        "arx:elder_white_crusher": {
-            "textures": "textures/items/weapons/very_heavy/elder_white_crusher.png"
-        },
-        "arx:flesh_hell_sword": {
-            "textures": "textures/items/weapons/very_heavy/flesh_hell_sword.png"
-        },
-        "arx:harbinger_of_dawn": {
-            "textures": "textures/items/weapons/very_heavy/harbinger_of_dawn.png"
-        },
-        "arx:heavy_axe_with_chloronite_inlays": {
-            "textures": "textures/items/weapons/very_heavy/heavy_axe_with_chloronite_inlays.png"
-        },
-        "arx:lamenite_megahammer": {
-            "textures": "textures/items/weapons/very_heavy/lamenite_megahammer.png"
-        },
-        "arx:leave_axe": {
-            "textures": "textures/items/weapons/very_heavy/leave_axe.png"
-        },
-        "arx:netherite_blade": {
-            "textures": "textures/items/weapons/very_heavy/netherite_blade.png"
-        },
-        "arx:netherite_bonecrusher": {
-            "textures": "textures/items/weapons/very_heavy/netherite_bonecrusher.png"
-        },
-        "arx:petrified_sword": {
-            "textures": "textures/items/weapons/very_heavy/petrified_sword.png"
-        },
-        "arx:ravensword": {
-            "textures": "textures/items/weapons/very_heavy/ravensword.png"
-        },
-        "arx:red_crystal_crusher": {
-            "textures": "textures/items/weapons/very_heavy/red_crystal_crusher.png"
-        },
-        "arx:red_crystal_heavy_sword": {
-            "textures": "textures/items/weapons/very_heavy/red_crystal_heavy_sword.png"
-        },
-        "arx:steel_chorper": {
-            "textures": "textures/items/weapons/very_heavy/steel_chorper.png"
-        },
-        "arx:steel_heavy_crusher": {
-            "textures": "textures/items/weapons/very_heavy/steel_heavy_crusher.png"
-        },
-        "arx:steel_heavy_sword": {
-            "textures": "textures/items/weapons/very_heavy/steel_heavy_sword.png"
-        },
-        "arx:steel_longsword_with_altaite_inlays": {
-            "textures": "textures/items/weapons/very_heavy/steel_longsword_with_altaite_inlays.png"
-        },
-        "arx:toliriite_cutter": {
-            "textures": "textures/items/weapons/very_heavy/toliriite_cutter.png"
-        },
-        "arx:toliriite_ripper": {
-            "textures": "textures/items/weapons/very_heavy/toliriite_ripper.png"
-        },
-        "arx:wide_cross_sword": {
-            "textures": "textures/items/weapons/very_heavy/wide_cross_sword.png"
-        },
-        "arx:wooden_heavy_sword": {
-            "textures": "textures/items/weapons/very_heavy/wooden_heavy_sword.png"
-        },
-        "arx:wooden_very_heavy_crusher": {
-            "textures": "textures/items/weapons/very_heavy/wooden_very_heavy_crusher.png"
         },
         "arx:aluminum_wand": {
             "textures": "textures/items/weapons/wands/aluminum_wand.png"
@@ -1714,9 +1009,6 @@
         },
         "arx:wand_twisted": {
             "textures": "textures/items/weapons/wands/wand_twisted.png"
-        },
-        "arx:wand_white": {
-            "textures": "textures/items/weapons/wands/wand_white.png"
         },
         "arx:wand_wooden": {
             "textures": "textures/items/weapons/wands/wand_wooden.png"

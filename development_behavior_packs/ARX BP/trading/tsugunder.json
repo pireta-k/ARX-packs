@@ -214,16 +214,10 @@
                       "item": "arx:breaker_of_modified_moving_t2"
                     },
                     {
-                      "item": "arx:wand_white:80"
-                    },
-                    {
                       "item": "arx:rune_rattum"
                     },
                     {
                       "item": "arx:belt_lamp"
-                    },
-                    {
-                      "item": "arx:staff_with_skull"
                     },
                     {
                       "item": "minecraft:enchanted_book",
@@ -258,7 +252,6 @@
                     {
                       "item": "arx:hu_tao_hat"
                     },
-                    {"item": "arx:staff_of_angel" },
                     {"item": "arx:potion_perm_mp_max" },
                     {"item": "arx:potion_perm_mp_regen" },
                     {"item": "arx:potion_perm_weight_limit_bonus" }

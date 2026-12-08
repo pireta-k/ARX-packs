@@ -315,9 +315,6 @@
                 {
                   "choice": [
                     {
-                      "item": "arx:leave_axe:100"
-                    },
-                    {
                       "item": "arx:hiperprocessor"
                     },
                     {

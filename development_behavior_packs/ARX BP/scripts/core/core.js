@@ -1261,9 +1261,9 @@ export const coreFramework = {
         preFilterPlayers: (p) => WeaponSkillsSystem.api.hasSkill(getItem(p, 'mainhand'), 'killingMachine') && gDP(p, 'killingMachineWSkill'),
         operations: (data) => {
             for (const p of data.playersF) {
-                const isBright = !!gDP(p, 'killingMachine:isBright')
+                const isBright = !!p.killingMachineIsBright
                 const color = isBright ? '§c' : '§4'
-                sDP(p, 'killingMachine:isBright', !isBright)
+                p.killingMachineIsBright = !isBright
                 sendToActionBar(p, 'killingMachine', color + 'KILLING MACHINE', 30)
             }
         }

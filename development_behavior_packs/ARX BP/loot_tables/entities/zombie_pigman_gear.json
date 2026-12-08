@@ -5,7 +5,7 @@
       "entries": [
         {
           "type": "item",
-          "name": "arx:dagger_with_golden_blade",
+          "name": "minecraft:golden_sword",
           "weight": 1,
           "functions": [
             {

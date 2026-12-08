@@ -7,9 +7,9 @@
                 "category": "weapon",
                 "duration": 2.5
             },
-            "minecraft:damage": 1,
+            "minecraft:damage": 0,
             "minecraft:durability": {
-                "max_durability": 1161
+                "max_durability": 81
             },
             "minecraft:enchantable": {
                 "slot": "sword",
