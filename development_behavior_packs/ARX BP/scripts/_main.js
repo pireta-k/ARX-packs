@@ -242,11 +242,10 @@ export function generateGrass(vector3, dimension) {
     currentBlock.setType(blockIdToPaste)
 }
 
-const healthComponentCache = new Cache()
 // Intercept damage
 world.beforeEvents.entityHurt.subscribe((event) => {
     // === Vars ===
-    let dmg = event.damage + 0
+    let dmg = event.damage
     const e = event.hurtEntity
     const damager = event.damageSource.damagingEntity
     const cause = event.damageSource.cause
@@ -383,12 +382,10 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
     // getComponent('minecraft:health')?.currentValue returns hp AFTER the entity has taken damage despite the fact that this is BEFORE event (wtf mojang?)
     /** @type {EntityHealthComponent} */
-    const healthComponent = healthComponentCache.get(e, () => e.getComponent('minecraft:health'))
-
-    const healthAfter = healthComponent?.currentValue
-    const healthBefore = healthAfter !== undefined ? healthAfter + dmg : undefined
-
-    const fatal = healthBefore - dmg <= 0
+    const healthComponent = e.getComponent(EntityComponentTypes.Health)
+    const healthBefore = healthComponent.currentValue + event.damage
+    const healthAfter = healthBefore - dmg
+    const fatal = healthAfter <= 0
 
     // === Custom logic ===
 
@@ -417,7 +414,15 @@ world.beforeEvents.entityHurt.subscribe((event) => {
         // Carnivore
         if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'carnivore')) {
             if (e.getComponent(EntityComponentTypes.TypeFamily).hasTypeFamily('mob')) {
-                system.run(() => {
+                system.run(async () => {
+                    new Promise(async (resolve) => {
+                        for (let i = 0; i < 3; i++) {
+                            damager?.dimension?.playSound('random.eat', damager.location)
+                            await sleep(4)
+                        }
+
+                        resolve()
+                    })
                     damager.addEffect('saturation', WeaponSkillsSystem.api.getArgValues(damagerItem, 'carnivore').effectSec * TicksPerSecond, { showParticles: false })
                     sendToActionBar(damager, 'wSkillCarnivore', '§eYUMMY!', 40)
                 })
@@ -436,6 +441,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
     if (dmg <= 0) event.cancel = true
 
     // An attack dealed damage
+    // This is sorta attack afterevent
     else {
         if (damagerItem) {
             if (!gDP(damager, 'explosiveWSkillCD') && WeaponSkillsSystem.api.hasSkill(damagerItem, 'explosive')) {
@@ -765,8 +771,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
 
                 // Мусорка
                 case "arx:trash_can":
-                    const picked = random.int(0, 10) // Second number is a number of different trash can phrases.
-                    sl(event.player, 'trashCan.' + picked, [], '§7§o')
+                    sl(event.player, 'trashCan', [], '§7§o')
                     event.player.sendMessage('\n')
                     break
 

@@ -358,3 +358,32 @@ export class Palettizer {
         this.symbolsPerItem = undefined
     }
 }
+
+/**
+ * Clone and object and return it
+ * @template {object | *[]} T
+ * @param {T} obj
+ * @returns {T}
+ */
+export function objectClone(obj) {
+    if (typeof obj !== 'object' || obj === null) throw new Error('A non-object value provided')
+
+    /**
+    * Clone an array
+    * @param {Array} array 
+    * @returns {Array}
+    */
+    function arrayClone(array) {
+        return array.map(item => typeof item === 'object' && item !== null ? objectClone(item) : item)
+    }
+
+    if (Array.isArray(obj)) return arrayClone(obj)
+
+    const result = {}
+    for (const [key, value] of Object.entries(obj)) {
+        if (Array.isArray(value)) result[key] = arrayClone(value)
+        else if (typeof value === 'object' && value !== null) result[key] = objectClone(value)
+        else result[key] = value
+    }
+    return result
+}

@@ -2,6 +2,8 @@
 import { ruLocalization } from './ru_RU'
 import { enLocalization } from './en_US'
 import { Entity, Player } from '@minecraft/server'
+import { objectClone } from '../arxLib/converters'
+import { random } from '../arxLib/random'
 
 // Vars
 export const defaultLanguage = 'en_US'
@@ -13,6 +15,8 @@ const insertionsLimit = 64
 
 /**
  * @typedef {'sendString' | 'sendFalse'} LangErrorBehaviour
+ * 
+ * @typedef {Record<string, string | string[]>} LocalizationList
  */
 
 /** Fetch Localization. This functions takes a player and textId as input and returns requested text as output.
@@ -32,16 +36,38 @@ export function fl(e, textId, insertions = [], errorBehaviour = 'sendString') {
         throw new Error(`Called fl() without textId object for e ${e.typeId} with RPName ${e.RPName}`)
     }
 
-    const langId = e instanceof Player ? getPlayerLanguage(e) : defaultLanguage
-    let returnText = ''
+    const playerLangId = e instanceof Player ? getPlayerLanguage(e) : defaultLanguage
+    let dataFromLocalizationList
 
-    returnText = langMap[langId][textId]
+    dataFromLocalizationList = langMap[playerLangId][textId]
     // If we haven't found text and we don't use the default lang, try to use default lang.
-    if (langId != defaultLanguage && !returnText) returnText = langMap[defaultLanguage][textId]
+    if (playerLangId != defaultLanguage && !dataFromLocalizationList) dataFromLocalizationList = langMap[defaultLanguage][textId]
 
-    if (!returnText) {
-        if (errorBehaviour === 'sendString') return `§cNo localization for ${textId} in ${langId}§f`
+    if (!dataFromLocalizationList) {
+        if (errorBehaviour === 'sendString') return `§cNo localization for ${textId} in ${playerLangId}§f`
         else return false
+    }
+
+    let returnText
+
+    // Language element is an array
+    if (Array.isArray(dataFromLocalizationList)) {
+        const availableVariants = objectClone(dataFromLocalizationList)
+        if (availableVariants.length === 0) return '§cInternal localization error: Empty array'
+        if (availableVariants.length === 1) returnText = availableVariants[0]
+        else {
+            const propertyName = `locale:${textId}`
+            let lastShownVariant = e[propertyName]
+            if (lastShownVariant > availableVariants.length - 1) lastShownVariant = undefined
+
+            if (typeof lastShownVariant === 'number') availableVariants.splice(lastShownVariant, 1)
+            const pickedVariantIndex = random.int(0, availableVariants.length - 1)
+            returnText = availableVariants[pickedVariantIndex]
+
+            e[propertyName] = pickedVariantIndex >= lastShownVariant ? pickedVariantIndex + 1 : pickedVariantIndex
+        }
+    } else {
+        returnText = dataFromLocalizationList
     }
 
     // Replace insertions with real text

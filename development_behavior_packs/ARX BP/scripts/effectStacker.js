@@ -238,16 +238,14 @@ new EffectsStacker(
 
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -3 : -4; break
-                    case 3: result = -2; break
-                    case 2: result = -1; break
-                    case -2: result = 1; break
-                    case -3: result = 2; break
-                    case -4: result = 3; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -3 : -4
+                    case 3: return -2
+                    case 2: return -1
+                    case -2: return 1
+                    case -3: return 2
+                    case -4: return 3
                 }
-                return result
             }, localizationKey: 'stress'
         },
         { count: (data) => gDP(data.p, 'overLoading') * -3, localizationKey: 'overLoading' },
@@ -293,16 +291,14 @@ new EffectsStacker(
 
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -0.3 : -0.4; break
-                    case 3: result = -0.2; break
-                    case 2: result = -0.1; break
-                    case -2: result = 0.1; break
-                    case -3: result = 0.2; break
-                    case -4: result = 0.4; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -0.3 : -0.4
+                    case 3: return -0.2
+                    case 2: return -0.1
+                    case -2: return 0.1
+                    case -3: return 0.2
+                    case -4: return 0.4
                 }
-                return result
             }, localizationKey: 'stress'
         },
 
@@ -346,16 +342,14 @@ new EffectsStacker(
 
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -15 : -20; break
-                    case 3: result = -10; break
-                    case 2: result = -5; break
-                    case -2: result = 5; break
-                    case -3: result = 10; break
-                    case -4: result = 15; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -15 : -20
+                    case 3: return -10
+                    case 2: return -5
+                    case -2: return 5
+                    case -3: return 10
+                    case -4: return 15
                 }
-                return result
             }, localizationKey: 'stress'
         },
 
@@ -448,16 +442,14 @@ new EffectsStacker(
 
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -30 : -40; break
-                    case 3: result = -20; break
-                    case 2: result = -10; break
-                    case -2: result = 10; break
-                    case -3: result = 20; break
-                    case -4: result = 30; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -30 : -40
+                    case 3: return -20
+                    case 2: return -10
+                    case -2: return 10
+                    case -3: return 20
+                    case -4: return 30
                 }
-                return result
             }, localizationKey: 'stress'
         },
         { count: (data) => WeaponSkillsSystem.api.getArgValues(data.mainhandItem, 'balanced').speedBuffPercent, localizationKey: 'balanced_wskill_buff' },
@@ -482,14 +474,12 @@ new EffectsStacker(
 
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -2 : -3; break
-                    case 3: result = -1; break
-                    case -3: result = 1; break
-                    case -4: result = 2; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -2 : -3
+                    case 3: return -1
+                    case -3: return 1
+                    case -4: return 2
                 }
-                return result
             }, localizationKey: 'stress'
         },
         {
@@ -653,16 +643,14 @@ new EffectsStacker(
         },
         {
             count: (data) => {
-                let result = 0
                 switch (gDP(data.p, 'stressLevel')) {
-                    case 4: result = checkForTrait(data.p, 'conscious') ? -3 : -4; break
-                    case 3: result = -2; break
-                    case 2: result = -1; break
-                    case -2: result = 1; break
-                    case -3: result = 2; break
-                    case -4: result = 3; break
+                    case 4: return checkForTrait(data.p, 'conscious') ? -3 : -4
+                    case 3: return -2
+                    case 2: return -1
+                    case -2: return 1
+                    case -3: return 2
+                    case -4: return 3
                 }
-                return result
             }, localizationKey: 'stress'
         },
     ],

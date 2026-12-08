@@ -9,7 +9,7 @@ import { infoScreen } from '../info/_infoScreen'
 import { manageCD } from "../manageCD";
 import { clearTraits, acquireTrait } from '../traits/traitsOperations'
 import { iDP, sDP, gDP } from "../arxLib/dp";
-import { sl } from "../lang/fetchLocalization";
+import { sl, fl } from "../lang/fetchLocalization";
 import { onUseSBHammer, SB } from "../sb/structureBuilder";
 import { consumeFiolix } from "../food/fiolix";
 import { random } from "../arxLib/random";
