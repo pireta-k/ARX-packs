@@ -1,0 +1,26 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+    "identifier": "arx:steel_bracers"
+    },
+
+    
+    "tags": [ "jewelry_crafting_table" ],
+    "pattern": [
+      "IAA",
+      "AAI"
+    ],
+    "key": {
+      "I": {
+        "item": "arx:steel_ingot"
+      },
+      "A": {
+        "item": "minecraft:leather"
+      }
+    },
+    "result": {
+      "item": "arx:steel_bracers"
+    }
+  }
+}

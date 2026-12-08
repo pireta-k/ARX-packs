@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:big_hat_dyed_red"
+      "identifier": "arx:big_hat_dyed_red"
     },
-
-    
-    "tags": [ "clothes_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "ABA",
       "#C#"
@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "arx:big_hat_dyed_red"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:cotton_fabric"
+      }
+    ]
   }
 }

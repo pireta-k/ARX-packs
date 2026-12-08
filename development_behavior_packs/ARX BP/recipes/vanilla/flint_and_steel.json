@@ -9,7 +9,7 @@
     "tags": [ "crafting_table" ],
     "ingredients": [
       {
-        "item": "arx:cast_iron_ingot"
+        "item": "arx:steel_ingot"
       },
       {
         "item": "minecraft:flint"

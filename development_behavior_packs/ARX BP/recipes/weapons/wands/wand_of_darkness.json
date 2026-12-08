@@ -23,7 +23,7 @@
         "item": "minecraft:feather"
       },
       "S": {
-        "item": "arx:gold_billet"
+        "item": "minecraft:gold_ingot"
       }
     },
     "result": {

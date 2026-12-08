@@ -110,126 +110,6 @@
         "arx:mechanic_belt_lamp": {
             "textures": "textures/items/belt_lamps/mechanic_belt_lamp.png"
         },
-        "arx:altaite_billet": {
-            "textures": "textures/items/blacksmith/altaite_billet.png"
-        },
-        "arx:altaite_protective_plate": {
-            "textures": "textures/items/blacksmith/altaite_protective_plate.png"
-        },
-        "arx:aluminum_billet": {
-            "textures": "textures/items/blacksmith/aluminum_billet.png"
-        },
-        "arx:aluminum_protective_plate": {
-            "textures": "textures/items/blacksmith/aluminum_protective_plate.png"
-        },
-        "arx:bronze_billet": {
-            "textures": "textures/items/blacksmith/bronze_billet.png"
-        },
-        "arx:bronze_protective_plate": {
-            "textures": "textures/items/blacksmith/bronze_protective_plate.png"
-        },
-        "arx:caryite_billet": {
-            "textures": "textures/items/blacksmith/caryite_billet.png"
-        },
-        "arx:caryite_protective_plate": {
-            "textures": "textures/items/blacksmith/caryite_protective_plate.png"
-        },
-        "arx:cast_iron_billet": {
-            "textures": "textures/items/blacksmith/cast_iron_billet.png"
-        },
-        "arx:cast_iron_protective_plate": {
-            "textures": "textures/items/blacksmith/cast_iron_protective_plate.png"
-        },
-        "arx:chloronite_billet": {
-            "textures": "textures/items/blacksmith/chloronite_billet.png"
-        },
-        "arx:chloronite_protective_plate": {
-            "textures": "textures/items/blacksmith/chloronite_protective_plate.png"
-        },
-        "arx:dorionite_billet": {
-            "textures": "textures/items/blacksmith/dorionite_billet.png"
-        },
-        "arx:dorionite_protective_plate": {
-            "textures": "textures/items/blacksmith/dorionite_protective_plate.png"
-        },
-        "arx:duraluminum_billet": {
-            "textures": "textures/items/blacksmith/duraluminum_billet.png"
-        },
-        "arx:duraluminum_protective_plate": {
-            "textures": "textures/items/blacksmith/duraluminum_protective_plate.png"
-        },
-        "arx:durasteel_billet": {
-            "textures": "textures/items/blacksmith/durasteel_billet.png"
-        },
-        "arx:durasteel_protective_plate": {
-            "textures": "textures/items/blacksmith/durasteel_protective_plate.png"
-        },
-        "arx:gold_billet": {
-            "textures": "textures/items/blacksmith/gold_billet.png"
-        },
-        "arx:gold_protective_plate": {
-            "textures": "textures/items/blacksmith/gold_protective_plate.png"
-        },
-        "arx:iron_billet": {
-            "textures": "textures/items/blacksmith/iron_billet.png"
-        },
-        "arx:iron_protective_plate": {
-            "textures": "textures/items/blacksmith/iron_protective_plate.png"
-        },
-        "arx:lamenite_billet": {
-            "textures": "textures/items/blacksmith/lamenite_billet.png"
-        },
-        "arx:lamenite_protective_plate": {
-            "textures": "textures/items/blacksmith/lamenite_protective_plate.png"
-        },
-        "arx:malafiotironite_billet": {
-            "textures": "textures/items/blacksmith/malafiotironite_billet.png"
-        },
-        "arx:malafiotironite_protective_plate": {
-            "textures": "textures/items/blacksmith/malafiotironite_protective_plate.png"
-        },
-        "arx:naginitis_billet": {
-            "textures": "textures/items/blacksmith/naginitis_billet.png"
-        },
-        "arx:naginitis_protective_plate": {
-            "textures": "textures/items/blacksmith/naginitis_protective_plate.png"
-        },
-        "arx:netherite_billet": {
-            "textures": "textures/items/blacksmith/netherite_billet.png"
-        },
-        "arx:netherite_protective_plate": {
-            "textures": "textures/items/blacksmith/netherite_protective_plate.png"
-        },
-        "arx:plumbum_billet": {
-            "textures": "textures/items/blacksmith/plumbum_billet.png"
-        },
-        "arx:plumbum_protective_plate": {
-            "textures": "textures/items/blacksmith/plumbum_protective_plate.png"
-        },
-        "arx:riolik_billet": {
-            "textures": "textures/items/blacksmith/riolik_billet.png"
-        },
-        "arx:riolik_protective_plate": {
-            "textures": "textures/items/blacksmith/riolik_protective_plate.png"
-        },
-        "arx:steel_billet": {
-            "textures": "textures/items/blacksmith/steel_billet.png"
-        },
-        "arx:steel_protective_plate": {
-            "textures": "textures/items/blacksmith/steel_protective_plate.png"
-        },
-        "arx:tin_billet": {
-            "textures": "textures/items/blacksmith/tin_billet.png"
-        },
-        "arx:tin_protective_plate": {
-            "textures": "textures/items/blacksmith/tin_protective_plate.png"
-        },
-        "arx:toliriite_billet": {
-            "textures": "textures/items/blacksmith/toliriite_billet.png"
-        },
-        "arx:toliriite_protective_plate": {
-            "textures": "textures/items/blacksmith/toliriite_protective_plate.png"
-        },
         "arx:big_storybook": {
             "textures": "textures/items/books/big_storybook.png"
         },
@@ -259,12 +139,6 @@
         },
         "arx:mid_xp_book": {
             "textures": "textures/items/books/mid_xp_book.png"
-        },
-        "arx:scientific_book": {
-            "textures": "textures/items/books/scientific_book.png"
-        },
-        "arx:scientific_book_unused": {
-            "textures": "textures/items/books/scientific_book_unused.png"
         },
         "arx:small_xp_book": {
             "textures": "textures/items/books/small_xp_book.png"
@@ -665,12 +539,6 @@
         "arx:textolite": {
             "textures": "textures/items/high_tec/textolite.png"
         },
-        "arx:universal_radio_key": {
-            "textures": "textures/items/high_tec/universal_radio_key.png"
-        },
-        "arx:vinil": {
-            "textures": "textures/items/high_tec/vinil.png"
-        },
         "arx:wire": {
             "textures": "textures/items/high_tec/wire.png"
         },
@@ -908,6 +776,9 @@
         "arx:master_of_fates": {
             "textures": "textures/items/weapons/staffs/master_of_fates.png"
         },
+        "arx:staff_aluminum_with_gold": {
+            "textures": "textures/items/weapons/staffs/staff_aluminum_with_gold.png"
+        },
         "arx:staff_dorionite": {
             "textures": "textures/items/weapons/staffs/staff_dorionite.png"
         },
@@ -928,9 +799,6 @@
         },
         "arx:staff_steel_with_topaz": {
             "textures": "textures/items/weapons/staffs/staff_steel_with_topaz.png"
-        },
-        "arx:staff_tin_with_gold": {
-            "textures": "textures/items/weapons/staffs/staff_tin_with_gold.png"
         },
         "arx:staff_with_beryl": {
             "textures": "textures/items/weapons/staffs/staff_with_beryl.png"
@@ -1076,29 +944,8 @@
         "arx:naginitis_ingot": {
             "textures": "textures/items/mining/ingots/naginitis_ingot.png"
         },
-        "arx:plumbum_ingot": {
-            "textures": "textures/items/mining/ingots/plumbum_ingot.png"
-        },
-        "arx:riolik_ingot": {
-            "textures": "textures/items/mining/ingots/riolik_ingot.png"
-        },
-        "arx:tin_ingot": {
-            "textures": "textures/items/mining/ingots/tin_ingot.png"
-        },
         "arx:toliriite_ingot": {
             "textures": "textures/items/mining/ingots/toliriite_ingot.png"
-        },
-        "arx:bronze_ingot": {
-            "textures": "textures/items/mining/ingots/alloys/bronze_ingot.png"
-        },
-        "arx:cast_iron_ingot": {
-            "textures": "textures/items/mining/ingots/alloys/cast_iron_ingot.png"
-        },
-        "arx:duralumin_ingot": {
-            "textures": "textures/items/mining/ingots/alloys/duralumin_ingot.png"
-        },
-        "arx:durasteel_ingot": {
-            "textures": "textures/items/mining/ingots/alloys/durasteel_ingot.png"
         },
         "arx:steel_ingot": {
             "textures": "textures/items/mining/ingots/alloys/steel_ingot.png"
@@ -1178,8 +1025,8 @@
         "arx:demon_chain": {
             "textures": "textures/items/jewelry/amulets/demon_chain.png"
         },
-        "arx:durasteel_bracers": {
-            "textures": "textures/items/jewelry/amulets/durasteel_bracers.png"
+        "arx:steel_bracers": {
+            "textures": "textures/items/jewelry/amulets/steel_bracers.png"
         },
         "arx:piranha_amulet": {
             "textures": "textures/items/jewelry/amulets/piranha_amulet.png"
@@ -1613,23 +1460,8 @@
         "arx:silk": {
             "textures": "textures/items/crafting/silks/silk.png"
         },
-        "arx:ancient_simple_glasses": {
-            "textures": "textures/items/clothes/clothes/ancient_simple_glasses.png"
-        },
-        "arx:apprentice_robe": {
-            "textures": "textures/items/clothes/clothes/apprentice_robe.png"
-        },
         "arx:arabic_bandage": {
             "textures": "textures/items/clothes/clothes/arabic_bandage.png"
-        },
-        "arx:archer_coat": {
-            "textures": "textures/items/clothes/clothes/archer_coat.png"
-        },
-        "arx:archmage_robe": {
-            "textures": "textures/items/clothes/clothes/archmage_robe.png"
-        },
-        "arx:astronomer_cape": {
-            "textures": "textures/items/clothes/clothes/astronomer_cape.png"
         },
         "arx:bandage_black": {
             "textures": "textures/items/clothes/clothes/bandage_black.png"
@@ -1639,9 +1471,6 @@
         },
         "arx:bandage_white": {
             "textures": "textures/items/clothes/clothes/bandage_white.png"
-        },
-        "arx:bandit_mask": {
-            "textures": "textures/items/clothes/clothes/bandit_mask.png"
         },
         "arx:big_hat": {
             "textures": "textures/items/clothes/clothes/big_hat.png"
@@ -1658,47 +1487,11 @@
         "arx:big_hat_dyed_white": {
             "textures": "textures/items/clothes/clothes/big_hat_dyed_white.png"
         },
-        "arx:black_jacket": {
-            "textures": "textures/items/clothes/clothes/black_jacket.png"
-        },
         "arx:blindness_bandage": {
             "textures": "textures/items/clothes/clothes/blindness_bandage.png"
         },
-        "arx:bloody_robe": {
-            "textures": "textures/items/clothes/clothes/bloody_robe.png"
-        },
-        "arx:blue_dawn_dress": {
-            "textures": "textures/items/clothes/clothes/blue_dawn_dress.png"
-        },
-        "arx:blue_pirate_hat": {
-            "textures": "textures/items/clothes/clothes/blue_pirate_hat.png"
-        },
-        "arx:bone_mask": {
-            "textures": "textures/items/clothes/clothes/bone_mask.png"
-        },
-        "arx:cape_of_purple_dust": {
-            "textures": "textures/items/clothes/clothes/cape_of_purple_dust.png"
-        },
-        "arx:cheap_cape": {
-            "textures": "textures/items/clothes/clothes/cheap_cape.png"
-        },
-        "arx:citizen_clothes": {
-            "textures": "textures/items/clothes/clothes/citizen_clothes.png"
-        },
-        "arx:clothes_of_roaring_winds": {
-            "textures": "textures/items/clothes/clothes/clothes_of_roaring_winds.png"
-        },
-        "arx:dark_captain_jacket": {
-            "textures": "textures/items/clothes/clothes/dark_captain_jacket.png"
-        },
-        "arx:dark_shepherd_clothes": {
-            "textures": "textures/items/clothes/clothes/dark_shepherd_clothes.png"
-        },
         "arx:day_wreath": {
             "textures": "textures/items/clothes/clothes/day_wreath.png"
-        },
-        "arx:dealer_clothes": {
-            "textures": "textures/items/clothes/clothes/dealer_clothes.png"
         },
         "arx:demon_mask": {
             "textures": "textures/items/clothes/clothes/demon_mask.png"
@@ -1709,425 +1502,38 @@
         "arx:descriptor": {
             "textures": "textures/items/clothes/clothes/descriptor.png"
         },
-        "arx:desert_traders_clothes": {
-            "textures": "textures/items/clothes/clothes/desert_traders_clothes.png"
-        },
-        "arx:desert_traders_hood": {
-            "textures": "textures/items/clothes/clothes/desert_traders_hood.png"
-        },
-        "arx:diadem_of_desert_wanderer": {
-            "textures": "textures/items/clothes/clothes/diadem_of_desert_wanderer.png"
-        },
-        "arx:dress_of_green_rose": {
-            "textures": "textures/items/clothes/clothes/dress_of_green_rose.png"
-        },
-        "arx:eclipse_tunic": {
-            "textures": "textures/items/clothes/clothes/eclipse_tunic.png"
-        },
-        "arx:elite_gown": {
-            "textures": "textures/items/clothes/clothes/elite_gown.png"
-        },
-        "arx:elven_hat": {
-            "textures": "textures/items/clothes/clothes/elven_hat.png"
-        },
-        "arx:elven_tunic": {
-            "textures": "textures/items/clothes/clothes/elven_tunic.png"
-        },
-        "arx:exquisite_town_clothes": {
-            "textures": "textures/items/clothes/clothes/exquisite_town_clothes.png"
-        },
-        "arx:farmers_clothes": {
-            "textures": "textures/items/clothes/clothes/farmers_clothes.png"
-        },
-        "arx:forest_fairy_bandages": {
-            "textures": "textures/items/clothes/clothes/forest_fairy_bandages.png"
-        },
-        "arx:forest_fairy_wreath": {
-            "textures": "textures/items/clothes/clothes/forest_fairy_wreath.png"
-        },
-        "arx:forest_hood": {
-            "textures": "textures/items/clothes/clothes/forest_hood.png"
-        },
-        "arx:fox_mask": {
-            "textures": "textures/items/clothes/clothes/fox_mask.png"
-        },
-        "arx:fox_sakura_mask": {
-            "textures": "textures/items/clothes/clothes/fox_sakura_mask.png"
-        },
         "arx:glasses_red": {
             "textures": "textures/items/clothes/clothes/glasses_red.png"
-        },
-        "arx:gown_of_desert_wanderer": {
-            "textures": "textures/items/clothes/clothes/gown_of_desert_wanderer.png"
-        },
-        "arx:gray_dress": {
-            "textures": "textures/items/clothes/clothes/gray_dress.png"
-        },
-        "arx:home_gown": {
-            "textures": "textures/items/clothes/clothes/home_gown.png"
-        },
-        "arx:horn_mask": {
-            "textures": "textures/items/clothes/clothes/horn_mask.png"
         },
         "arx:hu_tao_hat": {
             "textures": "textures/items/clothes/clothes/hu_tao_hat.png"
         },
-        "arx:mantle_of_swamp_alchemist": {
-            "textures": "textures/items/clothes/clothes/mantle_of_swamp_alchemist.png"
-        },
         "arx:marchs_wreath": {
             "textures": "textures/items/clothes/clothes/marchs_wreath.png"
-        },
-        "arx:mayor_coat": {
-            "textures": "textures/items/clothes/clothes/mayor_coat.png"
-        },
-        "arx:moon_fierce": {
-            "textures": "textures/items/clothes/clothes/moon_fierce.png"
-        },
-        "arx:morning_forest_clothes": {
-            "textures": "textures/items/clothes/clothes/morning_forest_clothes.png"
-        },
-        "arx:necro_mantle": {
-            "textures": "textures/items/clothes/clothes/necro_mantle.png"
         },
         "arx:new_year_hat": {
             "textures": "textures/items/clothes/clothes/new_year_hat.png"
         },
-        "arx:night_hunter_dress": {
-            "textures": "textures/items/clothes/clothes/night_hunter_dress.png"
-        },
         "arx:night_vision_device": {
             "textures": "textures/items/clothes/clothes/night_vision_device.png"
-        },
-        "arx:pallas_apprentice_robe": {
-            "textures": "textures/items/clothes/clothes/pallas_apprentice_robe.png"
-        },
-        "arx:pallas_mage_mantle": {
-            "textures": "textures/items/clothes/clothes/pallas_mage_mantle.png"
-        },
-        "arx:pink_bow": {
-            "textures": "textures/items/clothes/clothes/pink_bow.png"
-        },
-        "arx:pink_dress": {
-            "textures": "textures/items/clothes/clothes/pink_dress.png"
-        },
-        "arx:pirate_clothes": {
-            "textures": "textures/items/clothes/clothes/pirate_clothes.png"
-        },
-        "arx:pirate_hat": {
-            "textures": "textures/items/clothes/clothes/pirate_hat.png"
-        },
-        "arx:pires_apprentice_robe": {
-            "textures": "textures/items/clothes/clothes/pires_apprentice_robe.png"
-        },
-        "arx:pires_mage_mantle": {
-            "textures": "textures/items/clothes/clothes/pires_mage_mantle.png"
         },
         "arx:plague_doctor_mask": {
             "textures": "textures/items/clothes/clothes/plague_doctor_mask.png"
         },
-        "arx:purple_cape": {
-            "textures": "textures/items/clothes/clothes/purple_cape.png"
-        },
-        "arx:ranger_clothes": {
-            "textures": "textures/items/clothes/clothes/ranger_clothes.png"
-        },
-        "arx:red_cape": {
-            "textures": "textures/items/clothes/clothes/red_cape.png"
-        },
-        "arx:red_dress": {
-            "textures": "textures/items/clothes/clothes/red_dress.png"
-        },
-        "arx:red_hat": {
-            "textures": "textures/items/clothes/clothes/red_hat.png"
-        },
-        "arx:red_sunset_dress": {
-            "textures": "textures/items/clothes/clothes/red_sunset_dress.png"
-        },
-        "arx:rich_jacket": {
-            "textures": "textures/items/clothes/clothes/rich_jacket.png"
-        },
-        "arx:robe_of_clouds": {
-            "textures": "textures/items/clothes/clothes/robe_of_clouds.png"
-        },
-        "arx:robe_of_dark_priest": {
-            "textures": "textures/items/clothes/clothes/robe_of_dark_priest.png"
-        },
-        "arx:robe_of_desert": {
-            "textures": "textures/items/clothes/clothes/robe_of_desert.png"
-        },
-        "arx:royal_gown": {
-            "textures": "textures/items/clothes/clothes/royal_gown.png"
-        },
         "arx:royal_sorrel_flower": {
             "textures": "textures/items/clothes/clothes/royal_sorrel_flower.png"
-        },
-        "arx:sailors_clothing": {
-            "textures": "textures/items/clothes/clothes/sailors_clothing.png"
-        },
-        "arx:scarlet_cape": {
-            "textures": "textures/items/clothes/clothes/scarlet_cape.png"
-        },
-        "arx:scarlet_dress": {
-            "textures": "textures/items/clothes/clothes/scarlet_dress.png"
-        },
-        "arx:scientists_clothes": {
-            "textures": "textures/items/clothes/clothes/scientists_clothes.png"
-        },
-        "arx:shepherd_clothes": {
-            "textures": "textures/items/clothes/clothes/shepherd_clothes.png"
-        },
-        "arx:simple_open_clothing": {
-            "textures": "textures/items/clothes/clothes/simple_open_clothing.png"
-        },
-        "arx:simple_skin_clothes": {
-            "textures": "textures/items/clothes/clothes/simple_skin_clothes.png"
-        },
-        "arx:simple_worker_clothes": {
-            "textures": "textures/items/clothes/clothes/simple_worker_clothes.png"
-        },
-        "arx:slave_clothes": {
-            "textures": "textures/items/clothes/clothes/slave_clothes.png"
-        },
-        "arx:steampunk_glasses": {
-            "textures": "textures/items/clothes/clothes/steampunk_glasses.png"
-        },
-        "arx:steampunk_pants": {
-            "textures": "textures/items/clothes/clothes/steampunk_pants.png"
         },
         "arx:straw_hat": {
             "textures": "textures/items/clothes/clothes/straw_hat.png"
         },
-        "arx:stroller_clothes": {
-            "textures": "textures/items/clothes/clothes/stroller_clothes.png"
-        },
-        "arx:swordsman_clothes": {
-            "textures": "textures/items/clothes/clothes/swordsman_clothes.png"
-        },
-        "arx:torn_cast_off": {
-            "textures": "textures/items/clothes/clothes/torn_cast_off.png"
-        },
-        "arx:traveler_cape": {
-            "textures": "textures/items/clothes/clothes/traveler_cape.png"
-        },
-        "arx:twilight_cape": {
-            "textures": "textures/items/clothes/clothes/twilight_cape.png"
-        },
-        "arx:twilight_dress": {
-            "textures": "textures/items/clothes/clothes/twilight_dress.png"
-        },
-        "arx:wanderer_jacket": {
-            "textures": "textures/items/clothes/clothes/wanderer_jacket.png"
-        },
-        "arx:watermelon_hat": {
-            "textures": "textures/items/clothes/clothes/watermelon_hat.png"
-        },
-        "arx:white_hat": {
-            "textures": "textures/items/clothes/clothes/white_hat.png"
-        },
-        "arx:white_wreath": {
-            "textures": "textures/items/clothes/clothes/white_wreath.png"
-        },
         "arx:wide_hat": {
             "textures": "textures/items/clothes/clothes/wide_hat.png"
-        },
-        "arx:women_face": {
-            "textures": "textures/items/clothes/clothes/women_face.png"
-        },
-        "arx:youkai_mask": {
-            "textures": "textures/items/clothes/clothes/youkai_mask.png"
-        },
-        "arx:crimson_armor": {
-            "textures": "textures/items/clothes/heavy_armor/crimson_armor.png"
-        },
-        "arx:dark_knight_armor": {
-            "textures": "textures/items/clothes/heavy_armor/dark_knight_armor.png"
-        },
-        "arx:dark_knight_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/dark_knight_helmet.png"
-        },
-        "arx:dragon_slayer_armor": {
-            "textures": "textures/items/clothes/heavy_armor/dragon_slayer_armor.png"
-        },
-        "arx:dragon_slayer_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/dragon_slayer_helmet.png"
-        },
-        "arx:duke_armor": {
-            "textures": "textures/items/clothes/heavy_armor/duke_armor.png"
-        },
-        "arx:duke_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/duke_helmet.png"
-        },
-        "arx:durasteel_armor": {
-            "textures": "textures/items/clothes/heavy_armor/durasteel_armor.png"
-        },
-        "arx:durasteel_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/durasteel_helmet.png"
-        },
-        "arx:heavy_plate_armor": {
-            "textures": "textures/items/clothes/heavy_armor/heavy_plate_armor.png"
-        },
-        "arx:heavy_plate_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/heavy_plate_helmet.png"
-        },
-        "arx:knight_armor": {
-            "textures": "textures/items/clothes/heavy_armor/knight_armor.png"
-        },
-        "arx:knight_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/knight_helmet.png"
-        },
-        "arx:knight_steel_armor": {
-            "textures": "textures/items/clothes/heavy_armor/knight_steel_armor.png"
-        },
-        "arx:lamenite_plate_armor": {
-            "textures": "textures/items/clothes/heavy_armor/lamenite_plate_armor.png"
-        },
-        "arx:northerner_armor": {
-            "textures": "textures/items/clothes/heavy_armor/northerner_armor.png"
-        },
-        "arx:northerner_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/northerner_helmet.png"
         },
         "arx:old_camp_armor": {
             "textures": "textures/items/clothes/heavy_armor/old_camp_armor.png"
         },
         "arx:pallas_conqueror_armor": {
             "textures": "textures/items/clothes/heavy_armor/pallas_conqueror_armor.png"
-        },
-        "arx:pires_paladin_armor": {
-            "textures": "textures/items/clothes/heavy_armor/pires_paladin_armor.png"
-        },
-        "arx:plate_chainmail_armor": {
-            "textures": "textures/items/clothes/heavy_armor/plate_chainmail_armor.png"
-        },
-        "arx:precursor_armor": {
-            "textures": "textures/items/clothes/heavy_armor/precursor_armor.png"
-        },
-        "arx:precursor_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/precursor_helmet.png"
-        },
-        "arx:purple_plates": {
-            "textures": "textures/items/clothes/heavy_armor/purple_plates.png"
-        },
-        "arx:purple_plate_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/purple_plate_helmet.png"
-        },
-        "arx:silver_samurai_armor": {
-            "textures": "textures/items/clothes/heavy_armor/silver_samurai_armor.png"
-        },
-        "arx:silver_samurai_helmet": {
-            "textures": "textures/items/clothes/heavy_armor/silver_samurai_helmet.png"
-        },
-        "arx:snow_warrior_armor": {
-            "textures": "textures/items/clothes/heavy_armor/snow_warrior_armor.png"
-        },
-        "arx:steeletherite_armor": {
-            "textures": "textures/items/clothes/heavy_armor/steeletherite_armor.png"
-        },
-        "arx:armored_blue_clothes": {
-            "textures": "textures/items/clothes/light_armor/armored_blue_clothes.png"
-        },
-        "arx:armored_chain_mail_armor": {
-            "textures": "textures/items/clothes/light_armor/armored_chain_mail_armor.png"
-        },
-        "arx:armored_robe": {
-            "textures": "textures/items/clothes/light_armor/armored_robe.png"
-        },
-        "arx:baron_gambeson": {
-            "textures": "textures/items/clothes/light_armor/baron_gambeson.png"
-        },
-        "arx:beryl_armor": {
-            "textures": "textures/items/clothes/light_armor/beryl_armor.png"
-        },
-        "arx:crown_with_ruby": {
-            "textures": "textures/items/clothes/light_armor/crown_with_ruby.png"
-        },
-        "arx:desert_protector_armor": {
-            "textures": "textures/items/clothes/light_armor/desert_protector_armor.png"
-        },
-        "arx:dwarf_armor": {
-            "textures": "textures/items/clothes/light_armor/dwarf_armor.png"
-        },
-        "arx:dwarf_helmet": {
-            "textures": "textures/items/clothes/light_armor/dwarf_helmet.png"
-        },
-        "arx:golden_crown": {
-            "textures": "textures/items/clothes/light_armor/golden_crown.png"
-        },
-        "arx:golden_silk_coat": {
-            "textures": "textures/items/clothes/light_armor/golden_silk_coat.png"
-        },
-        "arx:hell_fighter_armor": {
-            "textures": "textures/items/clothes/light_armor/hell_fighter_armor.png"
-        },
-        "arx:knight_chain_mail": {
-            "textures": "textures/items/clothes/light_armor/knight_chain_mail.png"
-        },
-        "arx:knight_chain_mail_helmet": {
-            "textures": "textures/items/clothes/light_armor/knight_chain_mail_helmet.png"
-        },
-        "arx:knight_light_armor": {
-            "textures": "textures/items/clothes/light_armor/knight_light_armor.png"
-        },
-        "arx:knight_light_helmet": {
-            "textures": "textures/items/clothes/light_armor/knight_light_helmet.png"
-        },
-        "arx:lightweight_combat_armor": {
-            "textures": "textures/items/clothes/light_armor/lightweight_combat_armor.png"
-        },
-        "arx:light_chestplate": {
-            "textures": "textures/items/clothes/light_armor/light_chestplate.png"
-        },
-        "arx:light_leather_armor": {
-            "textures": "textures/items/clothes/light_armor/light_leather_armor.png"
-        },
-        "arx:militiaman_armor": {
-            "textures": "textures/items/clothes/light_armor/militiaman_armor.png"
-        },
-        "arx:militiaman_helmet": {
-            "textures": "textures/items/clothes/light_armor/militiaman_helmet.png"
-        },
-        "arx:moon_mask": {
-            "textures": "textures/items/clothes/light_armor/moon_mask.png"
-        },
-        "arx:night_knight": {
-            "textures": "textures/items/clothes/light_armor/night_knight.png"
-        },
-        "arx:night_knight_helmet": {
-            "textures": "textures/items/clothes/light_armor/night_knight_helmet.png"
-        },
-        "arx:pallas_assasin_clothing": {
-            "textures": "textures/items/clothes/light_armor/pallas_assasin_clothing.png"
-        },
-        "arx:pires_ranger_coat": {
-            "textures": "textures/items/clothes/light_armor/pires_ranger_coat.png"
-        },
-        "arx:precious_coat": {
-            "textures": "textures/items/clothes/light_armor/precious_coat.png"
-        },
-        "arx:protector_armor": {
-            "textures": "textures/items/clothes/light_armor/protector_armor.png"
-        },
-        "arx:raven_armor": {
-            "textures": "textures/items/clothes/light_armor/raven_armor.png"
-        },
-        "arx:silk_reinforced_armor": {
-            "textures": "textures/items/clothes/light_armor/silk_reinforced_armor.png"
-        },
-        "arx:skull_mask": {
-            "textures": "textures/items/clothes/light_armor/skull_mask.png"
-        },
-        "arx:snow_lord_armor": {
-            "textures": "textures/items/clothes/light_armor/snow_lord_armor.png"
-        },
-        "arx:swordsman_armor": {
-            "textures": "textures/items/clothes/light_armor/swordsman_armor.png"
-        },
-        "arx:warrior_chain_mail": {
-            "textures": "textures/items/clothes/light_armor/warrior_chain_mail.png"
-        },
-        "arx:warrior_helmet": {
-            "textures": "textures/items/clothes/light_armor/warrior_helmet.png"
         },
         "arx:book_about_ancients": {
             "textures": "textures/items/books/storybooks/book_about_ancients.png"
@@ -2230,18 +1636,6 @@
         },
         "arx:cigarette_kavra": {
             "textures": "textures/items/alchemy/cigarettes/cigarette_kavra.png"
-        },
-        "arx:forium": {
-            "textures": "textures/items/alchemy/components/forium.png"
-        },
-        "arx:nagnium": {
-            "textures": "textures/items/alchemy/components/nagnium.png"
-        },
-        "arx:plumbium": {
-            "textures": "textures/items/alchemy/components/plumbium.png"
-        },
-        "arx:tironium": {
-            "textures": "textures/items/alchemy/components/tironium.png"
         },
         "arx:potion_blindness": {
             "textures": "textures/items/alchemy/potions/potion_blindness.png"

@@ -14,10 +14,7 @@
     ],
     "key": {
       "#": {
-        "item": "arx:cast_iron_billet"
-      },
-      "Z": {
-        "item": "arx:cast_iron_ingot"
+        "item": "arx:steel_ingot"
       },
       "X": {
         "item": "minecraft:dye", "data": 5

@@ -25,7 +25,11 @@
 			]
 		},
 		"distribution": {
-			"iterations": 2,
+			"scatter_chance": {
+				"numerator": 1,
+				"denominator": 3
+			},
+			"iterations": 1,
 			"x": {
 				"distribution": "uniform",
 				"extent": [

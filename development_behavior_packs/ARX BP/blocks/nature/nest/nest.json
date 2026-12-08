@@ -18,6 +18,7 @@
                 "seconds_to_destroy": 2
             },
             "minecraft:geometry": "geometry.arx_nest",
+            "minecraft:loot": "loot_tables/blocks/nature/nest.json",
             "minecraft:map_color": "#8e6e3a",
             "minecraft:material_instances": {
                 "*": {

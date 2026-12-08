@@ -9,18 +9,15 @@
     "tags": [ "crafting_table" ],
     "pattern": [
       " X ",
-      "ADA",
+      "A A",
       " X "
     ],
     "key": {
       "A": {
-        "item": "arx:steel_billet"
-      },
-      "X": {
         "item": "arx:steel_ingot"
       },
-      "D": {
-        "item": "arx:duraluminum_protective_plate"
+      "X": {
+        "item": "arx:aluminum_ingot"
       }
     },
     "result": {

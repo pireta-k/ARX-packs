@@ -94,7 +94,6 @@ export const enLocalization = {
     'magic.archilight.gained': 'You gain archilight! (for §a$0$§f min)',
 
     'magic.dash.too_heavy': '§cThis spell cannot be used while your load is above 7.',
-    'magic.modified_moving.blocked': '§cSomething blocks your spell',
     'magic.dispel_magic.no_magic_on_self': '§6I have no magic to dispel',
     'magic.dispel_effects.no_effects_on_self': '§6I have no effects to dispel',
     'magic.din_hijo.blocked_initiator': '§e$0$ blocks my request spell!',
@@ -684,7 +683,7 @@ export const enLocalization = {
     'effectsStacker.basicStrength.ring_lamenite': 'lamenite ring',
     'effectsStacker.basicStrength.knocked': 'you\'re knocked',
     'effectsStacker.basicStrength.no_character': 'no character',
-    'effectsStacker.basicStrength.durasteel_bracers': 'durasteel bracers',
+    'effectsStacker.basicStrength.steel_bracers': 'durasteel bracers',
     'effectsStacker.basicStrength.amul_bloody_circle': 'bloody circle',
     'effectsStacker.basicStrength.amul_essence_of_vicious_demon': 'demon\'s amulet',
     'effectsStacker.basicStrength.bag': 'bag',

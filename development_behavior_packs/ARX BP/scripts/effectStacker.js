@@ -215,7 +215,7 @@ new EffectsStacker(
         { count: (data) => { if (data.p.getProperty('arx:is_knocked')) return -9999 }, localizationKey: 'knocked' },
         { count: (data) => { if (!gDP(data.p, 'hasRegisteredCharacter')) return -9999 }, localizationKey: 'no_character' },
 
-        { count: (data) => { if (checkForItem(data.p, 'legs', 'arx:durasteel_bracers')) return 1 }, localizationKey: 'durasteel_bracers' },
+        { count: (data) => { if (checkForItem(data.p, 'legs', 'arx:steel_bracers')) return 1 }, localizationKey: 'steel_bracers' },
         { count: (data) => { if (checkForItem(data.p, 'legs', 'arx:amul_bloody_circle')) return 0.5 }, localizationKey: 'amul_bloody_circle' },
         { count: (data) => { if (checkForItem(data.p, 'legs', 'arx:amul_essence_of_vicious_demon')) return 3 }, localizationKey: 'amul_essence_of_vicious_demon' },
 

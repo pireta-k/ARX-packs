@@ -780,11 +780,6 @@ system.beforeEvents.startup.subscribe(initEvent => {
                     event.player.runCommand(executeOnBlockPosition + "function high_tec/nameplates/ancient_nameplate_in_scull_temple")
                     break
 
-                // Алтарь
-                case "arx:divine_altar":
-                    event.player.runCommand(`tellraw @s { "rawtext": [ { "text": "§fНанесите удар по непризрачному разумному вырубленному существу на этом алтаре, чтобы уничтожить его и получить перо Бога." } ] }`)
-                    break
-
                 // Cotton
                 case "arx:cotton_plant":
                     if (b.permutation.getState("arx:growth_stage") == 6) { // Has the plant finally grown?
@@ -887,20 +882,6 @@ system.beforeEvents.startup.subscribe(initEvent => {
                 case "arx:chloronite_obstruction":
                     d.runCommand(executeOnBlockPosition + "damage @e[type=!item, r=1] 8 none")
                     d.runCommand(executeOnBlockPosition + "effect @e[type=!item, r=1] fatal_poison 5 2")
-                    break
-
-                // Прерыватели магического передвижения
-                case "arx:breaker_of_modified_moving_t1":
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=8] add disable_magic_of_modified_moving_activate")
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=8] add disable_magic_of_modified_moving")
-                    break
-                case "arx:breaker_of_modified_moving_t2":
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=16] add disable_magic_of_modified_moving_activate")
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=16] add disable_magic_of_modified_moving")
-                    break
-                case "arx:breaker_of_modified_moving_t3_":
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=32] add disable_magic_of_modified_moving_activate")
-                    d.runCommand(executeOnBlockPosition + "tag @a[r=32] add disable_magic_of_modified_moving")
                     break
 
                 // Нагреватор

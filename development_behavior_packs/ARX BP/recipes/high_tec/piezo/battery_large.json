@@ -14,10 +14,10 @@
     ],
     "key": {
       "I": {
-        "item": "arx:plumbum_block"
+        "item": "minecraft:copper_block"
       },
       "J": {
-        "item": "arx:plumbum_ingot"
+        "item": "minecraft:copper_ingot"
       },
       "X": {
         "item": "arx:copper_provoloka"

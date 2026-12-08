@@ -14,7 +14,7 @@
     ],
     "key": {
       "A": {
-        "item": "arx:gold_billet"
+        "item": "minecraft:gold_ingot"
       },
       "B": {
         "item": "arx:beryl_gem"

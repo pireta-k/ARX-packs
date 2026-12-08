@@ -13,10 +13,10 @@
     ],
     "key": {
       "#": {
-        "item": "arx:cast_iron_billet"
+        "item": "arx:aluminum_ingot"
       },
       "X": {
-        "item": "arx:iron_billet"
+        "item": "minecraft:iron_ingot"
       }
     },
     "result": {

@@ -67,7 +67,6 @@ item.arx:pult=§r§fПульт §g[Epic]
 item.arx:antenna=§r§fАнтенна §b[Rare]
 item.arx:processor=§r§fПроцессор §g[Epic]
 item.arx:textolite=§r§fТекстолит §b[Rare]
-item.arx:vinil=§r§fВиниловая пластмасса §b[Rare]
 
 
 
@@ -142,91 +141,6 @@ item.arx:demon_essence=§r§fИстинная сущность демона §c[
 item.arx:snow_bars_scarf=§r§fНакидка из снежного барса §g[Epic]\n§o§7Защищает вас от холода\nпри условии, что у вас есть верхняя одежда
 
 
-item.arx:altaite_billet=§r§fАльтаитовая оружейная болванка §c[Mythical]\n§o§7Материал для кузнеца
-item.arx:altaite_hot_protective_plate=§r§fАльтаитовая раскалённая защитная пластина [] §c[Mythical]
-item.arx:altaite_protective_plate=§r§fАльтаитовая защитная пластина §c[Mythical]\n§o§7Материал для кузнеца
-
-item.arx:aluminum_billet=§r§fАлюминиевая оружейная болванка §a[Uncommon]\n§o§7Материал для кузнеца
-item.arx:aluminum_hot_protective_plate=§r§fАлюминиевая раскалённая защитная пластина [] §a[Uncommon]
-item.arx:aluminum_protective_plate=§r§fАлюминиевая защитная пластина §a[Uncommon]\n§o§7Материал для кузнеца
-
-item.arx:bronze_billet=§r§fБронзовая оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:bronze_hot_protective_plate=§r§fБронзовая раскалённая защитная пластина [] §b[Rare]
-item.arx:bronze_protective_plate=§r§fБронзовая защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:caryite_billet=§r§fКариитовая оружейная болванка §c[Mythical]\n§o§7Материал для кузнеца
-item.arx:caryite_hot_protective_plate=§r§fКариитовая раскалённая защитная пластина [] §c[Mythical]
-item.arx:caryite_protective_plate=§r§fКариитовая защитная пластина §c[Mythical]\n§o§7Материал для кузнеца
-
-item.arx:cast_iron_billet=§r§fЧугунная оружейная болванка §a[Uncommon]\n§o§7Материал для кузнеца
-item.arx:cast_iron_hot_protective_plate=§r§fЧугунная раскалённая защитная пластина [] §a[Uncommon]
-item.arx:cast_iron_protective_plate=§r§fЧугунная защитная пластина §a[Uncommon]\n§o§7Материал для кузнеца
-
-item.arx:chloronite_billet=§r§fХлоронитовая оружейная болванка §c[Mythical]\n§o§7Материал для кузнеца
-item.arx:chloronite_hot_protective_plate=§r§fХлоронитовая раскалённая защитная пластина [] §c[Mythical]
-item.arx:chloronite_protective_plate=§r§fХлоронитовая защитная пластина §c[Mythical]\n§o§7Материал для кузнеца
-
-item.arx:dorionite_billet=§r§fДорионитовая оружейная болванка §c[Mythical]\n§o§7Материал для кузнеца
-item.arx:dorionite_hot_protective_plate=§r§fДорионитовая раскалённая защитная пластина [] §c[Mythical]
-item.arx:dorionite_protective_plate=§r§fДорионитовая защитная пластина §c[Mythical]\n§o§7Материал для кузнеца
-
-item.arx:duraluminum_billet=§r§fДюралюминиевая оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:duraluminum_hot_protective_plate=§r§fДюралюминиевая раскалённая защитная пластина [] §b[Rare]
-item.arx:duraluminum_protective_plate=§r§fДюралюминиевая защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:durasteel_billet=§r§fДюрастальная оружейная болванка §g[Epic]\n§o§7Материал для кузнеца
-item.arx:durasteel_hot_protective_plate=§r§fДюрастальная раскалённая защитная пластина [] §g[Epic]
-item.arx:durasteel_protective_plate=§r§fДюрастальная защитная пластина §g[Epic]\n§o§7Материал для кузнеца
-
-item.arx:gold_billet=§r§fЗолотая оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:gold_hot_protective_plate=§r§fЗолотая раскалённая защитная пластина [] §b[Rare]
-item.arx:gold_protective_plate=§r§fЗолотая защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:iron_billet=§r§fЖелезная оружейная болванка §a[Uncommon]\n§o§7Материал для кузнеца
-item.arx:iron_hot_protective_plate=§r§fЖелезная раскалённая защитная пластина [] §a[Uncommon]
-item.arx:iron_protective_plate=§r§fЖелезная защитная пластина §a[Uncommon]\n§o§7Материал для кузнеца
-
-item.arx:lamenite_billet=§r§fЛаменитовая оружейная болванка §c[Mythical++]\n§o§7Материал для кузнеца
-item.arx:lamenite_hot_protective_plate=§r§fЛаменитовая раскалённая защитная пластина [] §c[Mythical++]
-item.arx:lamenite_protective_plate=§r§fЛаменитовая защитная пластина §c[Mythical++]\n§o§7Материал для кузнеца
-
-item.arx:malafiotironite_billet=§r§fМалафиотиронитовая оружейная болванка §c[Mythical+]\n§o§7Материал для кузнеца
-item.arx:malafiotironite_hot_protective_plate=§r§fМалафиотиронитовая раскалённая защитная пластина [] §c[Mythical+]
-item.arx:malafiotironite_protective_plate=§r§fМалафиотиронитовая защитная пластина §c[Mythical+]\n§o§7Материал для кузнеца
-
-item.arx:naginitis_billet=§r§fНагинитовая оружейная болванка §e[Legendary]\n§o§7Материал для кузнеца
-item.arx:naginitis_hot_protective_plate=§r§fНагинитовая раскалённая защитная пластина [] §e[Legendary]
-item.arx:naginitis_protective_plate=§r§fНагинитовая защитная пластина §e[Legendary]\n§o§7Материал для кузнеца
-
-item.arx:netherite_billet=§r§fНезеритовая оружейная болванка §c[Mythical+]\n§o§7Материал для кузнеца
-item.arx:netherite_hot_protective_plate=§r§fНезеритовая раскалённая защитная пластина [] §c[Mythical+]
-item.arx:netherite_protective_plate=§r§fНезеритовая защитная пластина §c[Mythical+]\n§o§7Материал для кузнеца
-
-item.arx:plumbum_billet=§r§fСвинцовая оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:plumbum_hot_protective_plate=§r§fСвинцовая раскалённая защитная пластина [] §b[Rare]
-item.arx:plumbum_protective_plate=§r§fСвинцовая защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:riolik_billet=§r§fРиоликовая оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:riolik_hot_protective_plate=§r§fРиоликовая раскалённая защитная пластина [] §b[Rare]
-item.arx:riolik_protective_plate=§r§fРиоликовая защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:steel_billet=§r§fСтальная оружейная болванка §b[Rare]\n§o§7Материал для кузнеца
-item.arx:steel_hot_protective_plate=§r§fСтальная раскалённая защитная пластина [] §b[Rare]
-item.arx:steel_protective_plate=§r§fСтальная защитная пластина §b[Rare]\n§o§7Материал для кузнеца
-
-item.arx:tin_billet=§r§fОловянная оружейная болванка §a[Uncommon]\n§o§7Материал для кузнеца
-item.arx:tin_hot_protective_plate=§r§fОловянная раскалённая защитная пластина [] §a[Uncommon]
-item.arx:tin_protective_plate=§r§fОловянная защитная пластина §a[Uncommon]\n§o§7Материал для кузнеца
-
-item.arx:toliriite_billet=§r§fТолириитовая оружейная болванка §c[Mythical+]\n§o§7Материал для кузнеца
-item.arx:toliriite_hot_protective_plate=§r§fТолириитовая раскалённая защитная пластина [] §c[Mythical+]
-item.arx:toliriite_protective_plate=§r§fТолириитовая защитная пластина §c[Mythical+]\n§o§7Материал для кузнеца
-
-
-item.arx:scientific_book_unused=§r§fПустая научная книга §a[Uncommon]\n§7§oСюда можно записать свой невероятный ОПЫТ
-item.arx:scientific_book=§r§fНаучная книга §b[Rare]\n§7§oХранит в себе чей-то опыт
-
-
 item.arx:exquisite_leather=§r§fИзысканная кожа §b[Rare]\n§7§oКачественный материал для экипировки
 
 
@@ -265,127 +179,28 @@ action.hint.exit.arx:wooden_stool=Табурет
 item.arx:night_vision_device=§r§fПрибор ночного видения 1Ő - 5Ő [1] [1] §c[Mythical]
 item.arx:descriptor=§r§fДескриптор 200Ő [2] [1] §c[Mythical]
 
-item.arx:apprentice_robe=§r§fРоба мага-новичка [2 §1MP§f3] [2] §b[Rare]
 item.arx:arabic_bandage=§r§fПовязка пустынника [2] §e[Legendary]
-item.arx:archmage_robe=§r§fМантия тёмного архимага [4] [2] §c[Mythical]
 item.arx:bandage_black=§r§fЧёрная бандана [1] §a[Uncommon]
 item.arx:bandage_red=§r§fКрасная бандана [1] §a[Uncommon]
 item.arx:bandage_white=§r§fБандана [1] §a[Uncommon]
-item.arx:bandit_mask=§r§fПовязка бандита [1] §a[Uncommon]
 item.arx:big_hat=§r§fШирокополая шляпа [2] [1] §b[Rare]
 item.arx:big_hat_dyed_blue=§r§fСиняя широкополая шляпа [2] [1] §b[Rare]
 item.arx:big_hat_dyed_red=§r§fКрасная широкополая шляпа [2] [1] §b[Rare]
 item.arx:big_hat_dyed_black=§r§fЧёрная широкополая шляпа [2] [1] §b[Rare]
 item.arx:big_hat_dyed_white=§r§fБелая широкополая шляпа [2] [1] §b[Rare]
-item.arx:black_jacket=§r§fЧёрный жакет [4] [2] §g[Epic]
 item.arx:blindness_bandage=§r§fСлепая повязка [1] §a[Uncommon]
-item.arx:bloody_robe=§r§fОткрытая багровая штормовка [3] [2] §b[Rare]
-item.arx:blue_pirate_hat=§r§fСиняя треуголка [2] [1] §b[Rare]
-item.arx:bone_mask=§r§fМаска костяного [1] [1] §a[Uncommon]
-item.arx:cape_of_purple_dust=§r§fПлащ пурпурной пыли [2] [1] §b[Rare]
-item.arx:cheap_cape=§r§fПростая ряса [1] [1] §a[Uncommon]
-item.arx:citizen_clothes=§r§fОдежда горожанина [3] [1] §b[Rare]
-item.arx:clothes_of_roaring_winds=§r§fСиреневая накидка [3] [1] §b[Rare]
 item.arx:day_wreath=§r§fДневной венок [1] §a[Uncommon]
 item.arx:marchs_wreath=§r§fВенок Марта [2 §1MP§f8] §c[Mythical+++]
-item.arx:dealer_clothes=§r§fОдежда торговца [3] [2] §b[Rare]
 item.arx:demon_mask=§r§fДемоническая маска [2] [1] §b[Rare]
 item.arx:derek_hat=§r§fШляпа Дерека [2] [1] §e[Legendary]
-item.arx:diadem_of_desert_wanderer=§r§fДиадема пустынной странницы [2] [1] §g[Epic]
-item.arx:dress_of_green_rose=§r§fПлатье зелёной розы [2] [1] §a[Uncommon]
-item.arx:elven_hat=§r§fЭльфийская шапочка [2] §b[Rare]
-item.arx:elven_tunic=§r§fЭльфийская туника [3] [1] §b[Rare]
-item.arx:exquisite_town_clothes=§r§fИзысканная городская одежда [3] [2] §b[Rare]
-item.arx:farmers_clothes=§r§fРубаха фермера [3] [1] §a[Uncommon]
-item.arx:forest_hood=§r§fЛесной капюшон [1] §b[Rare]
-item.arx:fox_mask=§r§fМаска лисы [1] [1] §a[Uncommon]
-item.arx:fox_sakura_mask=§r§fМаска сакуровой лисы [1] [1] §a[Uncommon]
 item.arx:glasses_red=§r§fКрасные очки [1] §e[Legendary]
-item.arx:gown_of_desert_wanderer=§r§fПлатье пустынной странницы [3] [1] §g[Epic]
-item.arx:gray_dress=§r§fСерое платье [3] [1] §b[Rare]
-item.arx:night_hunter_dress=§r§fЧерное платье [2] [1] §b[Rare]
-item.arx:horn_mask=§r§fРогатая маска [1] [1] §a[Uncommon]
 item.arx:hu_tao_hat=§r§fШляпа Ху Тао [3] [1] §e[Legendary]
-item.arx:morning_forest_clothes=§r§fПростая лесная одежда [2] [1] §a[Uncommon]
 item.arx:new_year_hat=§r§fНовогодняя шапка [1] §b[Rare]
-item.arx:pirate_clothes=§r§fПиратский фрак [3] [2] §b[Rare]
-item.arx:pirate_hat=§r§fТреуголка [2] [1] §b[Rare]
 item.arx:plague_doctor_mask=§r§fМаска чумного доктора [2] [1] §b[Rare]
-item.arx:purple_cape=§r§fСвободный фиолетовый халат [3] [1] §b[Rare]
-item.arx:ranger_clothes=§r§fКуртка рейнджера [4] [2] §b[Rare]
-item.arx:red_cape=§r§fКрасный пыльник [3] [1] §b[Rare]
-item.arx:red_hat=§r§fАристократичная красная шляпа [2] [1] §b[Rare]
-item.arx:rich_jacket=§r§fИзысканная богатая куртка [3] [2] §g[Epic]
-item.arx:robe_of_clouds=§r§fОблачная роба [3 §1MP§f5] [2] §g[Epic]
-item.arx:robe_of_desert=§r§fПустынное лёгкое одеяние [3] [1] §b[Rare]
 item.arx:royal_sorrel_flower=§r§fЗаколка с цветком царского щавеля [1 §1MP§f5] §e[Legendary]\n§o§7Цветок раскрывается днём и закрывается ночью
-item.arx:sailors_clothing=§r§fШтормовка шкипера [2] [1] §a[Uncommon]
-item.arx:scarlet_dress=§r§fАлое платье [3] [1] §g[Epic]
-item.arx:scientists_clothes=§r§fОдежда древнего учёного [3] [1] §e[Legendary]
-item.arx:shepherd_clothes=§r§fПастушья одежда [2] [1] §a[Uncommon]
-item.arx:simple_open_clothing=§r§fПростейшая нижняя одежда [1] [1] §a[Uncommon]
-item.arx:simple_skin_clothes=§r§fКожаная легкая одежда [3] [2] §b[Rare]
-item.arx:simple_worker_clothes=§r§fОдежда рабочего [2] [1] §a[Uncommon]
-item.arx:slave_clothes=§r§fРабские штаны [2] [1] §a[Uncommon]
-item.arx:steampunk_glasses=§r§fОчки Медного Мастера [2] §e[Legendary]
-item.arx:steampunk_pants=§r§fШтаны Медного Мастера [4] [2] §e[Legendary]
 item.arx:straw_hat=§r§fСоломенная шляпа [1] §7[Common]
-item.arx:stroller_clothes=§r§fТёплая одежда странника [3] [3] §g[Epic]
-item.arx:traveler_cape=§r§fКуртка путешественника [3] [2] §b[Rare]
-item.arx:wanderer_jacket=§r§fОдежда северянина [4] [3] §g[Epic]
-item.arx:watermelon_hat=§r§fШлем арбуз [1] [2] §7[Common]
-item.arx:white_hat=§r§fБелая аристократичная шляпа [2] [1] §b[Rare]
-item.arx:white_wreath=§r§fБелый венок [1] §a[Uncommon]
 item.arx:wide_hat=§r§fШляпа пустынника [1] [1] §a[Uncommon]
-item.arx:women_face=§r§fЖенское лицо [2] [1] §e[Legendary]
-item.arx:youkai_mask=§r§fМаска ёкая [2] [1] §b[Rare]
-item.arx:pink_dress=§r§fРозовое платье [2] [1] §b[Rare]
-item.arx:pink_bow=§r§fРозовый бант [1] §b[Rare]
-item.arx:ancient_simple_glasses=§r§fДревние очки [1] §e[Legendary]
-item.arx:home_gown=§r§fДомашнее платье [2] [1] §b[Rare]
-item.arx:blue_dawn_dress=§r§fСиний Рассвет [2] [1] §b[Rare]
 
-item.arx:archer_coat=§r§fПальто лучника [3] [2] §g[Epic]
-item.arx:astronomer_cape=§r§fНакидка астронома [2] [1] §g[Epic]
-item.arx:dark_captain_jacket=§r§fЖакет капера [3] [2] §g[Epic]
-item.arx:dark_shepherd_clothes=§r§fОдежда тёмного пастуха [2] [1] §b[Rare]
-item.arx:desert_traders_clothes=§r§fОдеяние пустынного торговца [3] [2] §g[Epic]
-item.arx:desert_traders_hood=§r§fКапюшон пустынного торговца [2] [1] §g[Epic]
-item.arx:eclipse_tunic=§r§fТуника затмения [2] [1] §g[Epic]
-item.arx:elite_gown=§r§fЭлитное платье [2] [1] §e[Legendary]
-item.arx:forest_fairy_bandages=§r§fОдежда леса [2] [1] §a[Uncommon]
-item.arx:forest_fairy_wreath=§r§fВенок лесной феи [1] §a[НеобычнFое]
-item.arx:mantle_of_swamp_alchemist=§r§fМантия болотного алхимика [3] [1] §g[Epic]
-item.arx:mayor_coat=§r§fПальто майора [3] [1] §g[Epic]
-item.arx:moon_fierce=§r§fЛунная маска [2] [1] §a[Uncommon]
-item.arx:red_dress=§r§fКрасное платье [2] [1] §g[Epic]
-item.arx:red_sunset_dress=§r§fПлатье багрового заката [2] [1] §g[Epic]
-item.arx:robe_of_dark_priest=§r§fРоба тёмного священника [3] [2] §g[Epic]
-item.arx:royal_gown=§r§fКоролевское платье [2] [1] §g[Epic]
-item.arx:scarlet_cape=§r§fБагровая туника [2] [1] §g[Epic]
-item.arx:swordsman_clothes=§r§fВедьмачье одеяние [3] [2] §b[Rare]
-item.arx:torn_cast_off=§r§fРваные обноски [1] [0] §a[Uncommon]
-item.arx:twilight_cape=§r§fСумеречная накидка [2] [1] §b[Rare]
-item.arx:twilight_dress=§r§fСумеречное платье [2] [1] §b[Rare]
-
-
-item.arx:crimson_armor=§r§fБагровый доспех [12] [7] §c[Mythical+]
-item.arx:lamenite_plate_armor=§r§fЛаменитовый латный доспех [13] [8] §c[Mythical+++]
-item.arx:dark_knight_armor=§r§fКираса тёмного рыцаря [8] [5] §g[Epic]
-item.arx:dark_knight_helmet=§r§fШлем тёмного рыцаря [6] [4] §g[Epic]
-item.arx:dragon_slayer_armor=§r§fДоспех драконоборца [8] [5] §g[Epic]
-item.arx:dragon_slayer_helmet=§r§fШлем драконоборца [6] [4] §g[Epic]
-item.arx:duke_armor=§r§fДоспех графа [7] [4] §b[Rare]
-item.arx:duke_helmet=§r§fШлем графа [5] [3] §b[Rare]
-item.arx:durasteel_armor=§r§fДюрастальной доспех [10] [6] §g[Epic]
-item.arx:durasteel_helmet=§r§fДюрастальной шлем [7] [5] §g[Epic]
-item.arx:heavy_plate_armor=§r§fТяжёлый пластичный доспех [9] [5] §g[Epic]
-item.arx:heavy_plate_helmet=§r§fТяжёлый пластичный шлем [7] [5] §g[Epic]
-item.arx:knight_armor=§r§fДоспех рыцаря [9] [5] §g[Epic]
-item.arx:knight_helmet=§r§fШлем рыцаря [6] [4] §g[Epic]
-item.arx:knight_steel_armor=§r§fРыцарский стальной доспех [9] [5] §g[Epic]
-item.arx:northerner_armor=§r§fТяжёлый доспех северянина [12] [7] §c[Mythical]
-item.arx:northerner_helmet=§r§fТяжёлый шлем северянина [8] [6] §c[Mythical]
 item.arx:old_camp_armor=§r§fДоспех старого лагеря [10] [6] §e[Legendary]
 item.arx:precursor_armor=§r§fДоспех предвестника [12] [6] §d[Divine]
 item.arx:precursor_helmet=§r§fШлем предвестника [8] [6] §d[Divine]
@@ -433,13 +248,6 @@ item.arx:hell_fighter_armor=§r§fДоспех адского берсерка [
 item.arx:swordsman_armor=§r§fЛёгкий доспех мечника [6] [4] §e[Legendary]
 item.arx:light_leather_armor=§r§fКожаный доспех [5] [3] §g[Epic]
 item.arx:snow_lord_armor=§r§fОдеяние снежного лорда [8] [5] §c[Mythical]
-
-
-item.arx:pallas_apprentice_robe=§r§fРоба ученика тьмы [3] [1] §b[Rare]
-item.arx:pires_apprentice_robe=§r§fРоба ученика [3] [1] §b[Rare]
-item.arx:necro_mantle=§r§fМантия некроманта [4] [2] §e[Legendary]
-item.arx:pallas_mage_mantle=§r§fМантия иллюзиониста [3] [2] §e[Legendary]
-item.arx:pires_mage_mantle=§r§fМантия архимага [3] [2] §e[Legendary]
 
 item.arx:pallas_conqueror_armor=§r§fСталезуб [12] [7] §e[Legendary]
 item.arx:pires_paladin_armor=§r§fДоспех паладина [9] [5] §e[Legendary]
@@ -716,16 +524,8 @@ item.arx:dorionite_ingot=§r§fДорионитовый слиток §c[Mythica
 item.arx:lamenite_ingot=§r§fЛаменитовый слиток §c[Mythical++]
 item.arx:malafiotironite_ingot=§r§fМалафиотиронитовый слиток §c[Mythical+]
 item.arx:naginitis_ingot=§r§fНагинитовый слиток §e[Legendary]
-item.arx:plumbum_ingot=§r§fСвинцовый слиток §b[Rare]
-item.arx:riolik_ingot=§r§fРиоликовый слиток §b[Rare]
 item.arx:steel_ingot=§r§fСтальной слиток §b[Rare]
-item.arx:tin_ingot=§r§fОловянный слиток §a[Uncommon]
 item.arx:toliriite_ingot=§r§fТолириитовый слиток §c[Mythical+]
-
-item.arx:bronze_ingot=§r§fБронзовый слиток §b[Rare]
-item.arx:cast_iron_ingot=§r§fЧугунный слиток §a[Uncommon]
-item.arx:duraluminum_ingot=§r§fДюралюминиевый слиток §b[Rare]
-item.arx:durasteel_ingot=§r§fДюрастальной слиток §g[Epic]
 
 item.arx:chrome_ingot=§r§fХромовый слиток §c[Mythical]
 item.arx:chrome_nugget=§r§fХромовый самородок §e[Legendary]
@@ -798,7 +598,7 @@ item.arx:staff_golden_with_chrysolite=§r§fЗолотой посох с хри�
 item.arx:staff_steel_with_topaz=§r§fСтальной посох с топазом IV [1] §e[Legendary]
 item.arx:staff_with_beryl=§r§fПосох с бериллом IV [1] §e[Legendary]
 item.arx:staff_simple_with_ruby=§r§fПосох с рубином III [1] §e[Legendary]
-item.arx:staff_tin_with_gold=§r§fЗолотой посох с цирконом IV [1] §e[Legendary]
+item.arx:staff_aluminum_with_gold=§r§fЗолотой посох с цирконом IV [1] §e[Legendary]
 item.arx:staff_gold=§r§fЗолотой посох II [1] §b[Rare]
 item.arx:staff_wooden_with_chrysolite=§r§fДеревянный посох с хризолитом II [1] §e[Legendary]
 item.arx:staff_wooden_with_olivine=§r§fДеревянный посох с оливином II [1] §b[Rare]
@@ -858,9 +658,6 @@ tile.arx:iron_obstruction.name=§r§fЖелезная баррикада §a[Unc
 tile.arx:wooden_obstruction.name=§r§fДеревянная баррикада §7[Common]
 tile.arx:chair.name=§r§fСтул §7[Common]
 
-tile.arx:divine_altar.name=§r§fБожественный алтарь §e[Legendary]\n§7§oУдар по вырубленному непризрачному разумному существу\nна этом алтаре навсегда расщепит его душу,\nоставив лишь горечь и перо Бога
-
-
 
 tile.arx:alchemy_crafting_table.name=§r§fАлхимический стол §g§o[Верстак]§r§f §b[Rare]
 tile.arx:boiler_crafting_table.name=§r§fКотелок §g§o[Верстак]§r§f §a[Uncommon]
@@ -919,16 +716,12 @@ tile.arx:lamenite_end_ore.name=§r§fЛаменитовая руда в камн
 tile.arx:malafiotironite_nether_ore.name=§r§fМалафиотиронитовая руда §c[Mythical+]
 tile.arx:naginitis_deep_ore.name=§r§fНагинитовая глубинная руда §e[Legendary]
 tile.arx:naginitis_stone_ore.name=§r§fНагинитовая руда §e[Legendary]
-tile.arx:plumbum_deep_ore.name=§r§fСвинцовая глубинная руда §b[Rare]
-tile.arx:plumbum_stone_ore.name=§r§fСвинцовая руда §b[Rare]
 tile.arx:ruby_deep_ore.name=§r§fРубинная глубинная руда §e[Legendary]
 tile.arx:ruby_stone_ore.name=§r§fРубинная руда §e[Legendary]
 tile.arx:salt_deep_ore.name=§r§fСоляная глубинная руда §a[Uncommon]
 tile.arx:salt_stone_ore.name=§r§fСоляная руда §a[Uncommon]
 tile.arx:sapphire_deep_ore.name=§r§fСапфировая глубинная руда §e[Legendary]
 tile.arx:sapphire_stone_ore.name=§r§fСапфировая руда §e[Legendary]
-tile.arx:tin_deep_ore.name=§r§fОловянная глубинная руда §a[Uncommon]
-tile.arx:tin_stone_ore.name=§r§fОловянная руда §a[Uncommon]
 tile.arx:toliriite_nether_ore.name=§r§fТолириитовая руда §c[Mythical+]
 tile.arx:topaz_deep_ore.name=§r§fТопазовая глубинная руда §e[Legendary]
 tile.arx:topaz_stone_ore.name=§r§fТопазовая руда §e[Legendary]
@@ -1067,19 +860,10 @@ tile.arx:dorionite_block.name=§r§fДорионитовый блок §c[Mythic
 tile.arx:lamenite_block.name=§r§fЛаменитовый блок §c[Mythical++]
 tile.arx:malafiotironite_block.name=§r§fМалафиотиронитовый блок §c[Mythical+]
 tile.arx:naginitis_block.name=§r§fНагинитовый блок §e[Legendary]
-tile.arx:plumbum_block.name=§r§fСвинцовый блок §b[Rare]
-tile.arx:riolik_block.name=§r§fРиоликовый блок §b[Rare]
 tile.arx:steel_block.name=§r§fСтальной блок §b[Rare]
-tile.arx:tin_block.name=§r§fОловянный блок §a[Uncommon]
 tile.arx:toliriite_block.name=§r§fТолириитовый блок §c[Mythical+]
 
 tile.arx:chrome_block.name=§r§fХромовый блок §c[Mythical]
-
-tile.arx:bronze_block.name=§r§fБронзовый блок §b[Rare]
-tile.arx:cast_iron_block.name=§r§fЧугунный блок §a[Uncommon]
-tile.arx:duraluminum_block.name=§r§fДюралюминиевый блок §b[Rare]
-tile.arx:durasteel_block.name=§r§fДюрастальной блок §g[Epic]
-
 
 item.arx:battery_large=§r§fБольшая батарея §b1000§f §c[Mythical]
 item.arx:battery_small=§r§fБатарея §b500§f §e[Legendary]
@@ -1099,11 +883,6 @@ item.arx:stream_accelerator=§r§fПотоковый ускоритель §c[My
 tile.arx:painting_max_1.name=§r§fКартина Макса §b[Rare]
 tile.arx:painting_ellis.name=§r§fКартина Эллиса §b[Rare]
 tile.arx:painting_sara_and_olivia.name=§r§fТолько мы и песок §b[Rare]
-
-
-item.arx:action_break_arm=§r§fСломать игроку в кандалах руку §b[Rare]
-item.arx:action_break_leg=§r§fСломать игроку в кандалах ногу §b[Rare]
-item.arx:action_stab=§r§fУдарить игрока в кандалах (+++стресс) §b[Rare]
 
 
 item.arx:essence_of_vicious_demon=§r§fСущность порочного демона §c[Mythical++]\n§7§oЗагадочная эссенция, хранящая в себе нечто... порочное?
@@ -1145,7 +924,7 @@ tile.arx:wild_tea.name=§r§fДикий чайный куст §a[Uncommon]
 item.arx:weapon_data=§r§fПоказывать полные данные оружия §7[Common]
 item.arx:food_data=§r§fПоказывать полные данные еды §7[Common]
 
-item.arx:durasteel_bracers=§r§fДюрастальные балансирные наручи (Базовый урон +1) [1] §g[Epic]
+item.arx:steel_bracers=§r§fСтальные балансирные наручи (Базовый урон +1) [1] §g[Epic]
 
 item.arx:pouch_with_dyes=§r§fМешочек с красителями §b[Rare]
 
@@ -1169,12 +948,6 @@ tile.arx:dirt_with_rocks.name=Каменистая земля §7[Common]
 tile.arx:gravel_slab.name=Плита из гравия §7[Common]
 tile.arx:grass_slab.name=Травяная плита §7[Common]
 tile.arx:dirt_slab.name=Земляная плита §7[Common]
-
-tile.arx:breaker_of_modified_moving_t1.name=Запретитель магии измененного передвижения (дальность 8м) §b[Rare]
-tile.arx:breaker_of_modified_moving_t2.name=Запретитель магии измененного передвижения (дальность 16м) §e[Legendary]
-tile.arx:breaker_of_modified_moving_t3_.name=Запретитель магии измененного передвижения (дальность 32м) §c[Mythical+]
-
-item.arx:universal_radio_key=§r§fУниверсальный радиоключ §e[Legendary]
 
 item.arx:military_chip_blueprint=§r§fЧертёж военного чипа для универсального радиоключа §e[Legendary]
 
@@ -1220,12 +993,6 @@ item.arx:umbrella_golden_silk=§r§fЗолотошёлковый зонтик §
 item.arx:umbrella_small_silk=§r§fУсечённый зонтик §a[Uncommon]\n§7§oЧтобы закрывать себя и друзей от дождя
 item.arx:umbrella_skin=§r§fКожаный зонтик §b[Rare]\n§7§oЧтобы закрывать себя и друзей от дождя
 item.arx:umbrella_silk=§r§fШёлковый зонтик §a[Uncommon]\n§7§oЧтобы закрывать себя и друзей от дождя
-
-
-item.arx:nagnium=§r§fНагниум §e[Legendary]\n§7§oИзмельчённый в ступке нагинит
-item.arx:tironium=§r§fТирониум §c[Mythical+]\n§7§oИзмельчённый в ступке малафиотиронит
-item.arx:forium=§r§fФориум §c[Mythical]\n§7§oИзмельчённый в ступке форфакорит
-item.arx:plumbium=§r§fСвинцовиум §b[Rare]\n§7§oИзмельчённый в ступке свинец
 
 
 item.arx:archilight=§r§fАрхисвет §c[Mythical]\n§eЯркость 100%\n§7§oЭкипируется в слот амулета

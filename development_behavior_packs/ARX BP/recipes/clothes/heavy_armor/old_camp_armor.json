@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:old_camp_armor"
+      "identifier": "arx:old_camp_armor"
     },
-
-    
-    "tags": [ "heavy_armor_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "A A",
       "#B#",
@@ -14,17 +14,22 @@
     ],
     "key": {
       "#": {
-        "item": "arx:dorionite_protective_plate"
+        "item": "arx:dorionite_ingot"
       },
       "A": {
-        "item": "arx:riolik_protective_plate"
+        "item": "minecraft:iron_ingot"
       },
       "B": {
-        "item": "arx:steel_protective_plate"
+        "item": "arx:steel_ingot"
       }
     },
     "result": {
       "item": "arx:old_camp_armor"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:dorionite_ingot"
+      }
+    ]
   }
 }

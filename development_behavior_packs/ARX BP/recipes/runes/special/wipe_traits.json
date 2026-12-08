@@ -14,13 +14,13 @@
     ],
     "key": {
       "#": {
-        "item": "arx:durasteel_ingot"
+        "item": "arx:aluminum_ingot"
       },
       "A": {
-        "item": "arx:riolik_ingot"
+        "item": "arx:steel_ingot"
       },
       "D": {
-        "item": "arx:scientific_book"
+        "item": "minecraft:book"
       }
     },
     "result": {

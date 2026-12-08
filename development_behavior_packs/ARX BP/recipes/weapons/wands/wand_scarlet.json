@@ -20,7 +20,7 @@
         "item": "minecraft:crimson_planks"
       },
       "Z": {
-        "item": "arx:netherite_billet"
+        "item": "minecraft:netherite_ingot"
       }
     },
     "result": {

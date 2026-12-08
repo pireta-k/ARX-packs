@@ -48,18 +48,8 @@ function endBattleWithViciousDemon() {
     }
 }
 
-// Закрываем/открываем ворота
-function door(action) {
-    if (action === 'close') {
-        world.getDimension('minecraft:overworld').runCommand('fill -2239 25 1843 -2239 26 1843 arx:bronze_block')
-        world.getDimension('minecraft:overworld').runCommand('fill -2252 25 1855 -2252 27 1853 arx:bronze_block')
-    }
-    else if (action === 'open') {
-        world.getDimension('minecraft:overworld').runCommand('fill -2239 25 1843 -2239 26 1843 air')
-        if (world.getDynamicProperty('vicious_demon:hasEverDefeated') === true) {
-            world.getDimension('minecraft:overworld').runCommand('fill -2252 25 1855 -2252 27 1853 air')
-        }
-    }
+function door() {
+
 }
 
 // Тикаем и анализируем что происходит (10 tps)

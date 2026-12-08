@@ -20,7 +20,7 @@
         "item": "minecraft:planks:1"
       },
       "Z": {
-        "item": "arx:netherite_billet"
+        "item": "minecraft:netherite_ingot"
       }
     },
     "result": {

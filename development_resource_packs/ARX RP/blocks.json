@@ -85,30 +85,12 @@
 		"sound": "stone"
 	},
 
-	"arx:plumbum_deep_ore": {
-		"textures": "arx_plumbum_deep_ore",
-		"sound": "deepslate"
-	},
-	"arx:plumbum_stone_ore": {
-		"textures": "arx_plumbum_stone_ore",
-		"sound": "stone"
-	},
-
 	"arx:salt_deep_ore": {
 		"textures": "arx_salt_deep_ore",
 		"sound": "deepslate"
 	},
 	"arx:salt_stone_ore": {
 		"textures": "arx_salt_stone_ore",
-		"sound": "stone"
-	},
-
-	"arx:tin_deep_ore": {
-		"textures": "arx_tin_deep_ore",
-		"sound": "deepslate"
-	},
-	"arx:tin_stone_ore": {
-		"textures": "arx_tin_stone_ore",
 		"sound": "stone"
 	},
 
@@ -248,36 +230,8 @@
 	},
 
 
-	"arx:riolik_block": {
-		"textures": "arx_riolik_block",
-		"sound": "netherite"
-	},
 	"arx:aluminum_block": {
 		"textures": "arx_aluminum_block",
-		"sound": "netherite"
-	},
-	"arx:plumbum_block": {
-		"textures": "arx_plumbum_block",
-		"sound": "netherite"
-	},
-	"arx:tin_block": {
-		"textures": "arx_tin_block",
-		"sound": "netherite"
-	},
-	"arx:bronze_block": {
-		"textures": "arx_bronze_block",
-		"sound": "netherite"
-	},
-	"arx:cast_iron_block": {
-		"textures": "arx_cast_iron_block",
-		"sound": "netherite"
-	},
-	"arx:duraluminum_block": {
-		"textures": "arx_duraluminum_block",
-		"sound": "netherite"
-	},
-	"arx:durasteel_block": {
-		"textures": "arx_durasteel_block",
 		"sound": "netherite"
 	},
 	"arx:steel_block": {

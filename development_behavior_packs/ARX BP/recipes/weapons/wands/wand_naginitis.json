@@ -14,10 +14,10 @@
     ],
     "key": {
       "E": {
-        "item": "arx:plumbum_ingot"
+        "item": "minecraft:iron_ingot"
       },
       "D": {
-        "item": "arx:naginitis_billet"
+        "item": "arx:naginitis_ingot"
       },
       "A": {
         "item": "minecraft:feather"

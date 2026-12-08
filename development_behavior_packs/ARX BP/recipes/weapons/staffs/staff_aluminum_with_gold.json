@@ -1,0 +1,30 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+    "identifier": "arx:staff_aluminum_with_gold"
+    },
+
+    
+    "tags": [ "weapons_assembly_crafting_table" ],
+    "pattern": [
+      " CB",
+      " AC",
+      "A  "
+    ],
+    "key": {
+      "A": {
+        "item": "arx:aluminum_ingot"
+      },
+      "B": {
+        "item": "arx:zircon_gem"
+      },
+      "C": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "result": {
+      "item": "arx:staff_aluminum_with_gold"
+    }
+  }
+}

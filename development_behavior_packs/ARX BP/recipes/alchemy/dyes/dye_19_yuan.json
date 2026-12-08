@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:dye_19_yuan"
+      "identifier": "arx:dye_19_yuan"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "#"
     ],
@@ -17,6 +17,11 @@
     },
     "result": {
       "item": "minecraft:dye:19"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:yuan"
+      }
+    ]
   }
 }

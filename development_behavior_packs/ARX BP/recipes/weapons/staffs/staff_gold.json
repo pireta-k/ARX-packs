@@ -14,7 +14,7 @@
     ],
     "key": {
       "A": {
-        "item": "arx:gold_billet"
+        "item": "minecraft:gold_ingot"
       },
       "S": {
         "item": "minecraft:feather"

@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:grim_stonebricks"
+      "identifier": "arx:grim_stonebricks"
     },
-
-    
-    "tags": [ "alchemy_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "###",
       "#A#"
@@ -22,6 +22,11 @@
     "result": {
       "item": "arx:grim_stonebricks",
       "count": 5
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:essence_of_vicious_demon"
+      }
+    ]
   }
 }

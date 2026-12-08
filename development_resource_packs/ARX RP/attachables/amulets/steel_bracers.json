@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "arx:steel_bracers",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "animations": {
+        "correct_sleeves": "animation.player.correct_sleeves"
+      },
+      "textures": {
+        "default": "textures/entity/amulets/steel_bracers",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.steel_bracers"
+      },
+      "scripts": {
+        "animate": [
+          "correct_sleeves"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
+    }
+  }
+}

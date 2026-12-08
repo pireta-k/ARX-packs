@@ -20,7 +20,7 @@
         "item": "minecraft:iron_ingot"
       },
       "B": {
-        "item": "arx:bronze_ingot"
+        "item": "minecraft:gold_ingot"
       }
     },
     "result": {

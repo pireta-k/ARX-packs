@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:blindness_bandage"
+      "identifier": "arx:blindness_bandage"
     },
-
-    
-    "tags": [ "clothes_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "#A"
     ],
@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "arx:blindness_bandage"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:silk"
+      }
+    ]
   }
 }

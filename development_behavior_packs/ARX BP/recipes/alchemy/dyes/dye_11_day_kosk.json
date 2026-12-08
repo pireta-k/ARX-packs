@@ -1,5 +1,5 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
     "identifier": "arx:dye_11_day_kosk"
@@ -17,6 +17,11 @@
     },
     "result": {
       "item": "minecraft:dye:11"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:day_kosk"
+      }
+    ]
   }
 }

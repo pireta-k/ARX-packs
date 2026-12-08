@@ -1,18 +1,18 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:belt_bag"
+      "identifier": "arx:belt_bag"
     },
-
-    
-    "tags": [ "clothes_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "A#A"
     ],
     "key": {
       "#": {
-        "item": "arx:exquisite_leather"
+        "item": "minecraft:leather"
       },
       "A": {
         "item": "minecraft:string"
@@ -20,6 +20,11 @@
     },
     "result": {
       "item": "arx:belt_bag"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:leather"
+      }
+    ]
   }
 }

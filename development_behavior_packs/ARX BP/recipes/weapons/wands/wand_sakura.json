@@ -20,7 +20,7 @@
         "item": "minecraft:cherry_planks"
       },
       "Z": {
-        "item": "arx:gold_billet"
+        "item": "minecraft:gold_ingot"
       }
     },
     "result": {

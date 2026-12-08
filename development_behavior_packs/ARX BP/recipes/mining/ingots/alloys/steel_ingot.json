@@ -6,7 +6,7 @@
     },
 
     "priority": -1,
-    "tags": [ "forge_crafting_table" ],
+    "tags": [ "crafting_table" ],
     "pattern": [
       "# #",
       " # ",
@@ -14,7 +14,7 @@
     ],
     "key": {
       "#": {
-        "item": "arx:cast_iron_ingot"
+        "item": "minecraft:iron_ingot"
       },
       "A": {
         "item": "minecraft:coal"

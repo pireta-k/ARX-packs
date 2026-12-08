@@ -45,7 +45,6 @@ export const ruLocalization = {
     'magic.archilight.extended': '§aДействие архисвета продлено',
     'magic.archilight.gained': '§aВы получаете архисвет!',
     'magic.dash.too_heavy': '§cЭто заклинание невозможно использовать, если ваша загруженность превышает 7 единиц.',
-    'magic.modified_moving.blocked': '§cЧто-то блокирует ваше заклинание',
     'magic.dispel_magic.no_magic_on_self': '§6На мне нет магии, которую можно рассеять',
     'magic.dispel_effects.no_effects_on_self': '§6На мне нет эффектов, которые можно рассеять',
     'magic.thirst_multichannel_staff': "Вы держите §aмногоканальный посох§f! Чтобы выбрать канал магии, присядьте и поворачивайте камерой вверх-вниз. Чтобы зафиксировать выбранный канал, встанье.",

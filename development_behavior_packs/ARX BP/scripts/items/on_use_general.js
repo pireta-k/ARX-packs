@@ -235,17 +235,6 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             }
             break
 
-        case "arx:scientific_book":
-            if (manageCD(player)) {
-                player.runCommand("function books/scientific_book")
-            }
-            break
-        case "arx:scientific_book_unused":
-            if (manageCD(player)) {
-                player.runCommand("function books/scientific_book_unused")
-            }
-            break
-
         // Полотенце
         case "arx:towel":
             if (manageCD(player, false)) {
@@ -478,27 +467,6 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             infoScreen(player)
             break
 
-        // Хай-тек
-        case "arx:universal_radio_key":
-            player.runCommand("function high_tec/urk/router")
-            break
-
-        // Прочее
-        case "arx:action_break_arm":
-            if (manageCD(player)) {
-                player.runCommand("function actions/beat_prisoner/action_break_arm")
-            }
-            break
-        case "arx:action_break_leg":
-            if (manageCD(player)) {
-                player.runCommand("function actions/beat_prisoner/action_break_leg")
-            }
-            break
-        case "arx:action_stab":
-            if (manageCD(player)) {
-                player.runCommand("function actions/beat_prisoner/action_stab")
-            }
-            break
 
         case "arx:wipe_traits":
             clearTraits(player, true)

@@ -59,20 +59,6 @@
         },
         {
           "type": "item",
-          "name": "arx:fox_mask",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "set_damage",
-              "damage": {
-                "min": 0,
-                "max": 0.90
-              }
-            }
-          ]
-        },
-        {
-          "type": "item",
           "name": "minecraft:dye",
           "weight": 5,
           "functions": [

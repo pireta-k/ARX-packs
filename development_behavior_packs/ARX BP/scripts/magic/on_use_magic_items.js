@@ -68,9 +68,8 @@ world.afterEvents.itemUse.subscribe((event) => { // Обнаружаем юза�
 export function cipherRuneSequence(player, runeName, runeTags) {
 
     // Определяем каналы
-    let channel = undefined
-    if (runeTags?.includes('plumbum_rune')) { channel = 4 }
-    else if (runeTags?.includes('naginitis_rune')) { channel = 6 }
+    let channel
+    if (runeTags?.includes('naginitis_rune')) { channel = 6 }
     else if (runeTags?.includes('special_rune')) { channel = 10 }
     else if (runeTags?.includes('malafiotironite_rune')) { channel = 8 }
     else if (runeTags?.includes('amul_hypersynergy')) { channel = 4 }

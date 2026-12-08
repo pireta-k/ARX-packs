@@ -14,13 +14,13 @@
     ],
     "key": {
       "A": {
-        "item": "arx:durasteel_billet"
+        "item": "arx:steel_ingot"
       },
       "S": {
         "item": "arx:ruby_gem"
       },
       "W": {
-        "item": "arx:riolik_protective_plate"
+        "item": "arx:steel_ingot"
       }
     },
     "result": {

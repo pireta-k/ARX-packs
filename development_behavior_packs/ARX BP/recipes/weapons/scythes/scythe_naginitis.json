@@ -14,10 +14,10 @@
     ],
     "key": {
       "#": {
-        "item": "arx:naginitis_billet"
+        "item": "arx:naginitis_ingot"
       },
       "A": {
-        "item": "arx:duraluminum_ingot"
+        "item": "arx:steel_ingot"
       }
     },
     "result": {

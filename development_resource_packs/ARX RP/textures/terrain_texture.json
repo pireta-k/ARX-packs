@@ -19,9 +19,6 @@
 		"arx_chair": {
 			"textures": "textures/blocks/furniture/chair"
 		},
-		"arx_divine_altar": {
-			"textures": "textures/blocks/furniture/divine_altar"
-		},
 		"arx_chess_board": {
 			"textures": "textures/blocks/furniture/chess_board"
 		},
@@ -283,23 +280,11 @@
 		"arx_naginitis_stone_ore": {
 			"textures": "textures/blocks/mining/ores/naginitis_stone_ore"
 		},
-		"arx_plumbum_deep_ore": {
-			"textures": "textures/blocks/mining/ores/plumbum_deep_ore"
-		},
-		"arx_plumbum_stone_ore": {
-			"textures": "textures/blocks/mining/ores/plumbum_stone_ore"
-		},
 		"arx_salt_deep_ore": {
 			"textures": "textures/blocks/mining/ores/salt_deep_ore"
 		},
 		"arx_salt_stone_ore": {
 			"textures": "textures/blocks/mining/ores/salt_stone_ore"
-		},
-		"arx_tin_deep_ore": {
-			"textures": "textures/blocks/mining/ores/tin_deep_ore"
-		},
-		"arx_tin_stone_ore": {
-			"textures": "textures/blocks/mining/ores/tin_stone_ore"
 		},
 		"arx_toliriite_nether_ore": {
 			"textures": "textures/blocks/mining/ores/toliriite_nether_ore"
@@ -449,16 +434,6 @@
 		"arx_wooden_obstruction": {
 			"textures": "textures/blocks/defence/wooden_obstruction"
 		},
-
-		"arx_breaker_of_modified_moving_t1": {
-			"textures": "textures/blocks/defence/breakers_of_modified_moving/breaker_of_modified_moving_t1"
-		},
-		"arx_breaker_of_modified_moving_t2": {
-			"textures": "textures/blocks/defence/breakers_of_modified_moving/breaker_of_modified_moving_t2"
-		},
-		"arx_breaker_of_modified_moving_t3": {
-			"textures": "textures/blocks/defence/breakers_of_modified_moving/breaker_of_modified_moving_t3"
-		},
 		
 		"arx_iron_trap": {
 			"textures": "textures/blocks/defence/iron_trap"
@@ -511,29 +486,8 @@
 			"textures": "textures/blocks/furniture/2.0.1/wooden_cup"
 		},
 
-		"arx_riolik_block": {
-			"textures": "textures/blocks/mining/metal_blocks/riolik_block"
-		},
 		"arx_aluminum_block": {
 			"textures": "textures/blocks/mining/metal_blocks/aluminum_block"
-		},
-		"arx_plumbum_block": {
-			"textures": "textures/blocks/mining/metal_blocks/plumbum_block"
-		},
-		"arx_tin_block": {
-			"textures": "textures/blocks/mining/metal_blocks/tin_block"
-		},
-		"arx_bronze_block": {
-			"textures": "textures/blocks/mining/metal_blocks/bronze_block"
-		},
-		"arx_cast_iron_block": {
-			"textures": "textures/blocks/mining/metal_blocks/cast_iron_block"
-		},
-		"arx_duraluminum_block": {
-			"textures": "textures/blocks/mining/metal_blocks/duraluminum_block"
-		},
-		"arx_durasteel_block": {
-			"textures": "textures/blocks/mining/metal_blocks/durasteel_block"
 		},
 		"arx_steel_block": {
 			"textures": "textures/blocks/mining/metal_blocks/steel_block"

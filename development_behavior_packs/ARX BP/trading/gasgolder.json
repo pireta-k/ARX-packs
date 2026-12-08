@@ -223,12 +223,6 @@
                 {
                   "choice": [
                     {
-                      "item": "arx:steampunk_glasses:150"
-                    },
-                    {
-                      "item": "arx:steampunk_pants:150"
-                    },
-                    {
                       "item": "arx:ring_gold_aquamarine:30",
                       "functions": [
                         {

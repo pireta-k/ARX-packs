@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:cigarette_fiolix"
+      "identifier": "arx:cigarette_fiolix"
     },
-
-    
-    "tags": [ "alchemy_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " # ",
       "XXX"
@@ -19,8 +19,14 @@
         "item": "minecraft:paper"
       }
     },
-    "result": [
-      {"item": "arx:cigarette_fiolix", "count": 3}
+    "result": {
+      "item": "arx:cigarette_fiolix",
+      "count": 3
+    },
+    "unlock": [
+      {
+        "item": "arx:fioletic_dose"
+      }
     ]
   }
 }

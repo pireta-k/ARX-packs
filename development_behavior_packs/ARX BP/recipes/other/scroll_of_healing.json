@@ -20,7 +20,7 @@
         "item": "minecraft:iron_ingot"
       },
       "C": {
-        "item": "arx:plumbum_ingot"
+        "item": "minecraft:copper_ingot"
       }
     },
     "result": {

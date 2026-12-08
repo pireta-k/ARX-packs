@@ -35,11 +35,6 @@
         },
         {
           "type": "item",
-          "name": "arx:scientific_book",
-          "weight": 80
-        },
-        {
-          "type": "item",
           "name": "arx:book_case_a",
           "weight": 40
         },

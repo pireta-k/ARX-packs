@@ -1,5 +1,5 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
     "identifier": "arx:dye_13_fioletic"
@@ -17,6 +17,11 @@
     },
     "result": {
       "item": "minecraft:dye:13"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:fioletic"
+      }
+    ]
   }
 }

@@ -44,9 +44,6 @@
                       "item": "arx:myterious_eye"
                     },
                     {
-                      "item": "arx:breaker_of_modified_moving_t1"
-                    },
-                    {
                       "item": "arx:big_storybook"
                     }
                   ]
@@ -211,9 +208,6 @@
                 {
                   "choice": [
                     {
-                      "item": "arx:breaker_of_modified_moving_t2"
-                    },
-                    {
                       "item": "arx:rune_rattum"
                     },
                     {
@@ -246,9 +240,6 @@
               "gives": [
                 {
                   "choice": [
-                    {
-                      "item": "arx:archmage_robe"
-                    },
                     {
                       "item": "arx:hu_tao_hat"
                     },
