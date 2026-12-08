@@ -344,9 +344,6 @@
                   "choice": [
                     {
                       "item": "arx:caryite_ingot"
-                    },
-                    {
-                      "item": "arx:forfactorite_ingot"
                     }
                   ]
                 }

@@ -5,15 +5,11 @@
             "identifier": "arx:ore_rare_lamenite_feature"
         },
         "count": 6,
-        "discard_chance_on_air_exposure": 0,
+        "discard_chance_on_air_exposure": 0.25,
         "replace_rules": [
             {
-                "places_block": "arx:lamenite_stone_ore",
-                "may_replace": ["minecraft:stone"]
-            },
-            {
-                "places_block": "arx:lamenite_deep_ore",
-                "may_replace": ["minecraft:deepslate"]
+                "places_block": "arx:lamenite_end_ore",
+                "may_replace": ["minecraft:end_stone"]
             }
         ]
     }

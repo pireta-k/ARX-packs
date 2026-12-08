@@ -9,17 +9,7 @@
 			"placement_pass": "before_underground_pass",
 			"minecraft:biome_filter": [
 				{
-					"any_of": [
-						{
-							"test": "has_biome_tag",
-							"operator": "==",
-							"value": "swamp"
-						},
-						{
-							"test": "has_biome_tag",
-							"operator": "==",
-							"value": "mangrove_swamp"
-						},
+					"all_of": [
 						{
 							"test": "has_biome_tag",
 							"operator": "==",

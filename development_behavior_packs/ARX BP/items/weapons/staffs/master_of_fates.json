@@ -9,7 +9,7 @@
             },
             "minecraft:damage": 5,
             "minecraft:durability": {
-                "max_durability": 2027
+                "max_durability": 1987
             },
             "minecraft:enchantable": {
                 "slot": "sword",

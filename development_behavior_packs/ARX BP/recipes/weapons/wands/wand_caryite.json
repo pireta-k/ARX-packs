@@ -2,7 +2,7 @@
   "format_version": "1.12",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:wand_forfacorite"
+    "identifier": "arx:wand_caryite"
     },
 
     
@@ -17,14 +17,14 @@
         "item": "minecraft:planks"
       },
       "D": {
-        "item": "arx:forfactorite_billet"
+        "item": "arx:caryite_ingot"
       },
       "A": {
         "item": "minecraft:feather"
       }
     },
     "result": {
-      "item": "arx:wand_forfacorite"
+      "item": "arx:wand_caryite"
     }
   }
 }

@@ -9,13 +9,13 @@
             },
             "minecraft:damage": 1,
             "minecraft:durability": {
-                "max_durability": 1638
+                "max_durability": 1528
             },
             "minecraft:enchantable": {
                 "slot": "sword",
                 "value": 15
             },
-            "minecraft:icon": "arx:wand_forfacorite",
+            "minecraft:icon": "arx:wand_caryite",
             "minecraft:max_stack_size": 1,
             "minecraft:tags": {
                 "tags": [
@@ -27,7 +27,7 @@
             }
         },
         "description": {
-            "identifier": "arx:wand_forfacorite",
+            "identifier": "arx:wand_caryite",
             "menu_category": {
                 "category": "equipment",
                 "group": "itemGroup.name.sword"

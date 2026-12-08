@@ -152,12 +152,6 @@
         "arx:dorionite_protective_plate": {
             "textures": "textures/items/blacksmith/dorionite_protective_plate.png"
         },
-        "arx:draphorite_billet": {
-            "textures": "textures/items/blacksmith/draphorite_billet.png"
-        },
-        "arx:draphorite_protective_plate": {
-            "textures": "textures/items/blacksmith/draphorite_protective_plate.png"
-        },
         "arx:duraluminum_billet": {
             "textures": "textures/items/blacksmith/duraluminum_billet.png"
         },
@@ -169,12 +163,6 @@
         },
         "arx:durasteel_protective_plate": {
             "textures": "textures/items/blacksmith/durasteel_protective_plate.png"
-        },
-        "arx:forfactorite_billet": {
-            "textures": "textures/items/blacksmith/forfactorite_billet.png"
-        },
-        "arx:forfactorite_protective_plate": {
-            "textures": "textures/items/blacksmith/forfactorite_protective_plate.png"
         },
         "arx:gold_billet": {
             "textures": "textures/items/blacksmith/gold_billet.png"
@@ -298,9 +286,6 @@
         },
         "arx:small_stone": {
             "textures": "textures/items/crafting/small_stone.png"
-        },
-        "arx:sphere_of_power": {
-            "textures": "textures/items/crafting/sphere_of_power.png"
         },
         "arx:hole_coin": {
             "textures": "textures/items/economy/hole_coin.png"
@@ -977,14 +962,14 @@
         "arx:god_wand": {
             "textures": "textures/items/weapons/wands/god_wand.png"
         },
+        "arx:wand_caryite": {
+            "textures": "textures/items/weapons/wands/wand_caryite.png"
+        },
         "arx:wand_duo": {
             "textures": "textures/items/weapons/wands/wand_duo.png"
         },
         "arx:wand_flame": {
             "textures": "textures/items/weapons/wands/wand_flame.png"
-        },
-        "arx:wand_forfacorite": {
-            "textures": "textures/items/weapons/wands/wand_forfacorite.png"
         },
         "arx:wand_iron": {
             "textures": "textures/items/weapons/wands/wand_iron.png"
@@ -1081,12 +1066,6 @@
         },
         "arx:dorionite_ingot": {
             "textures": "textures/items/mining/ingots/dorionite_ingot.png"
-        },
-        "arx:draphorite_ingot": {
-            "textures": "textures/items/mining/ingots/draphorite_ingot.png"
-        },
-        "arx:forfactorite_ingot": {
-            "textures": "textures/items/mining/ingots/forfactorite_ingot.png"
         },
         "arx:lamenite_ingot": {
             "textures": "textures/items/mining/ingots/lamenite_ingot.png"

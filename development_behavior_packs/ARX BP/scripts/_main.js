@@ -1134,7 +1134,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
 
                 case 'save':
                     p.sDP('ftpSaved', { location: p.location, dimensionId: p.dimension.id })
-                    p.sendMessage('Location is saved')
+                    p.sendMessage('Location saved')
                     break
 
                 case 'load':
@@ -1144,7 +1144,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
                             p.teleport(saved.location, { dimension: world.getDimension(saved.dimensionId) })
                         })
                     } else {
-                        p.sendMessage('§cNo location is saved')
+                        p.sendMessage('§cNo location saved')
                     }
                     break
             }

@@ -274,12 +274,6 @@
 		"arx_dorionite_stone_ore": {
 			"textures": "textures/blocks/mining/ores/dorionite_stone_ore"
 		},
-		"arx_forfactorite_deep_ore": {
-			"textures": "textures/blocks/mining/ores/forfactorite_deep_ore"
-		},
-		"arx_forfactorite_stone_ore": {
-			"textures": "textures/blocks/mining/ores/forfactorite_stone_ore"
-		},
 		"arx_malafiotironite_nether_ore": {
 			"textures": "textures/blocks/mining/ores/malafiotironite_nether_ore"
 		},
@@ -402,6 +396,10 @@
 		},
 		"arx_damaged_ancient_electronics_stone_ore": {
 			"textures": "textures/blocks/mining/ores/damaged_ancient_electronics_stone_ore"
+		},
+
+		"arx_lamenite_end_ore": {
+			"textures": "textures/blocks/mining/ores/lamenite_end_ore"
 		},
 
 
@@ -552,14 +550,8 @@
 		"arx_dorionite_block": {
 			"textures": "textures/blocks/mining/metal_blocks/dorionite_block"
 		},
-		"arx_draphorite_block": {
-			"textures": "textures/blocks/mining/metal_blocks/draphorite_block"
-		},
 		"arx_altaite_block": {
 			"textures": "textures/blocks/mining/metal_blocks/altaite_block"
-		},
-		"arx_forfacorite_block": {
-			"textures": "textures/blocks/mining/metal_blocks/forfacorite_block"
 		},
 		"arx_lamenite_block": {
 			"textures": "textures/blocks/mining/metal_blocks/lamenite_block"

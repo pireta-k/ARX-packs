@@ -2,12 +2,12 @@
     "format_version": "1.10.0",
     "minecraft:attachable": {
         "description": {
-            "identifier": "arx:wand_forfacorite",
+            "identifier": "arx:wand_caryite",
             "materials": {
                 "default": "entity"
             },
             "textures": {
-                "default": "textures/items/weapons/wands/wand_forfacorite"
+                "default": "textures/items/weapons/wands/wand_caryite"
             },
             "geometry": {
                 "default": "geometry.16px_weapon_mesh"

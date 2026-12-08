@@ -4,39 +4,54 @@
     "type": "split",
     "children": [
       {
-        "id": "8809d67628e17366",
-        "type": "tabs",
+        "id": "5b1dc44714e09ce9",
+        "type": "split",
         "children": [
           {
-            "id": "320c3bb69e289173",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Blocks/❤️ Crucial.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "❤️ Crucial"
-            }
+            "id": "8809d67628e17366",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "320c3bb69e289173",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Details/Materials.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Materials"
+                }
+              }
+            ]
           },
           {
-            "id": "d59ba551b6f1f749",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Blocks/💛 Moderate.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "💛 Moderate"
-            }
+            "id": "40b405c134ced8ca",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "d59ba551b6f1f749",
+                "type": "leaf",
+                "state": {
+                  "type": "canvas",
+                  "state": {
+                    "file": "Material rarities.canvas",
+                    "viewState": {
+                      "x": 1413.5339683878942,
+                      "y": 191.23965581456036,
+                      "zoom": -0.6666666666666667
+                    }
+                  },
+                  "icon": "lucide-layout-dashboard",
+                  "title": "Material rarities"
+                }
+              }
+            ]
           }
         ],
-        "currentTab": 1
+        "direction": "horizontal"
       }
     ],
     "direction": "vertical"
@@ -200,17 +215,22 @@
       "bases:Create new base": false
     }
   },
-  "active": "d59ba551b6f1f749",
+  "active": "320c3bb69e289173",
   "lastOpenFiles": [
+    "Material rarities.canvas",
+    "Details/Materials.md",
+    "Blocks/❤️ Crucial.md",
+    "Arx Ultima 1.x stable release planning.md",
+    "Blocks/💛 Moderate.md",
     "Blocks/💚 Done.md",
     "Blocks/💙 Optional.md",
-    "Blocks/❤️ Crucial.md",
+    "Details/Доработать зарытое сокровище.md",
+    "metals/alloys.md",
+    "metals",
     "Details/Баг опции камеры.md",
     "2026-11-16.md",
-    "Blocks/💛 Moderate.md",
     "Details/Система управления сущностями.md",
     "Details/Иногда при смерти в шахтах, игрок возрождается на поверхности.md",
-    "Arx Ultima 1.x stable release planning.md",
     "Details/Убрать меч для харакири.md",
     "Details/Полностью переделать нокаут через перехват урона.md",
     "Details/Лут рун.md",
@@ -223,11 +243,7 @@
     "Details/Добавить больше эмбиэнт-партиклов.md",
     "Details/Механика ветра.md",
     "Details/Пофиксить анимацию размера груди.md",
-    "Details/Доработать зарытое сокровище.md",
     "Blocks",
-    "Details/Вылет при взаимодействии с другим игроком.md",
-    "Details/Сделать траву более разообразной.md",
-    "Details/Переделать крафт шахмат.md",
-    "Details/Доделать механику опыта оружия.md"
+    "Details/Вылет при взаимодействии с другим игроком.md"
   ]
 }

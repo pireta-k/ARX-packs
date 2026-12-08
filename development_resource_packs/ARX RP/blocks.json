@@ -71,15 +71,6 @@
 		"sound": "sand"
 	},
 
-	"arx:forfactorite_deep_ore": {
-		"textures": "arx_forfactorite_deep_ore",
-		"sound": "deepslate"
-	},
-	"arx:forfactorite_stone_ore": {
-		"textures": "arx_forfactorite_stone_ore",
-		"sound": "stone"
-	},
-
 	"arx:malafiotironite_nether_ore": {
 		"textures": "arx_malafiotironite_nether_ore",
 		"sound": "netherrack"
@@ -127,23 +118,6 @@
 	},
 
 	
-
-	"arx:lamenite_stone_ore": {
-		"textures": "stone",
-		"sound": "stone"
-	},
-	"arx:lamenite_deep_ore": {
-		"isotropic" : {
-			"down" : true,
-			"up" : true
-		 },
-		 "sound" : "deepslate",
-		 "textures" : {
-			"down" : "deepslate_top",
-			"side" : "deepslate",
-			"up" : "deepslate_top"
-		 }
-	},
 	"arx:aquamarine_stone_ore": {
 		"textures": "arx_aquamarine_stone_ore",
 		"sound": "stone"
@@ -268,6 +242,11 @@
 		"sound": "stone"
 	},
 
+	"arx:lamenite_end_ore": {
+		"textures": "arx_lamenite_end_ore",
+		"sound": "stone"
+	},
+
 
 	"arx:riolik_block": {
 		"textures": "arx_riolik_block",
@@ -321,16 +300,8 @@
 		"textures": "arx_dorionite_block",
 		"sound": "netherite"
 	},
-	"arx:draphorite_block": {
-		"textures": "arx_draphorite_block",
-		"sound": "netherite"
-	},
 	"arx:altaite_block": {
 		"textures": "arx_altaite_block",
-		"sound": "netherite"
-	},
-	"arx:forfacorite_block": {
-		"textures": "arx_forfacorite_block",
 		"sound": "netherite"
 	},
 	"arx:lamenite_block": {

@@ -5,10 +5,11 @@
             "minecraft:destructible_by_mining": {
                 "seconds_to_destroy": 1.5
             },
+            "minecraft:loot": "loot_tables/blocks/ores/lamenit_ore.json",
             "tag:stone": {}
         },
         "description": {
-            "identifier": "arx:forfactorite_deep_ore",
+            "identifier": "arx:lamenite_end_ore",
             "menu_category": {
                 "category": "nature",
                 "group": "itemGroup.name.ore"

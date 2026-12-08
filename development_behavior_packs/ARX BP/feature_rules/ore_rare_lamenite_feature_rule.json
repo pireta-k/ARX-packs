@@ -6,12 +6,21 @@
 			"places_feature": "arx:ore_rare_lamenite_feature"
 		},
 		"conditions": {
-			"placement_pass": "before_underground_pass"
+			"placement_pass": "before_underground_pass",
+			"minecraft:biome_filter": {
+				"all_of": [
+					{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "the_end"
+						}
+				]
+			}
 		},
 		"distribution": {
 			"scatter_chance": {
 				"numerator": 1,
-				"denominator": 10
+				"denominator": 25
 			},
 			"iterations": 1,
 			"x": {
