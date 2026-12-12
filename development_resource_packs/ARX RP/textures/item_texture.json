@@ -161,17 +161,11 @@
         "arx:small_stone": {
             "textures": "textures/items/crafting/small_stone.png"
         },
-        "arx:hole_coin": {
-            "textures": "textures/items/economy/hole_coin.png"
-        },
         "arx:rat_coin": {
             "textures": "textures/items/economy/rat_coin.png"
         },
         "arx:rat_coin_gold": {
             "textures": "textures/items/economy/rat_coin_gold.png"
-        },
-        "arx:simple_coin": {
-            "textures": "textures/items/economy/simple_coin.png"
         },
         "arx:apple_pie": {
             "textures": "textures/items/food/apple_pie.png"
@@ -701,23 +695,20 @@
         "arx:green_teasugaralt": {
             "textures": "textures/items/tea_update/green_teasugaralt.png"
         },
-        "arx:heavily_fried_tea_leaf": {
-            "textures": "textures/items/tea_update/heavily_fried_tea_leaf.png"
-        },
-        "arx:lightly_fried_tea_kidney": {
-            "textures": "textures/items/tea_update/lightly_fried_tea_kidney.png"
-        },
-        "arx:lightly_fried_tea_leaf": {
-            "textures": "textures/items/tea_update/lightly_fried_tea_leaf.png"
-        },
-        "arx:medium_fried_tea_leaf": {
-            "textures": "textures/items/tea_update/medium_fried_tea_leaf.png"
-        },
         "arx:tea_bud": {
             "textures": "textures/items/tea_update/tea_bud.png"
         },
-        "arx:tea_list": {
-            "textures": "textures/items/tea_update/tea_list.png"
+        "arx:tea_leaf": {
+            "textures": "textures/items/tea_update/tea_leaf.png"
+        },
+        "arx:tea_leaf_heavily_roasted": {
+            "textures": "textures/items/tea_update/tea_leaf_heavily_roasted.png"
+        },
+        "arx:tea_leaf_lightly_roasted": {
+            "textures": "textures/items/tea_update/tea_leaf_lightly_roasted.png"
+        },
+        "arx:tea_leaf_medium_roasted": {
+            "textures": "textures/items/tea_update/tea_leaf_medium_roasted.png"
         },
         "arx:tea_seeds": {
             "textures": "textures/items/tea_update/tea_seeds.png"
@@ -1025,14 +1016,14 @@
         "arx:demon_chain": {
             "textures": "textures/items/jewelry/amulets/demon_chain.png"
         },
-        "arx:steel_bracers": {
-            "textures": "textures/items/jewelry/amulets/steel_bracers.png"
-        },
         "arx:piranha_amulet": {
             "textures": "textures/items/jewelry/amulets/piranha_amulet.png"
         },
         "arx:shackles": {
             "textures": "textures/items/jewelry/amulets/shackles.png"
+        },
+        "arx:steel_bracers": {
+            "textures": "textures/items/jewelry/amulets/steel_bracers.png"
         },
         "arx:ringgems": {
             "textures": "textures/items/jewelry/rings/ringgems.png"

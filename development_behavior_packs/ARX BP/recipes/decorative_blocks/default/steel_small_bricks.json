@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:steel_small_bricks"
+      "identifier": "arx:steel_small_bricks"
     },
-
-    
-    "tags": [ "forge_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AAA",
       "AAA",
@@ -20,6 +20,11 @@
     "result": {
       "item": "arx:steel_small_bricks",
       "count": 2
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:steel_ingot"
+      }
+    ]
   }
 }

@@ -1,12 +1,13 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:steel_ingot"
+      "identifier": "arx:steel_ingot"
     },
-
     "priority": -1,
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "# #",
       " # ",
@@ -25,6 +26,11 @@
     },
     "result": {
       "item": "arx:steel_ingot"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ]
   }
 }

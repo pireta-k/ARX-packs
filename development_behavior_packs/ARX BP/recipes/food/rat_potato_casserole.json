@@ -1,33 +1,44 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:rat_potato_casserole"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "AAA",
-            "BCD",
-            "AAA"
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:potato"
-            },
-            "B": {
-                "item": "arx:rat_monster_meat"
-            },
-            "C": {
-                "item": "arx:cave_rat_meat"
-            },
-            "D": {
-                "item": "arx:small_rat_meat"
-            }
-        },
-        "result": {
-            "item": "arx:rat_potato_casserole"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:rat_potato_casserole"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA",
+      "BCD",
+      "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:potato"
+      },
+      "B": {
+        "item": "arx:rat_monster_meat"
+      },
+      "C": {
+        "item": "arx:cave_rat_meat"
+      },
+      "D": {
+        "item": "arx:small_rat_meat"
+      }
+    },
+    "result": {
+      "item": "arx:rat_potato_casserole"
+    },
+    "unlock": [
+      {
+        "item": "arx:rat_monster_meat"
+      },
+      {
+        "item": "arx:cave_rat_meat"
+      },
+      {
+        "item": "arx:small_rat_meat"
+      }
+    ]
+  }
 }

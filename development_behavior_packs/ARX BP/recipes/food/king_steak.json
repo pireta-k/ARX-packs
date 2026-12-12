@@ -1,33 +1,38 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:king_steak_a"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " B#",
-            "A#C",
-            "#  "
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:beef"
-            },
-            "A": {
-                "item": "arx:cheese"
-            },
-            "B": {
-                "item": "arx:sour_cream"
-            },
-            "C": {
-                "item": "arx:salt"
-            }
-        },
-        "result": {
-            "item": "arx:king_steak"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:king_steak_a"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " B#",
+      "A#C",
+      "#  "
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:beef"
+      },
+      "A": {
+        "item": "arx:cheese"
+      },
+      "B": {
+        "item": "arx:sour_cream"
+      },
+      "C": {
+        "item": "arx:salt"
+      }
+    },
+    "result": {
+      "item": "arx:king_steak"
+    },
+    "unlock": [
+      {
+        "item": "arx:cheese"
+      }
+    ]
+  }
 }

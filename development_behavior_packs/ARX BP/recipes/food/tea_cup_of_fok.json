@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:tea_cup_of_fok"
-        },
-        "tags": [
-            "tea_table"
-        ],
-        "pattern": [
-            "#",
-            "A"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:fok"
-            },
-            "A": {
-                "item": "arx:cup"
-            }
-        },
-        "result": {
-            "item": "arx:tea_cup_of_fok"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:tea_cup_of_fok"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#",
+      "A"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:fok"
+      },
+      "A": {
+        "item": "arx:cup"
+      }
+    },
+    "result": {
+      "item": "arx:tea_cup_of_fok"
+    },
+    "unlock": [
+      {
+        "item": "arx:fok"
+      }
+    ]
+  }
 }

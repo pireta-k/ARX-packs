@@ -1,30 +1,35 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:cake_contemplator"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "###",
-            "#B#",
-            " A "
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:spider_eye"
-            },
-            "A": {
-                "item": "minecraft:wheat"
-            },
-            "B": {
-                "item": "arx:caramel"
-            }
-        },
-        "result": {
-            "item": "arx:cake_contemplator"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:cake_contemplator"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "#B#",
+      " A "
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:spider_eye"
+      },
+      "A": {
+        "item": "minecraft:wheat"
+      },
+      "B": {
+        "item": "arx:caramel"
+      }
+    },
+    "result": {
+      "item": "arx:cake_contemplator"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:spider_eye"
+      }
+    ]
+  }
 }

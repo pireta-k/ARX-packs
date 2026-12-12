@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:grape_growing_kit"
+      "identifier": "arx:grape_growing_kit"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AB"
     ],
@@ -20,6 +20,11 @@
     },
     "result": {
       "item": "arx:grape_growing_kit"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:grape"
+      }
+    ]
   }
 }

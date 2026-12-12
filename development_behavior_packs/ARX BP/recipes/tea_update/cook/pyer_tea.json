@@ -11,7 +11,7 @@
 		],
 		"key": {
 			"C": "arx:cup",
-			"L": "arx:lightly_fried_tea_leaf",
+			"L": "arx:tea_leaf_lightly_roasted",
             "W": "minecraft:potion"
 		},
 		"result": [

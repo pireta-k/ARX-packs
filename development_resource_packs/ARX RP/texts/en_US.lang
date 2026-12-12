@@ -258,8 +258,6 @@ item.arx:pallas_assasin_clothing=§r§fОдеяние тёмного ассас�
 
 
 ## Coins
-item.arx:hole_coin=§r§fМонета с дыркой §b[Rare]
-item.arx:simple_coin=§r§fМонета §b[Rare]
 item.arx:rat_coin=§r§fКрынц §b[Rare]
 item.arx:rat_coin_gold=§r§fКрайнц §e[Legendary]
 
@@ -909,12 +907,12 @@ item.arx:black_tea_med=§r§fЧёрный чай с мёдом §a[Uncommon]
 
 item.arx:tea_seeds=§r§fЧайное семечко §7[Common]
 tile.arx:tea_corp.name=§r§fЧайный росток
-item.arx:tea_list=§r§fЧайный лист §a[Uncommon]\n§o§7Можно использовать на чайном столе
-item.arx:tea_bud=§r§fЧайная почка §a[Uncommon]\n§o§7Можно использовать на чайном столе
-item.arx:lightly_fried_tea_kidney=§r§fОбжаренная чайная почка §a[Uncommon]\n§o§7Можно использовать на чайном столе
-item.arx:lightly_fried_tea_leaf=§r§fОбжаренный чайный лист §a[Uncommon]\n§o§7Можно использовать на чайном столе
-item.arx:medium_fried_tea_leaf=§r§fПережаренный чайный лист §a[Uncommon]\n§o§7Можно использовать на чайном столе
-item.arx:heavily_fried_tea_leaf=§r§fСушённый чайный лист §a[Uncommon]\n§o§7Можно использовать на чайном столе
+item.arx:tea_leaf=§r§fЧайный лист §a[Uncommon]
+item.arx:tea_bud=§r§fЧайная почка §a[Uncommon]
+item.arx:lightly_fried_tea_kidney=§r§fОбжаренная чайная почка §a[Uncommon]
+item.arx:tea_leaf_lightly_roasted=§r§fЧайный лист слабой обжарки §a[Uncommon]
+item.arx:tea_leaf_medium_roasted=§r§fЧайный лист средней ображки §a[Uncommon]
+item.arx:tea_leaf_heavily_roasted=§r§fЧайный лист сильной обжарки §a[Uncommon]
 tile.arx:tea_decoration1.name=§r§fЧайный набор §7[Common]
 tile.arx:listochki.name=§r§fСушённые листья чая §a[Uncommon]
 

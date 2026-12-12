@@ -2,7 +2,7 @@
 	"format_version": "1.20.60",
 	"minecraft:recipe_furnace": {
 		"description": {
-			"identifier": "arx:medium_fried_tea_leaf"
+			"identifier": "arx:tea_leaf_medium_roasted"
 		},
 		"tags": [
 			"furnace",
@@ -10,9 +10,9 @@
 			"campfire",
 			"soul_campfire"
 		],
-		"input": "arx:lightly_fried_tea_leaf",
+		"input": "arx:tea_leaf_lightly_roasted",
 		"output": {
-			"item": "arx:medium_fried_tea_leaf",
+			"item": "arx:tea_leaf_medium_roasted",
 			"count": 1
 		}
 	}

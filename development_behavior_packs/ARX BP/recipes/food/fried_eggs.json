@@ -1,25 +1,30 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:fried_eggs"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "A#"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:egg"
-            },
-            "A": {
-                "item": "arx:salt"
-            }
-        },
-        "result": {
-            "item": "arx:fried_eggs"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:fried_eggs"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "A#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:egg"
+      },
+      "A": {
+        "item": "arx:salt"
+      }
+    },
+    "result": {
+      "item": "arx:fried_eggs"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:egg"
+      }
+    ]
+  }
 }

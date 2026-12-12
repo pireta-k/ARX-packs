@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:staff_wooden_ct"
+      "identifier": "arx:staff_wooden"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "  B",
       " A ",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:staff_wooden"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:small_stone"
+      }
+    ]
   }
 }

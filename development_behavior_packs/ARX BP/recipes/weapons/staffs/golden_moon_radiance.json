@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:golden_moon_radiance"
+      "identifier": "arx:golden_moon_radiance"
     },
-
-    
-    "tags": [ "weapons_assembly_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "BCW",
       "CBC",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:golden_moon_radiance"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:gold_feather"
+      }
+    ]
   }
 }

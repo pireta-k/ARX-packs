@@ -1,24 +1,29 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:cutlet"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "A"
-        ],
-        "key": {
-            "A": {
-                "item": "arx:forcemeat"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:cutlet"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:cutlet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "A"
+    ],
+    "key": {
+      "A": {
+        "item": "arx:forcemeat"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:cutlet"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:forcemeat"
+      }
+    ]
+  }
 }

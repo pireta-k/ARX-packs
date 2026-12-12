@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:demon_book"
+      "identifier": "arx:demon_book"
     },
-
-    
-    "tags": [ "rune_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "B B",
       " A ",
@@ -15,13 +15,18 @@
     "key": {
       "A": {
         "item": "minecraft:book"
-      }, 
+      },
       "B": {
         "item": "minecraft:redstone_block"
       }
     },
     "result": {
       "item": "arx:demon_book"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:redstone_block"
+      }
+    ]
   }
 }

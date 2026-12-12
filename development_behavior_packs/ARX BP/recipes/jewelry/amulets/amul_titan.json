@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:amul_titan"
+      "identifier": "arx:amul_titan"
     },
-
-    
-    "tags": [ "jewelry_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "I",
       "R",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:amul_titan"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:netherite_ingot"
+      }
+    ]
   }
 }

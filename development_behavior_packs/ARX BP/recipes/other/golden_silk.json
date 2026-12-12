@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:golden_silk"
+      "identifier": "arx:golden_silk"
     },
-
-    
-    "tags": [ "loom_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AFA",
       "FAF"
@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "arx:golden_silk"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:gold_ingot"
+      }
+    ]
   }
 }

@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:weapons_assembly_crafting_table"
+      "identifier": "arx:weapons_assembly_crafting_table"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "NFN"
     ],
@@ -19,7 +19,14 @@
       }
     },
     "result": [
-      {"item": "arx:weapons_assembly_crafting_table"}
+      {
+        "item": "arx:weapons_assembly_crafting_table"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
     ]
   }
 }

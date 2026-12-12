@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:scroll_of_oblivion"
+      "identifier": "arx:scroll_of_oblivion"
     },
-
-    
-    "tags": [ "rune_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "B B",
       " A ",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:scroll_of_oblivion"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:naginitis_ingot"
+      }
+    ]
   }
 }

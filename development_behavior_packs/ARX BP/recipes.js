@@ -2,165 +2,124 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 
-const RECIPES_DIR = path.join(__dirname, 'recipes');
-const TARGET_FORMAT_VERSION = '1.20.30';
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
 
-// Рекурсивный поиск всех .json файлов
-function getJsonFiles(dir) {
-  let results = [];
-  if (!fs.existsSync(dir)) return results;
+const ask = (q) => new Promise(resolve => rl.question(q, resolve));
 
-  const list = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of list) {
-    const fullPath = path.join(dir, entry.name);
+// Рекурсивный обход папки
+function walkDir(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      results = results.concat(getJsonFiles(fullPath));
+      results.push(...walkDir(full));
     } else if (entry.isFile() && entry.name.endsWith('.json')) {
-      results.push(fullPath);
+      results.push(full);
     }
   }
   return results;
 }
 
-// Извлечение уникальных предметов из тела рецепта
-function extractItems(recipeBody) {
-  const itemsMap = new Map();
-
-  const addItem = (entry) => {
-    if (!entry) return;
-    if (Array.isArray(entry)) {
-      entry.forEach(addItem);
-      return;
+// Собираем только ингредиенты из recipe.key (без result)
+function collectIngredients(keyObj, items = new Set()) {
+  if (!keyObj || typeof keyObj !== 'object') return items;
+  for (const value of Object.values(keyObj)) {
+    if (value && typeof value === 'object') {
+      if (typeof value.item === 'string') items.add(value.item);
     }
-    if (typeof entry === 'object' && entry.item) {
-      const unlockObj = { item: entry.item };
-      if (entry.data !== undefined) {
-        unlockObj.data = entry.data;
-      }
-      const key = `${unlockObj.item}|${unlockObj.data ?? ''}`;
-      if (!itemsMap.has(key)) {
-        itemsMap.set(key, unlockObj);
-      }
-    }
-  };
-
-  // Shaped рецепты
-  if (recipeBody.key && typeof recipeBody.key === 'object') {
-    Object.values(recipeBody.key).forEach(addItem);
   }
-  // Shapeless / brewing рецепты
-  if (recipeBody.ingredients) {
-    addItem(recipeBody.ingredients);
-  }
-  // Печь / камнерез / коптильня
-  if (recipeBody.input) {
-    addItem(recipeBody.input);
-  }
-
-  return Array.from(itemsMap.values());
-}
-
-// Проверка, нужно ли поднять format_version
-function shouldUpdateVersion(versionStr) {
-  if (!versionStr) return true;
-  const parts = String(versionStr).split('.').map(Number);
-  const target =;
-  for (let i = 0; i < 3; i++) {
-    const v = parts[i] || 0;
-    if (v < target[i]) return true;
-    if (v > target[i]) return false;
-  }
-  return false;
+  return items;
 }
 
 async function main() {
-  const files = getJsonFiles(RECIPES_DIR);
-  if (files.length === 0) {
-    console.log(`JSON-файлы не найдены в папке: ${RECIPES_DIR}`);
+  const recipesDir = path.join(process.cwd(), 'recipes');
+  if (!fs.existsSync(recipesDir)) {
+    console.log('Папка recipes не найдена в текущей директории');
+    rl.close();
     return;
   }
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
+  const files = walkDir(recipesDir);
+  console.log(`Найдено JSON-файлов: ${files.length}\n`);
 
-  const ask = (question) => new Promise((resolve) => rl.question(question, resolve));
-
-  console.log(`Найдено файлов: ${files.length}\n`);
-
-  for (let i = 0; i < files.length; i++) {
-    const filePath = files[i];
-    const relPath = path.relative(__dirname, filePath);
-
+  for (const file of files) {
     let data;
     try {
-      // Убираем однострочные/многострочные комментарии на случай JSONC в Bedrock
-      const raw = fs.readFileSync(filePath, 'utf8').replace(/\/\/.*$/gm, '');
-      data = JSON.parse(raw);
-    } catch (err) {
-      console.log(`[${i + 1}/${files.length}] Ошибка парсинга ${relPath}: ${err.message} — пропущен.\n`);
+      data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      console.log(`[!] Не удалось прочитать ${file}: ${e.message}`);
+      console.clear();
       continue;
     }
 
-    const recipeTypeKey = Object.keys(data).find((k) => k.startsWith('minecraft:recipe_'));
-    if (!recipeTypeKey) {
-      console.log(`[${i + 1}/${files.length}] ${relPath} — не найден объект рецепта, пропущен.\n`);
+    const recipeKey = Object.keys(data).find(k => k.startsWith('minecraft:recipe_'));
+    if (!recipeKey) {
+      console.log(`[!] Ключ рецепта не найден в ${file}, пропускаю`);
+      console.clear();
       continue;
     }
 
-    const recipeBody = data[recipeTypeKey];
-    const pool = extractItems(recipeBody);
-
-    console.log(`========================================`);
-    console.log(`[${i + 1}/${files.length}] Файл: ${relPath}`);
-    console.log(`ID: ${recipeBody.description?.identifier || 'без id'}`);
-    if (recipeBody.unlock) {
-      console.log(`Текущий unlock: ${JSON.stringify(recipeBody.unlock)}`);
-    }
-
-    if (pool.length === 0) {
-      console.log(`Предметы в рецепте не найдены — пропущен.\n`);
+    if (recipeKey !== 'minecraft:recipe_shaped') {
+      console.log(`[~] ${path.relative(process.cwd(), file)} — тип "${recipeKey}", пропускаю`);
+      console.clear();
       continue;
     }
 
-    console.log(`\nВыберите предмет для unlock:`);
-    console.log(`  0 - Скипнуть`);
-    pool.forEach((itemObj, idx) => {
-      const dataLabel = itemObj.data !== undefined ? ` (data: ${itemObj.data})` : '';
-      console.log(`  ${idx + 1} - ${itemObj.item}${dataLabel}`);
-    });
+    const recipe = data[recipeKey];
+    const formatVersion = data.format_version || 'не указана';
+    const recipeId = recipe?.description?.identifier || 'неизвестно';
+    const resultItem = recipe?.result?.item || 'неизвестно';
+    const oldTags = Array.isArray(recipe?.tags) ? recipe.tags : (recipe?.tags ?? 'нет');
 
-    let choice = -1;
-    while (true) {
-      const answer = await ask(`\nВаш выбор (0-${pool.length}): `);
-      const num = Number(answer.trim());
-      if (Number.isInteger(num) && num >= 0 && num <= pool.length) {
-        choice = num;
-        break;
-      }
-      console.log(`Введите число от 0 до ${pool.length}.`);
-    }
-
-    if (choice === 0) {
-      console.log(`-> Пропущено.\n`);
+    const items = [...collectIngredients(recipe.key)].sort();
+    if (items.length === 0) {
+      console.log(`\n[${path.relative(process.cwd(), file)}] Ингредиентов не найдено, пропускаю`);
+      console.clear();
       continue;
     }
 
-    const selectedUnlock = pool[choice - 1];
+    console.log(`\n[${path.relative(process.cwd(), file)}]`);
+    console.log(`  Format: ${formatVersion}`);
+    console.log(`  ID:     ${recipeId}`);
+    console.log(`  Result: ${resultItem}`);
+    console.log(`  Tags:   ${JSON.stringify(oldTags)}`);
+    console.log('  Ингредиенты:');
+    items.forEach((it, i) => console.log(`    ${i + 1}. ${it}`));
+    console.log('    0. Пропустить файл');
 
-    if (shouldUpdateVersion(data.format_version)) {
-      data.format_version = TARGET_FORMAT_VERSION;
+    const answer = await ask('  Выбери номер предмета для unlock: ');
+    const num = parseInt(answer.trim(), 10);
+
+    if (isNaN(num) || num === 0) {
+      console.log('  → Пропущено');
+      console.clear();
+      continue;
+    }
+    if (num < 1 || num > items.length) {
+      console.log('  → Неверный номер, пропускаю');
+      console.clear();
+      continue;
     }
 
-    recipeBody.unlock = [selectedUnlock];
+    const chosen = items[num - 1];
 
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    console.log(`-> Сохранено! unlock: ${JSON.stringify(recipeBody.unlock)}\n`);
+    data.format_version = '1.20.30';
+    recipe.tags = ['crafting_table'];
+    recipe.unlock = [{ item: chosen }];
+
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+    console.log(`  ✓ Обновлено. unlock: ${chosen}, tags: ["crafting_table"]`);
+    console.clear();
   }
 
   rl.close();
-  console.log('Готово!');
+  console.log('Готово, блядь!');
 }
 
-main();
+main().catch(e => {
+  console.error(e);
+  rl.close();
+});

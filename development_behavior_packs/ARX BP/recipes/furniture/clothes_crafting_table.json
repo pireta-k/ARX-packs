@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:clothes_crafting_table"
+      "identifier": "arx:clothes_crafting_table"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "ARA",
       "iRi",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:clothes_crafting_table"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:cheap_cloth"
+      }
+    ]
   }
 }

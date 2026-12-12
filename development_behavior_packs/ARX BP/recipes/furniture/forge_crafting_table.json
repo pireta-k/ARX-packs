@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:forge_crafting_table"
+      "identifier": "arx:forge_crafting_table"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "IiI",
       "IiI",
@@ -21,7 +21,14 @@
       }
     },
     "result": [
-      {"item": "arx:forge_crafting_table"}
+      {
+        "item": "arx:forge_crafting_table"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:coal"
+      }
     ]
   }
 }

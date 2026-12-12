@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:amul_hypersynergy_superior"
+      "identifier": "arx:amul_hypersynergy_superior"
     },
-
-    
-    "tags": [ "jewelry_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " A ",
       "CBC",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:amul_hypersynergy_superior"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:amul_hypersynergy_improved"
+      }
+    ]
   }
 }

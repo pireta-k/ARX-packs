@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:wand_of_darkness"
+      "identifier": "arx:wand_of_darkness"
     },
-
-    
-    "tags": [ "weapons_assembly_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " ED",
       " AE",
@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "arx:wand_of_darkness"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:myterious_eye"
+      }
+    ]
   }
 }

@@ -1,38 +1,43 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:dumplings"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "ADA",
-            "BCB",
-            "AEA"
-        ],
-        "key": {
-            "A": {
-                "item": "arx:forcemeat"
-            },
-            "B": {
-                "item": "minecraft:wheat"
-            },
-            "C": {
-                "item": "arx:salt"
-            },
-            "D": {
-                "item": "arx:kaspora"
-            },
-            "E": {
-                "item": "minecraft:bowl"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:dumplings"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:dumplings"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ADA",
+      "BCB",
+      "AEA"
+    ],
+    "key": {
+      "A": {
+        "item": "arx:forcemeat"
+      },
+      "B": {
+        "item": "minecraft:wheat"
+      },
+      "C": {
+        "item": "arx:salt"
+      },
+      "D": {
+        "item": "arx:kaspora"
+      },
+      "E": {
+        "item": "minecraft:bowl"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:dumplings"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:forcemeat"
+      }
+    ]
+  }
 }

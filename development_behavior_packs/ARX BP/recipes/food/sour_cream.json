@@ -1,40 +1,45 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:sour_cream"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " A ",
-            "BAB",
-            " C "
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:milk_bucket"
-            },
-            "B": {
-                "item": "arx:kefir"
-            },
-            "C": {
-                "item": "minecraft:bowl"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:sour_cream"
-            },
-            {
-                "item": "minecraft:bucket",
-                "count": 2
-            },
-            {
-                "item": "minecraft:glass_bottle",
-                "count": 2
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:sour_cream"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "BAB",
+      " C "
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:milk_bucket"
+      },
+      "B": {
+        "item": "arx:kefir"
+      },
+      "C": {
+        "item": "minecraft:bowl"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:sour_cream"
+      },
+      {
+        "item": "minecraft:bucket",
+        "count": 2
+      },
+      {
+        "item": "minecraft:glass_bottle",
+        "count": 2
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:kefir"
+      }
+    ]
+  }
 }

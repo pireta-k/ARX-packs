@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:staff_gold"
+      "identifier": "arx:staff_gold"
     },
-
-    
-    "tags": [ "weapons_assembly_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "  S",
       " A ",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:staff_gold"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:gold_ingot"
+      }
+    ]
   }
 }

@@ -1,26 +1,30 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:wooden_crust"
-        },
-        "tags": [
-            "cooking_crafting_table",
-            "crafting_table"
-        ],
-        "pattern": [
-            "C ",
-            " C"
-        ],
-        "key": {
-            "C": {
-                "item": "minecraft:log"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:wooden_crust"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:wooden_crust"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "C ",
+      " C"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:log"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:wooden_crust"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:log"
+      }
+    ]
+  }
 }

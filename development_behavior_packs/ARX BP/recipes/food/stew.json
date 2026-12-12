@@ -1,35 +1,40 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:stew"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "D D",
-            "BCB",
-            " A "
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:bowl"
-            },
-            "B": {
-                "item": "arx:forcemeat"
-            },
-            "C": {
-                "item": "minecraft:potato"
-            },
-            "D": {
-                "item": "arx:salt"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:stew"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:stew"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "D D",
+      "BCB",
+      " A "
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:bowl"
+      },
+      "B": {
+        "item": "arx:forcemeat"
+      },
+      "C": {
+        "item": "minecraft:potato"
+      },
+      "D": {
+        "item": "arx:salt"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:stew"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:forcemeat"
+      }
+    ]
+  }
 }

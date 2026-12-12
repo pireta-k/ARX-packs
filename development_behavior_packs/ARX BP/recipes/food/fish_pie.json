@@ -1,25 +1,30 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:fish_pie"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "#A#"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:salmon"
-            },
-            "A": {
-                "item": "minecraft:wheat"
-            }
-        },
-        "result": {
-            "item": "arx:fish_pie"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:fish_pie"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#A#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:salmon"
+      },
+      "A": {
+        "item": "minecraft:wheat"
+      }
+    },
+    "result": {
+      "item": "arx:fish_pie"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:salmon"
+      }
+    ]
+  }
 }

@@ -2,12 +2,12 @@
 	"format_version": "1.20.60",
 	"minecraft:recipe_furnace": {
 		"description": {
-			"identifier": "arx:lightly_fried_tea_leaf"
+			"identifier": "arx:tea_leaf_heavily_roasted"
 		},
 		"tags": ["furnace", "smoker", "campfire", "soul_campfire"],
-		"input": "arx:tea_list",
+		"input": "arx:medium_fried_tea_leaf",
 		"output": {
-			"item": "arx:lightly_fried_tea_leaf",
+			"item": "arx:tea_leaf_heavily_roasted",
 			"count": 1
 		}
 	}

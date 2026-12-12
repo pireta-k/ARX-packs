@@ -1,23 +1,28 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:forcemeat_k"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "# #",
-            "###"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:cave_rat_meat"
-            }
-        },
-        "result": {
-            "item": "arx:forcemeat"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:forcemeat_k"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "# #",
+      "###"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:cave_rat_meat"
+      }
+    },
+    "result": {
+      "item": "arx:forcemeat"
+    },
+    "unlock": [
+      {
+        "item": "arx:cave_rat_meat"
+      }
+    ]
+  }
 }

@@ -1,37 +1,42 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:curd"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "A A",
-            "BBB",
-            "BBB"
-        ],
-        "key": {
-            "A": {
-                "item": "arx:kefir"
-            },
-            "B": {
-                "item": "minecraft:milk_bucket"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:curd"
-            },
-            {
-                "item": "minecraft:bucket",
-                "count": 6
-            },
-            {
-                "item": "minecraft:glass_bottle",
-                "count": 2
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:curd"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "A A",
+      "BBB",
+      "BBB"
+    ],
+    "key": {
+      "A": {
+        "item": "arx:kefir"
+      },
+      "B": {
+        "item": "minecraft:milk_bucket"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:curd"
+      },
+      {
+        "item": "minecraft:bucket",
+        "count": 6
+      },
+      {
+        "item": "minecraft:glass_bottle",
+        "count": 2
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:kefir"
+      }
+    ]
+  }
 }

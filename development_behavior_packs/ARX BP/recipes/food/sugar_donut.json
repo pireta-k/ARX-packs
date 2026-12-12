@@ -1,31 +1,36 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:sugar_donut"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " C ",
-            "ABA"
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:sugar"
-            },
-            "B": {
-                "item": "minecraft:wheat"
-            },
-            "C": {
-                "item": "minecraft:egg"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:sugar_donut"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:sugar_donut"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " C ",
+      "ABA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:sugar"
+      },
+      "B": {
+        "item": "minecraft:wheat"
+      },
+      "C": {
+        "item": "minecraft:egg"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:sugar_donut"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:sugar"
+      }
+    ]
+  }
 }

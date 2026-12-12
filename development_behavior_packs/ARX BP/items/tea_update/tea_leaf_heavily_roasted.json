@@ -2,10 +2,10 @@
     "format_version": "1.21.0",
     "minecraft:item": {
         "components": {
-            "minecraft:icon": "arx:heavily_fried_tea_leaf"
+            "minecraft:icon": "arx:tea_leaf_heavily_roasted"
         },
         "description": {
-            "identifier": "arx:heavily_fried_tea_leaf",
+            "identifier": "arx:tea_leaf_heavily_roasted",
             "menu_category": {
                 "category": "equipment",
                 "group": "itemGroup.name.cookedFood"

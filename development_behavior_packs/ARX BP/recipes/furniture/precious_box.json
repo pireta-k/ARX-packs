@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:precious_box"
+      "identifier": "arx:precious_box"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " I ",
       "IRI",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:precious_box"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:steel_ingot"
+      }
+    ]
   }
 }

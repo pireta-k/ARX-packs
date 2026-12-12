@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:tea_cup_of_evergreen_dream"
-        },
-        "tags": [
-            "tea_table"
-        ],
-        "pattern": [
-            "#",
-            "A"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:evergreen_dream"
-            },
-            "A": {
-                "item": "arx:cup"
-            }
-        },
-        "result": {
-            "item": "arx:tea_cup_of_evergreen_dream"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:tea_cup_of_evergreen_dream"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#",
+      "A"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:evergreen_dream"
+      },
+      "A": {
+        "item": "arx:cup"
+      }
+    },
+    "result": {
+      "item": "arx:tea_cup_of_evergreen_dream"
+    },
+    "unlock": [
+      {
+        "item": "arx:evergreen_dream"
+      }
+    ]
+  }
 }

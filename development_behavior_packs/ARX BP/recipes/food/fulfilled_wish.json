@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:fulfilled_wish_a"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " A ",
-            "A#A"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:gold_tail_fish"
-            },
-            "A": {
-                "item": "arx:sour_cream"
-            }
-        },
-        "result": {
-            "item": "arx:fulfilled_wish"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:fulfilled_wish_a"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "A#A"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:gold_tail_fish"
+      },
+      "A": {
+        "item": "arx:sour_cream"
+      }
+    },
+    "result": {
+      "item": "arx:fulfilled_wish"
+    },
+    "unlock": [
+      {
+        "item": "arx:gold_tail_fish"
+      }
+    ]
+  }
 }

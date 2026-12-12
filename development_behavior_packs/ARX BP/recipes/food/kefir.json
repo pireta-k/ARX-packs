@@ -1,35 +1,40 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:kefir"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "R",
-            "#",
-            "A"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:milk_bucket"
-            },
-            "R": {
-                "item": "minecraft:glow_berries"
-            },
-            "A": {
-                "item": "minecraft:glass_bottle"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:kefir"
-            },
-            {
-                "item": "minecraft:bucket"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:kefir"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "R",
+      "#",
+      "A"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:milk_bucket"
+      },
+      "R": {
+        "item": "minecraft:glow_berries"
+      },
+      "A": {
+        "item": "minecraft:glass_bottle"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:kefir"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:glow_berries"
+      }
+    ]
+  }
 }

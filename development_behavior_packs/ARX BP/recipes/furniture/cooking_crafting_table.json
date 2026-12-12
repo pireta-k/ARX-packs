@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:cooking_crafting_table"
+      "identifier": "arx:cooking_crafting_table"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "NN ",
       "RRR",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:cooking_crafting_table"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:bowl"
+      }
+    ]
   }
 }

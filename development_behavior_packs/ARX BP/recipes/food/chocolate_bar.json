@@ -1,24 +1,29 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:chocolate_bar"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "AAA",
-            "AAA",
-            "AAA"
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:cocoa_beans"
-            }
-        },
-        "result": {
-            "item": "arx:chocolate_bar"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:chocolate_bar"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA",
+      "AAA",
+      "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:cocoa_beans"
+      }
+    },
+    "result": {
+      "item": "arx:chocolate_bar"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cocoa_beans"
+      }
+    ]
+  }
 }

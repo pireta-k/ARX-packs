@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:whipping_dummy"
+      "identifier": "arx:whipping_dummy"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " B ",
       "CBC",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:whipping_dummy_spawn_egg"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:hay_block"
+      }
+    ]
   }
 }

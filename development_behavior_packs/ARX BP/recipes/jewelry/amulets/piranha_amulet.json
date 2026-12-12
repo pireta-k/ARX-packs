@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:piranha_amulet"
+      "identifier": "arx:piranha_amulet"
     },
-
-    
-    "tags": [ "jewelry_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " I ",
       "R R",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:piranha_amulet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:piranha_tooth"
+      }
+    ]
   }
 }

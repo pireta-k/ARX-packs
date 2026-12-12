@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:scroll_of_bane_removing"
+      "identifier": "arx:scroll_of_bane_removing"
     },
-
-    
-    "tags": [ "rune_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "EEE",
       "BAB",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:scroll_of_bane_removing"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:steel_ingot"
+      }
+    ]
   }
 }

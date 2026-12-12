@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:staff_of_scarlet_moon"
+      "identifier": "arx:staff_of_scarlet_moon"
     },
-
-    
-    "tags": [ "weapons_assembly_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " WS",
       " AW",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:staff_of_scarlet_moon"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:ruby_gem"
+      }
+    ]
   }
 }

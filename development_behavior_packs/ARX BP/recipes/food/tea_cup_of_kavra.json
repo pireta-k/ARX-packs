@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:tea_cup_of_kavra"
-        },
-        "tags": [
-            "tea_table"
-        ],
-        "pattern": [
-            "#",
-            "A"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:kavra"
-            },
-            "A": {
-                "item": "arx:cup"
-            }
-        },
-        "result": {
-            "item": "arx:tea_cup_of_kavra"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:tea_cup_of_kavra"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#",
+      "A"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:kavra"
+      },
+      "A": {
+        "item": "arx:cup"
+      }
+    },
+    "result": {
+      "item": "arx:tea_cup_of_kavra"
+    },
+    "unlock": [
+      {
+        "item": "arx:kavra"
+      }
+    ]
+  }
 }

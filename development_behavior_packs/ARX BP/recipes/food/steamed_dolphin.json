@@ -1,28 +1,33 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:steamed_dolphin"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " A ",
-            "ABA"
-        ],
-        "key": {
-            "A": {
-                "item": "arx:dolphin_meat"
-            },
-            "B": {
-                "item": "arx:salt"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:steamed_dolphin"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:steamed_dolphin"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "ABA"
+    ],
+    "key": {
+      "A": {
+        "item": "arx:dolphin_meat"
+      },
+      "B": {
+        "item": "arx:salt"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:steamed_dolphin"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:dolphin_meat"
+      }
+    ]
+  }
 }

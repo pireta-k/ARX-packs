@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:plant_in_vase"
+      "identifier": "arx:plant_in_vase"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "R",
       "I"
@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "arx:plant_in_vase"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:red_flower:0"
+      }
+    ]
   }
 }

@@ -1,31 +1,36 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:meat_bug_bug"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "#C#",
-            " A "
-        ],
-        "key": {
-            "#": {
-                "item": "arx:fried_meat_beetle_meat"
-            },
-            "A": {
-                "item": "arx:simple_bouillon"
-            },
-            "C": {
-                "item": "arx:salt"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:meat_bug_bug"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:meat_bug_bug"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#C#",
+      " A "
+    ],
+    "key": {
+      "#": {
+        "item": "arx:fried_meat_beetle_meat"
+      },
+      "A": {
+        "item": "arx:simple_bouillon"
+      },
+      "C": {
+        "item": "arx:salt"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:meat_bug_bug"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:simple_bouillon"
+      }
+    ]
+  }
 }

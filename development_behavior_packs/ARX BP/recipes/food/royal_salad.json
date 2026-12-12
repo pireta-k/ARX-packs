@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:royal_salad"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "B",
-            "D"
-        ],
-        "key": {
-            "B": {
-                "item": "arx:royal_sorrel"
-            },
-            "D": {
-                "item": "minecraft:bowl"
-            }
-        },
-        "result": {
-            "item": "arx:royal_salad"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:royal_salad"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "B",
+      "D"
+    ],
+    "key": {
+      "B": {
+        "item": "arx:royal_sorrel"
+      },
+      "D": {
+        "item": "minecraft:bowl"
+      }
+    },
+    "result": {
+      "item": "arx:royal_salad"
+    },
+    "unlock": [
+      {
+        "item": "arx:royal_sorrel"
+      }
+    ]
+  }
 }

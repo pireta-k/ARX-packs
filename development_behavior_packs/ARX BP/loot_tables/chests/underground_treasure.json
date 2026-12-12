@@ -14,7 +14,20 @@
                             }
                         }
                     ],
-                    "name": "arx:hole_coin"
+                    "name": "minecraft:emerald"
+                },
+                {
+                    "type": "item",
+                    "functions": [
+                        {
+                            "function": "set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 5
+                            }
+                        }
+                    ],
+                    "name": "arx:rat_coin"
                 }
             ]
         }

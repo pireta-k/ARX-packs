@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:naginitis_hanging_lamp"
+      "identifier": "arx:naginitis_hanging_lamp"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "I I",
       " R ",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:naginitis_hanging_lamp"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:naginitis_ingot"
+      }
+    ]
   }
 }

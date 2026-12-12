@@ -1,32 +1,37 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:wave_of_taste"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "C ",
-            "BC",
-            "A "
-        ],
-        "key": {
-            "A": {
-                "item": "arx:wave_fish"
-            },
-            "B": {
-                "item": "arx:salt"
-            },
-            "C": {
-                "item": "minecraft:egg"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:wave_of_taste"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:wave_of_taste"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "C ",
+      "BC",
+      "A "
+    ],
+    "key": {
+      "A": {
+        "item": "arx:wave_fish"
+      },
+      "B": {
+        "item": "arx:salt"
+      },
+      "C": {
+        "item": "minecraft:egg"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:wave_of_taste"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:wave_fish"
+      }
+    ]
+  }
 }

@@ -1,37 +1,42 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:lasagna"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "CBC",
-            "A#A"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:wheat"
-            },
-            "A": {
-                "item": "minecraft:beef"
-            },
-            "B": {
-                "item": "minecraft:milk_bucket"
-            },
-            "C": {
-                "item": "arx:cheese"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:lasagna"
-            },
-            {
-                "item": "minecraft:bucket"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:lasagna"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CBC",
+      "A#A"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:wheat"
+      },
+      "A": {
+        "item": "minecraft:beef"
+      },
+      "B": {
+        "item": "minecraft:milk_bucket"
+      },
+      "C": {
+        "item": "arx:cheese"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:lasagna"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:cheese"
+      }
+    ]
+  }
 }

@@ -1,24 +1,28 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:juicy_grass"
-        },
-        "tags": [
-            "crafting_table",
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " #",
-            "##"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:kavra"
-            }
-        },
-        "result": {
-            "item": "arx:juicy_grass"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:juicy_grass"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " #",
+      "##"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:kavra"
+      }
+    },
+    "result": {
+      "item": "arx:juicy_grass"
+    },
+    "unlock": [
+      {
+        "item": "arx:kavra"
+      }
+    ]
+  }
 }

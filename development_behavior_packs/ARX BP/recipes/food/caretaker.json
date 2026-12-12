@@ -1,26 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:caretaker"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " #",
-            "A "
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:spider_eye"
-            },
-            "A": {
-                "item": "minecraft:stick"
-            }
-        },
-        "result": {
-            "item": "arx:caretaker"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:caretaker"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " #",
+      "A "
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:spider_eye"
+      },
+      "A": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "arx:caretaker"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:spider_eye"
+      }
+    ]
+  }
 }

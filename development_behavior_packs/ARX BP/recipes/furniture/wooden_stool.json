@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:wooden_stool"
+      "identifier": "arx:wooden_stool"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "RRR",
       "III",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:wooden_stool_spawn_egg"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:planks"
+      }
+    ]
   }
 }

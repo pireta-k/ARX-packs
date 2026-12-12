@@ -1,31 +1,36 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:sun_snack"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            " B ",
-            "CAC"
-        ],
-        "key": {
-            "A": {
-                "item": "arx:sun_fish"
-            },
-            "B": {
-                "item": "arx:salt"
-            },
-            "C": {
-                "item": "arx:day_kosk"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:sun_snack"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:sun_snack"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " B ",
+      "CAC"
+    ],
+    "key": {
+      "A": {
+        "item": "arx:sun_fish"
+      },
+      "B": {
+        "item": "arx:salt"
+      },
+      "C": {
+        "item": "arx:day_kosk"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:sun_snack"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:sun_fish"
+      }
+    ]
+  }
 }

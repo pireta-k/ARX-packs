@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:plush_bunny"
+      "identifier": "arx:plush_bunny"
     },
-
-    
-    "tags": [ "clothes_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "FIF",
       "IAI",
@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "arx:plush_bunny"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:cheap_cloth"
+      }
+    ]
   }
 }

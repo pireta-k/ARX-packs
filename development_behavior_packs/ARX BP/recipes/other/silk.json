@@ -1,12 +1,13 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:silk"
+      "identifier": "arx:silk"
     },
-
     "priority": 0,
-    "tags": [ "loom_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "ABA",
       "CAC",
@@ -25,6 +26,11 @@
     },
     "result": {
       "item": "arx:silk"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:cotton_fabric"
+      }
+    ]
   }
 }

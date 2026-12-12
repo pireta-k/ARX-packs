@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:cotton_fabric"
+      "identifier": "arx:cotton_fabric"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AAA",
       "AAA",
@@ -19,6 +19,11 @@
     },
     "result": {
       "item": "arx:cotton_fabric"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:cotton_boll"
+      }
+    ]
   }
 }

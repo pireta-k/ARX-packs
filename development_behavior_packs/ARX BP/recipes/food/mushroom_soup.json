@@ -1,32 +1,37 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:mushroom_soup"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "ACA",
-            "AAA",
-            " B "
-        ],
-        "key": {
-            "A": {
-                "item": "arx:mushroom"
-            },
-            "B": {
-                "item": "minecraft:bowl"
-            },
-            "C": {
-                "item": "arx:salt"
-            }
-        },
-        "result": [
-            {
-                "item": "arx:mushroom_soup"
-            }
-        ]
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:mushroom_soup"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ACA",
+      "AAA",
+      " B "
+    ],
+    "key": {
+      "A": {
+        "item": "arx:mushroom"
+      },
+      "B": {
+        "item": "minecraft:bowl"
+      },
+      "C": {
+        "item": "arx:salt"
+      }
+    },
+    "result": [
+      {
+        "item": "arx:mushroom_soup"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "arx:mushroom"
+      }
+    ]
+  }
 }

@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:amul_string"
+      "identifier": "arx:amul_string"
     },
-
-    
-    "tags": [ "loom_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "II"
     ],
@@ -17,6 +17,11 @@
     },
     "result": {
       "item": "arx:amul_string"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:string"
+      }
+    ]
   }
 }

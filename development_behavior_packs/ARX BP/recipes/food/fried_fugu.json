@@ -1,25 +1,30 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:fried_fugu"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "#A"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:pufferfish"
-            },
-            "A": {
-                "item": "arx:salt"
-            }
-        },
-        "result": {
-            "item": "arx:fried_fugu"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:fried_fugu"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#A"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:pufferfish"
+      },
+      "A": {
+        "item": "arx:salt"
+      }
+    },
+    "result": {
+      "item": "arx:fried_fugu"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:pufferfish"
+      }
+    ]
+  }
 }

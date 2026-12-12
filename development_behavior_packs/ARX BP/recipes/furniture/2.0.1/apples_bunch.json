@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:apples_bunch"
+      "identifier": "arx:apples_bunch"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "III",
       "I I"
@@ -18,6 +18,11 @@
     },
     "result": {
       "item": "arx:apples_bunch"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:apple"
+      }
+    ]
   }
 }

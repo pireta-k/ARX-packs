@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:chair"
+      "identifier": "arx:chair"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "  R",
       "III",
@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "arx:default_chair_spawn_egg"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:planks"
+      }
+    ]
   }
 }

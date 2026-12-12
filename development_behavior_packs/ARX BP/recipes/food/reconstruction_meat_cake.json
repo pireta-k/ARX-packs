@@ -1,30 +1,35 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:reconstruction_meat_cake"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "AAA",
-            "AAA",
-            "BCB"
-        ],
-        "key": {
-            "A": {
-                "item": "minecraft:porkchop"
-            },
-            "B": {
-                "item": "arx:cheese"
-            },
-            "C": {
-                "item": "arx:spicy_sauce"
-            }
-        },
-        "result": {
-            "item": "arx:reconstruction_meat_cake"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:reconstruction_meat_cake"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA",
+      "AAA",
+      "BCB"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:porkchop"
+      },
+      "B": {
+        "item": "arx:cheese"
+      },
+      "C": {
+        "item": "arx:spicy_sauce"
+      }
+    },
+    "result": {
+      "item": "arx:reconstruction_meat_cake"
+    },
+    "unlock": [
+      {
+        "item": "arx:cheese"
+      }
+    ]
+  }
 }

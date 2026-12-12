@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:gravel_slab"
+      "identifier": "arx:gravel_slab"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "A",
       "A"
@@ -19,6 +19,11 @@
     "result": {
       "item": "arx:gravel_slab",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:gravel"
+      }
+    ]
   }
 }

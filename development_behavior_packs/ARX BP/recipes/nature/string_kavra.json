@@ -1,0 +1,27 @@
+{
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:string_from_kavra"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I"
+    ],
+    "key": {
+      "I": {
+        "item": "arx:kavra"
+      }
+    },
+    "result": {
+      "item": "minecraft:string"
+    },
+    "unlock": [
+      {
+        "item": "arx:kavra"
+      }
+    ]
+  }
+}

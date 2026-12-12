@@ -1,12 +1,13 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:chrome_nuggets_to_chrome_ingot"
+      "identifier": "arx:chrome_nuggets_to_chrome_ingot"
     },
-
     "priority": -1,
-    "tags": [ "forge_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AAA",
       "AAA",
@@ -19,6 +20,11 @@
     },
     "result": {
       "item": "arx:chrome_ingot"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:chrome_nugget"
+      }
+    ]
   }
 }

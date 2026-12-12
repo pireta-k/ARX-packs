@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:mechanic_belt_lamp"
+      "identifier": "arx:mechanic_belt_lamp"
     },
-
-    
-    "tags": [ "jewelry_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "A A",
       "BIB",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:mechanic_belt_lamp"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ]
   }
 }

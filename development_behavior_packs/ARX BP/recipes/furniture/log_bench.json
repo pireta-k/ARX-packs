@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:log_bench"
+      "identifier": "arx:log_bench"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "III"
     ],
@@ -17,6 +17,11 @@
     },
     "result": {
       "item": "arx:log_bench_spawn_egg"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:oak_log"
+      }
+    ]
   }
 }

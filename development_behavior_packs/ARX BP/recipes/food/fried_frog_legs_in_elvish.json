@@ -1,33 +1,38 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:fried_frog_legs_in_elvish"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "###",
-            "#A#",
-            "BCB"
-        ],
-        "key": {
-            "#": {
-                "item": "arx:frog_legs"
-            },
-            "A": {
-                "item": "arx:salt"
-            },
-            "B": {
-                "item": "arx:night_kosk"
-            },
-            "C": {
-                "item": "minecraft:bowl"
-            }
-        },
-        "result": {
-            "item": "arx:fried_frog_legs_in_elvish"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:fried_frog_legs_in_elvish"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "#A#",
+      "BCB"
+    ],
+    "key": {
+      "#": {
+        "item": "arx:frog_legs"
+      },
+      "A": {
+        "item": "arx:salt"
+      },
+      "B": {
+        "item": "arx:night_kosk"
+      },
+      "C": {
+        "item": "minecraft:bowl"
+      }
+    },
+    "result": {
+      "item": "arx:fried_frog_legs_in_elvish"
+    },
+    "unlock": [
+      {
+        "item": "arx:frog_legs"
+      }
+    ]
+  }
 }

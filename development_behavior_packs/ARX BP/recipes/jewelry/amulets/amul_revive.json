@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:amul_revive"
+      "identifier": "arx:amul_revive"
     },
-
-    
-    "tags": [ "jewelry_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " I ",
       "RXR",
@@ -25,6 +25,11 @@
     },
     "result": {
       "item": "arx:amul_revive"
-    }
+    },
+    "unlock": [
+      {
+        "item": "arx:ruby_gem"
+      }
+    ]
   }
 }

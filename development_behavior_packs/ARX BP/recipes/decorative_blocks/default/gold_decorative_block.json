@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:gold_decorative_block"
+      "identifier": "arx:gold_decorative_block"
     },
-
-    
-    "tags": [ "forge_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "ABA",
       " B ",
@@ -23,6 +23,11 @@
     "result": {
       "item": "arx:gold_decorative_block",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:gold_ingot"
+      }
+    ]
   }
 }

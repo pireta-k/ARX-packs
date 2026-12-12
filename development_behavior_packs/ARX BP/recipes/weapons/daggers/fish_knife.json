@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:fish_knife"
+      "identifier": "arx:fish_knife"
     },
-
-    
-    "tags": [ "weapons_assembly_crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       " #",
       "X "
@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "arx:fish_knife"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ]
   }
 }

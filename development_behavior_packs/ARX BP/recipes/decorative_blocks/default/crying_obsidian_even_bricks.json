@@ -1,12 +1,12 @@
 {
-  "format_version": "1.12",
+  "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-    "identifier": "arx:crying_obsidian_even_bricks"
+      "identifier": "arx:crying_obsidian_even_bricks"
     },
-
-    
-    "tags": [ "crafting_table" ],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "AA",
       "AA"
@@ -19,6 +19,11 @@
     "result": {
       "item": "arx:crying_obsidian_even_bricks",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:crying_obsidian"
+      }
+    ]
   }
 }

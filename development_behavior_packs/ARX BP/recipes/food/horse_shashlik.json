@@ -1,30 +1,35 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "arx:horse_shashlik"
-        },
-        "tags": [
-            "cooking_crafting_table"
-        ],
-        "pattern": [
-            "B #",
-            " A ",
-            "#  "
-        ],
-        "key": {
-            "#": {
-                "item": "arx:horse_meat"
-            },
-            "A": {
-                "item": "minecraft:stick"
-            },
-            "B": {
-                "item": "arx:salt"
-            }
-        },
-        "result": {
-            "item": "arx:horse_shashlik"
-        }
-    }
+  "format_version": "1.20.30",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arx:horse_shashlik"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "B #",
+      " A ",
+      "#  "
+    ],
+    "key": {
+      "#": {
+        "item": "arx:horse_meat"
+      },
+      "A": {
+        "item": "minecraft:stick"
+      },
+      "B": {
+        "item": "arx:salt"
+      }
+    },
+    "result": {
+      "item": "arx:horse_shashlik"
+    },
+    "unlock": [
+      {
+        "item": "arx:horse_meat"
+      }
+    ]
+  }
 }
