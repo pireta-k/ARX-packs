@@ -427,7 +427,7 @@ new EffectsStacker(
         {
             count: (data) => {
                 const lightLevel = data.p.lightLevel
-                if (lightLevel < 6) return (6 - lightLevel) * 5
+                if (lightLevel < 6) return -(6 - lightLevel) * 5
             }, localizationKey: 'darkness'
         },
 
@@ -638,7 +638,7 @@ new EffectsStacker(
         {
             count: (data) => {
                 const lightLevel = data.p.lightLevel
-                if (lightLevel < 6) return (6 - lightLevel)
+                if (lightLevel < 6) return -(6 - lightLevel)
             }, localizationKey: 'darkness'
         },
         {

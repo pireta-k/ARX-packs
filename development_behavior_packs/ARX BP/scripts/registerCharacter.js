@@ -64,13 +64,11 @@ export async function registerCharacter(player) {
                     .then((response) => {
                         if (response.selection === 0) { // Муж
                             player.setProperty('arx:gender', 1)
-                            setScore(player, "gender", 1)
                             player.setProperty('arx:bust_size', 0)
 
                             setRegWindow(player, 30)
                         } else if (response.selection === 1) { // Жен
                             player.setProperty('arx:gender', 2)
-                            setScore(player, "gender", 2)
 
                             setRegWindow(player, 20)
                         }

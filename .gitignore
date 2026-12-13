@@ -2,12 +2,7 @@
 !.gitignore
 !README.md
 !LICENSE.md
-
-# Node Modules
-!package-lock.json
-!package.json
-!node_modules/
-!node_modules/**
+!node_modules_manager.cmd
 
 # Allow dev mods folders
 !development_behavior_packs/
