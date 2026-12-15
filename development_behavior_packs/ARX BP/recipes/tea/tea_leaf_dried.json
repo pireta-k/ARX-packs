@@ -1,0 +1,21 @@
+{
+	"format_version": "1.20.30",
+	"minecraft:recipe_furnace": {
+		"description": {
+			"identifier": "arx:tea_leaf_dried"
+		},
+		"tags": [
+			"furnace",
+			"smoker",
+			"campfire",
+			"soul_campfire"
+		],
+		"input": "arx:tea_leaf",
+		"output": "arx:tea_leaf_dried",
+		"unlock": [
+			{
+				"item": "arx:tea_leaf"
+			}
+		]
+	}
+}

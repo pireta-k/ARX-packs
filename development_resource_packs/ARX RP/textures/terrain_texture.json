@@ -594,11 +594,8 @@
         "tea_table": {
             "textures": "textures/blocks/tea_update/tea_table.png"
         },
-        "listochki": {
-            "textures": "textures/blocks/tea_update/listochki.png"
-        },
-        "tea_decoration1": {
-            "textures": "textures/blocks/tea_update/tea_decoration1.png"
+        "tea_leaf_decoration": {
+            "textures": "textures/blocks/tea_update/tea_leaf_decoration.png"
         },
         "wild_tea": {
             "textures": "textures/blocks/tea_update/wild_tea.png"

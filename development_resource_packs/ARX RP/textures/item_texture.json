@@ -566,9 +566,6 @@
         "arx:demonic_staff_fragment": {
             "textures": "textures/items/other/demonic_staff_fragment.png"
         },
-        "arx:harakiri_sword": {
-            "textures": "textures/items/other/harakiri_sword.png"
-        },
         "arx:myterious_eye": {
             "textures": "textures/items/other/myterious_eye.png"
         },
@@ -692,26 +689,23 @@
         "arx:structurebuilder_hammer": {
             "textures": "textures/items/structure_builder/structurebuilder_hammer.png"
         },
-        "arx:green_teasugaralt": {
-            "textures": "textures/items/tea_update/green_teasugaralt.png"
-        },
         "arx:tea_bud": {
-            "textures": "textures/items/tea_update/tea_bud.png"
+            "textures": "textures/items/tea/tea_bud.png"
+        },
+        "arx:tea_cup": {
+            "textures": "textures/items/tea/tea_cup.png"
         },
         "arx:tea_leaf": {
-            "textures": "textures/items/tea_update/tea_leaf.png"
+            "textures": "textures/items/tea/tea_leaf.png"
         },
-        "arx:tea_leaf_heavily_roasted": {
-            "textures": "textures/items/tea_update/tea_leaf_heavily_roasted.png"
+        "arx:tea_leaf_dried": {
+            "textures": "textures/items/tea/tea_leaf_dried.png"
         },
-        "arx:tea_leaf_lightly_roasted": {
-            "textures": "textures/items/tea_update/tea_leaf_lightly_roasted.png"
-        },
-        "arx:tea_leaf_medium_roasted": {
-            "textures": "textures/items/tea_update/tea_leaf_medium_roasted.png"
+        "arx:tea_leaf_roasted": {
+            "textures": "textures/items/tea/tea_leaf_roasted.png"
         },
         "arx:tea_seeds": {
-            "textures": "textures/items/tea_update/tea_seeds.png"
+            "textures": "textures/items/tea/tea_seeds.png"
         },
         "arx:umbrella_golden_silk": {
             "textures": "textures/items/umbrellas/umbrella_golden_silk.png"
@@ -856,6 +850,21 @@
         },
         "arx:wand_wooden": {
             "textures": "textures/items/weapons/wands/wand_wooden.png"
+        },
+        "arx:tea_black": {
+            "textures": "textures/items/tea/drinks/tea_black.png"
+        },
+        "arx:tea_green": {
+            "textures": "textures/items/tea/drinks/tea_green.png"
+        },
+        "arx:tea_oolong": {
+            "textures": "textures/items/tea/drinks/tea_oolong.png"
+        },
+        "arx:tea_puerh": {
+            "textures": "textures/items/tea/drinks/tea_puerh.png"
+        },
+        "arx:tea_white": {
+            "textures": "textures/items/tea/drinks/tea_white.png"
         },
         "arx:elder_cross_rune": {
             "textures": "textures/items/runes/special/elder_cross_rune.png"
@@ -1396,51 +1405,6 @@
         },
         "arx:snow_bars_meat": {
             "textures": "textures/items/food/raw_meat/snow_bars_meat.png"
-        },
-        "arx:black_tea": {
-            "textures": "textures/items/food/tea/black_tea.png"
-        },
-        "arx:black_tea_med": {
-            "textures": "textures/items/food/tea/black_tea_med.png"
-        },
-        "arx:celestial_tea": {
-            "textures": "textures/items/food/tea/celestial_tea.png"
-        },
-        "arx:green_tea": {
-            "textures": "textures/items/food/tea/green_tea.png"
-        },
-        "arx:meat_tea": {
-            "textures": "textures/items/food/tea/meat_tea.png"
-        },
-        "arx:milk_ylyn": {
-            "textures": "textures/items/food/tea/milk_ylyn.png"
-        },
-        "arx:pyer_tea": {
-            "textures": "textures/items/food/tea/pyer_tea.png"
-        },
-        "arx:snow_tea": {
-            "textures": "textures/items/food/tea/snow_tea.png"
-        },
-        "arx:sun_tea": {
-            "textures": "textures/items/food/tea/sun_tea.png"
-        },
-        "arx:tea_cup_of_evergreen_dream": {
-            "textures": "textures/items/food/tea/tea_cup_of_evergreen_dream.png"
-        },
-        "arx:tea_cup_of_fioletic": {
-            "textures": "textures/items/food/tea/tea_cup_of_fioletic.png"
-        },
-        "arx:tea_cup_of_fok": {
-            "textures": "textures/items/food/tea/tea_cup_of_fok.png"
-        },
-        "arx:tea_cup_of_kavra": {
-            "textures": "textures/items/food/tea/tea_cup_of_kavra.png"
-        },
-        "arx:white_tea": {
-            "textures": "textures/items/food/tea/white_tea.png"
-        },
-        "arx:yellow_tea": {
-            "textures": "textures/items/food/tea/yellow_tea.png"
         },
         "arx:golden_silk": {
             "textures": "textures/items/crafting/silks/golden_silk.png"

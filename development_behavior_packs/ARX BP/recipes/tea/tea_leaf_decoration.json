@@ -1,0 +1,31 @@
+{
+	"format_version": "1.20.30",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "arx:tea_leaf_decoration"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"DDD",
+			"TTT"
+		],
+		"key": {
+			"T": {
+				"item": "arx:tea_leaf"
+			},
+			"D": {
+				"item": "minecraft:stick"
+			}
+		},
+		"result": {
+			"item": "arx:tea_leaf_decoration"
+		},
+		"unlock": [
+			{
+				"item": "arx:tea_leaf"
+			}
+		]
+	}
+}

@@ -80,7 +80,7 @@ import { launchBlocking } from "./items/on_use_general"
  */
 export const RELEASE = {
     type: "alpha",
-    version: [0, 3, 0],
+    version: [0, 3, 4],
     repository: 'https://github.com/pireta-k/ARX-packs',
     uuid: '54d940a1-9f7c-42a9-9f41-e591764a8b60'
 }

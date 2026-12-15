@@ -440,10 +440,8 @@ item.arx:yogurt=§r§fYogurt  §b[Rare]
 
 ## === HERBAL === 
 item.arx:grape=§r§fGrape  §b[Rare]
-item.arx:tea_cup_of_evergreen_dream=§r§fВечнозелёный чай  §c[Mythical]
 item.arx:mushroom_soup=§r§fГрибной суп  §b[Rare]
 item.arx:wooden_crust=§r§fДревесная кора  §7[Common]
-item.arx:tea_cup_of_kavra=§r§fКавровый чай  §a[Uncommon]
 item.arx:caramel=§r§fКарамель  §a[Uncommon]
 item.arx:crisps=§r§fКартофельные хрустяшки  §a[Uncommon]
 item.arx:mayonnaise=§r§fМайонез  §a[Uncommon]
@@ -456,12 +454,16 @@ item.arx:elven_salad=§r§fСалат по-эльфийски  §b[Rare]
 item.arx:juicy_grass=§r§fСочная трава  §7[Common]
 item.arx:cactus_soup=§r§fСуп из кактуса  §a[Uncommon]
 item.arx:grass_soup=§r§fТравяной суп  §a[Uncommon]
-item.arx:tea_cup_of_fioletic=§r§fФиолетиковый чай  §a[Uncommon]
 item.arx:fiolix=§r§fФиоликс  §g[Epic]
-item.arx:tea_cup_of_fok=§r§fФоковый чай  §a[Uncommon]
 item.arx:royal_salad=§r§fЦарский салат  §c[Mythical]
 item.arx:chocolate_bar=§r§fШоколадная плитка  §a[Uncommon]
 item.arx:fire_berry=§r§fОгнеягода  §b[Rare]
+
+item.arx:tea_black=§r§fЧёрный чай  §a[Uncommon]
+item.arx:tea_green=§r§fЗелёный  чай §a[Uncommon]
+item.arx:tea_oolong=§r§fУлун  §a[Uncommon]
+item.arx:tea_puerh=§r§fПуэр  §a[Uncommon]
+item.arx:tea_white=§r§fБелый чай  §a[Uncommon]
 
 ## === SPECIAL ===
 item.arx:custom_cookie=§r§eПеченька админа
@@ -544,8 +546,6 @@ item.arx:hiperprocessor=§r§fГиперпроцессор §e[Legendary]
 item.arx:silk=§r§fШёлк §a[Uncommon]
 item.arx:nether_silk=§r§fШёлк прошитый незеритом §c[Mythical+]
 item.arx:golden_silk=§r§fШёлк прошитый золотом §b[Rare]
-
-item.arx:cup=§r§fЧашка §7[Common]
 
 item.arx:small_stone=§r§fНебольшой камень §7[Common]
 
@@ -670,7 +670,6 @@ tile.arx:pounder_crafting_table.name=§r§fСтупка §g§o[Верстак]§
 tile.arx:rune_crafting_table.name=§r§fРуническая сфера §g§o[Верстак]§r§f §b[Rare]
 tile.arx:thermal_cooking_crafting_table.name=§r§fМангал §g§o[Верстак]§r§f §a[Uncommon]
 tile.arx:weapons_assembly_crafting_table.name=§r§fОружесборочная §g§o[Верстак]§r§f §a[Uncommon]
-tile.arx:tea_table.name=§r§fЧайный стол §g§o[Верстак]§r§f §b[Rare] 
 
 
 tile.arx:coin_crafting_table_default.name=§r§fМонетный станок §g§o[Верстак]§r§f (обычная форма) §e[Legendary]
@@ -891,33 +890,17 @@ tile.arx:grim_stonebricks.name=§r§fПорочный кирпич §e[Legendary
 item.spawn_egg.entity.arx:whipping_dummy.name=§r§fМанекен для битья §b[Rare]\n§7§oОтображает полученный урон
 
 
-item.arx:black_tea=§r§fЧёрный чай §a[Uncommon] 
-item.arx:green_tea=§r§fЗелёный чай §a[Uncommon] 
-item.arx:milk_ylyn=§r§fМолочный улун §a[Uncommon] 
-item.arx:pyer_tea=§r§fЧай Пуэр §a[Uncommon] 
-item.arx:white_tea=§r§fБелый чай §a[Uncommon] 
-item.arx:yellow_tea=§r§fЖёлтый чай §a[Uncommon] 
-
-item.arx:meat_tea=§r§fМясной чай §b[Rare]
-item.arx:celestial_tea=§r§fПоднебесный чай §a[Uncommon]
-item.arx:green_teasugaralt=§r§fЗелёный чай с сахарной трубочкой §a[Uncommon]
-item.arx:snow_tea=§r§fСнежный чай §a[Uncommon]
-item.arx:sun_tea=§r§fСолнечный чай §b[Rare]
-item.arx:black_tea_med=§r§fЧёрный чай с мёдом §a[Uncommon]
-
-item.arx:tea_seeds=§r§fЧайное семечко §7[Common]
+item.arx:tea_seeds=§r§fЧайное семечко §a[Uncommon]
 tile.arx:tea_corp.name=§r§fЧайный росток
 item.arx:tea_leaf=§r§fЧайный лист §a[Uncommon]
 item.arx:tea_bud=§r§fЧайная почка §a[Uncommon]
 item.arx:lightly_fried_tea_kidney=§r§fОбжаренная чайная почка §a[Uncommon]
-item.arx:tea_leaf_lightly_roasted=§r§fЧайный лист слабой обжарки §a[Uncommon]
-item.arx:tea_leaf_medium_roasted=§r§fЧайный лист средней ображки §a[Uncommon]
-item.arx:tea_leaf_heavily_roasted=§r§fЧайный лист сильной обжарки §a[Uncommon]
-tile.arx:tea_decoration1.name=§r§fЧайный набор §7[Common]
-tile.arx:listochki.name=§r§fСушённые листья чая §a[Uncommon]
-
+item.arx:tea_leaf_dried=§r§fСушёный чайный лист §a[Uncommon]
+item.arx:tea_leaf_roasted=§r§fОбжареный чайный лист §a[Uncommon]
+tile.arx:tea_leaf_decoration.name=§r§fСушённые листья чая §a[Uncommon]
+tile.arx:tea_table.name=§r§fЧайный стол §g§o[Верстак]§r§f §b[Rare] 
 tile.arx:wild_tea.name=§r§fДикий чайный куст §a[Uncommon]
-
+item.arx:tea_cup=§r§fЧайная чашка §7[Common]
 
 item.arx:weapon_data=§r§fПоказывать полные данные оружия §7[Common]
 item.arx:food_data=§r§fПоказывать полные данные еды §7[Common]

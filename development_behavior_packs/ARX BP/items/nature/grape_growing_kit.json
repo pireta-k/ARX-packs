@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.0",
+    "format_version": "1.26.70",
     "minecraft:item": {
         "components": {
             "minecraft:icon": "arx:grape_growing_kit",
@@ -10,7 +10,8 @@
         "description": {
             "identifier": "arx:grape_growing_kit",
             "menu_category": {
-                "category": "nature"
+                "category": "nature",
+                "group": "minecraft:itemGroup.name.seed"
             }
         }
     }
