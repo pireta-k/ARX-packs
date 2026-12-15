@@ -3,7 +3,7 @@
     "minecraft:item": {
         "components": {
             "minecraft:block_placer": {
-                "block": "arx:tea_corp"
+                "block": "arx:tea_plant"
             },
             "minecraft:icon": "arx:tea_seeds"
         },

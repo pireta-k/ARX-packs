@@ -760,7 +760,6 @@ tile.arx:dragon_pion.name=§r§fДраконий пион §b[Rare]\n§7§oПр�
 tile.arx:evergreen_dream.name=§r§fВечнозелёный сон §c[Mythical]\n§7§oБольшой фиолетовый бутон приманивает ваш взгляд. Интересно, каков он на вкус?
 tile.arx:fioletic.name=§r§fФиолетик §a[Uncommon]\n§7§oЕго резкий, приятный запах слегка дурманит
 tile.arx:fiuli.name=§r§fФиули §a[Uncommon]\n§7§oНепримечательная травка из холодных долин
-tile.arx:fok.name=§r§fФок §a[Uncommon]\n§7§oВам нравится его ненавязчивый, приятный и немного травянистый запах
 tile.arx:golden_hay.name=§r§fЗлатоколос §a[Uncommon]\n§7§oЕго колоски приманивают вас своим золотистым цветом
 tile.arx:jackal_grass.name=§r§fТрава шакала §a[Uncommon]\n§7§oТвёрдая и островатая. Что вы в ней нашли?
 tile.arx:karelo.name=§r§fКарело §a[Uncommon]\n§7§oВы невольно задаётесь вопросом, почему эта трава такая фиолетовая
@@ -891,7 +890,7 @@ item.spawn_egg.entity.arx:whipping_dummy.name=§r§fМанекен для бит
 
 
 item.arx:tea_seeds=§r§fЧайное семечко §a[Uncommon]
-tile.arx:tea_corp.name=§r§fЧайный росток
+tile.arx:tea_plant.name=§r§fЧайный росток
 item.arx:tea_leaf=§r§fЧайный лист §a[Uncommon]
 item.arx:tea_bud=§r§fЧайная почка §a[Uncommon]
 item.arx:lightly_fried_tea_kidney=§r§fОбжаренная чайная почка §a[Uncommon]

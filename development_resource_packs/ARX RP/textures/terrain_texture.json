@@ -59,9 +59,6 @@
 		"arx_fiuli": {
 			"textures": "textures/blocks/nature/fiuli"
 		},
-		"arx_fok": {
-			"textures": "textures/blocks/nature/fok"
-		},
 		"arx_golden_hay": {
 			"textures": "textures/blocks/nature/golden_hay"
 		},
@@ -576,29 +573,26 @@
 			"textures": "textures/blocks/dungeons/closed_provolochka_shop_banner"
 		},
 
-		"tea_corp0": {
-            "textures": "textures/blocks/tea_update/tea_corp0.png"
+		"tea_plant0": {
+            "textures": "textures/blocks/tea_update/tea_plant0.png"
         },
-        "tea_corp1": {
-            "textures": "textures/blocks/tea_update/tea_corp1.png"
+        "tea_plant1": {
+            "textures": "textures/blocks/tea_update/tea_plant1.png"
         },
-        "tea_corp2": {
-            "textures": "textures/blocks/tea_update/tea_corp2.png"
+        "tea_plant2": {
+            "textures": "textures/blocks/tea_update/tea_plant2.png"
         },
-        "tea_corp3": {
-            "textures": "textures/blocks/tea_update/tea_corp3.png"
+        "tea_plant3": {
+            "textures": "textures/blocks/tea_update/tea_plant3.png"
         },
-        "tea_corp4": {
-            "textures": "textures/blocks/tea_update/tea_corp4.png"
+        "tea_plant4": {
+            "textures": "textures/blocks/tea_update/tea_plant4.png"
         },
         "tea_table": {
             "textures": "textures/blocks/tea_update/tea_table.png"
         },
         "tea_leaf_decoration": {
             "textures": "textures/blocks/tea_update/tea_leaf_decoration.png"
-        },
-        "wild_tea": {
-            "textures": "textures/blocks/tea_update/wild_tea.png"
         },
 
 		"big_monitor": {

@@ -340,6 +340,15 @@ export class BlocksMegaArray {
         }
     }
 
+    /**
+     * Remove tickingarea. 
+     * Use it after stopping this bma iteration before its end
+     */
+    interrupt() {
+        const exists = world.tickingAreaManager.getAllTickingAreas().some(ta => ta.identifier === this.tickingAreaName)
+        if (exists) world.tickingAreaManager.removeTickingArea(this.tickingAreaName)
+    }
+
     // MegaChunk class
     static MegaChunk = class {
         /**
@@ -356,12 +365,12 @@ export class BlocksMegaArray {
 
         // Start ticking
         async startTick() {
-            await this.delTick()
+            this.delTick()
             await validateTickingAreaLoading(this.parent.dimension, this.absPos, { x: this.absPos.x + 31, z: this.absPos.z + 31 }, this.parent.tickingAreaName, true)
         }
 
         // Stop ticking
-        async delTick() {
+        delTick() {
             const exists = world.tickingAreaManager.getAllTickingAreas().some(ta => ta.identifier === this.parent.tickingAreaName)
             if (exists) world.tickingAreaManager.removeTickingArea(this.parent.tickingAreaName)
         }

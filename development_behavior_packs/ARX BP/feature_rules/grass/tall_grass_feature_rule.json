@@ -2,37 +2,43 @@
 	"format_version": "1.16.100",
 	"minecraft:feature_rules": {
 		"description": {
-			"identifier": "arx:plant_fok_feature_rule",
-			"places_feature": "arx:plant_fok_feature"
+			"identifier": "arx:tall_grass_feature_rule",
+			"places_feature": "minecraft:grass_double_plant_feature"
 		},
 		"conditions": {
 			"placement_pass": "surface_pass",
 			"minecraft:biome_filter": [
 				{
-					"all_of": [
+					"any_of": [
 						{
 							"test": "has_biome_tag",
 							"operator": "==",
 							"value": "forest"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "savanna"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "jungle"
 						}
 					]
 				}
 			]
 		},
 		"distribution": {
-			"scatter_chance": {
-				"numerator": 1,
-				"denominator": 6
-			},
-			"iterations": 5,
+			"iterations": 4,
 			"x": {
 				"distribution": "uniform",
-				"extent": [ 0, 4 ]
+				"extent": [ 0, 16 ]
 			  },
 			"y": "query.heightmap(variable.worldx, variable.worldz)",
 			"z": {
 				"distribution": "uniform",
-				"extent": [ 0, 4 ]
+				"extent": [ 0, 16 ]
 			  }
 		}
 	}

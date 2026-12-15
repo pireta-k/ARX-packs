@@ -284,7 +284,7 @@ export const enLocalization = {
     'weapon_skills.skill.ratSlayer.name': 'Rat\'s doom',
     'weapon_skills.skill.ratSlayer.description': '+$0$% damage vs rats',
     'weapon_skills.skill.maniacWeapon.name': 'Maniac\'s weapon',
-    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage vs players and humanoids (players, villagers, pillagers, witches, etc)',
+    'weapon_skills.skill.maniacWeapon.description': '+$0$% damage vs humanoids (players, villagers, pillagers, witches, etc)',
     'weapon_skills.skill.orbSpawner.name': 'Soul extractor',
     'weapon_skills.skill.orbSpawner.description': 'Spawns $0$ additional small XP orbs',
     'weapon_skills.skill.pillar.name': 'Pillar',
@@ -308,7 +308,7 @@ export const enLocalization = {
 
     // Epic
     'weapon_skills.skill.drawer.name': 'Greedy',
-    'weapon_skills.skill.drawer.description': 'Grants +$0$ additional skill choice when upgrading',
+    'weapon_skills.skill.drawer.description': 'Adds +$0$ extra card to your skill choice pool',
     'weapon_skills.skill.painful.name': 'Painful',
     'weapon_skills.skill.painful.description': 'Blinds your poor victim for $0$ sec on hit',
     'weapon_skills.skill.crippling.name': 'Crippling',
@@ -346,7 +346,7 @@ export const enLocalization = {
 
     // Divine
     'weapon_skills.skill.moreSkills.name': 'Epiphany',
-    'weapon_skills.skill.moreSkills.description': 'Instantly grants 2 weapon upgrades',
+    'weapon_skills.skill.moreSkills.description': 'Grants 2 additional skill choices (choose 1 skill from each of 2 new separate pools)',
     'weapon_skills.skill.slasher.name': 'Slasher',
     'weapon_skills.skill.slasher.description': '$0$% chance to bypass an enemy\'s block and deal him $1$x of your base damage',
 

@@ -3,7 +3,7 @@
     "minecraft:block": {
         "components": {
             "minecraft:collision_box": false,
-            "minecraft:geometry": "geometry.default_cube",
+            "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:material_instances": {
                 "*": {
                     "render_method": "alpha_test",

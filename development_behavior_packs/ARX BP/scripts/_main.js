@@ -933,7 +933,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
             switch (b.type.id) {
 
                 // Tea
-                case "arx:tea_corp":
+                case "arx:tea_plant":
                     if (b.permutation.getState("arx:growth_stage") < 4 && Math.random() < 0.15) { // Has the plant finally grown?
                         b.setPermutation(b.permutation.withState("arx:growth_stage", b.permutation.getState("arx:growth_stage") + 1))
                     }
@@ -1340,6 +1340,48 @@ system.beforeEvents.startup.subscribe(initEvent => {
             }
 
             world.tickingAreaManager.removeAllTickingAreas()
+        }
+    )
+
+    // Stress
+    ccr.registerEnum('arx:stressOptions', ['min', 'null', 'max'])
+    ccr.registerCommand(
+        {
+            name: 'arx:stress',
+            description: 'Manage your stress',
+            permissionLevel: CommandPermissionLevel.Admin,
+            cheatsRequired: false,
+            mandatoryParameters: [
+                {
+                    name: 'arx:stressOptions',
+                    type: CustomCommandParamType.Enum
+                }
+            ],
+            optionalParameters: [
+                {
+                    name: 'arx:target',
+                    type: CustomCommandParamType.PlayerSelector
+                }
+            ]
+        },
+        (origin, option, targets) => {
+            if (!(targets?.length > 0) && !origin.sourceEntity) return { status: CustomCommandStatus.Failure }
+            /** @type {Player[] | undefined} */
+            const players = targets?.length > 0 ? targets : [origin.sourceEntity]
+
+            let value
+            switch (option) {
+                case 'min': value = -5000; break
+                case 'null': value = 0; break
+                case 'max': value = 5000; break
+            }
+
+            players.forEach((p => {
+                sDP(p, 'stress', value)
+                p.sendMessage(`Your stress was set to ${option}`)
+            }))
+
+            return { status: CustomCommandStatus.Success }
         }
     )
 })

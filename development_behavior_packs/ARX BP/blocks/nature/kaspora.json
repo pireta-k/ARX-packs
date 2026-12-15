@@ -11,7 +11,8 @@
             "minecraft:material_instances": {
                 "*": {
                     "render_method": "alpha_test",
-                    "texture": "arx_kaspora"
+                    "texture": "arx_kaspora",
+                    "tint_method": "grass"
                 }
             },
             "minecraft:placement_filter": {

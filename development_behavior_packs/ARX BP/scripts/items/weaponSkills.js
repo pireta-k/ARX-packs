@@ -727,7 +727,7 @@ export class WeaponSkillsSystem {
                     skillsToPick[skillId] = {
                         rarityId: rarityId,
                         imagePathO: new ObservableString(`textures/ui/weapon_skills/rarities/${rarityId}.png?`),
-                        isRevealed: new ObservableBoolean(false)
+                        isRevealedO: new ObservableBoolean(false)
                     }
                 }
 
@@ -739,20 +739,20 @@ export class WeaponSkillsSystem {
                     form.image(data.imagePathO, RELEASE.uuid, {
                         onClick: () => {
                             data.imagePathO.setData(`textures/ui/weapon_skills/${skillId}.png?`)
-                            data.isRevealed.setData(true)
+                            data.isRevealedO.setData(true)
                             p.playSound('random.click')
-                        }
+                        }, tooltip: "abc"
                     })
                     const thisLevel = this.api.getSkillLevel(item, skillId)
                     const text = thisLevel === 0 ? fl(p, 'weapon_skills.form.pick.new_skill') : fl(p, 'weapon_skills.form.pick.upgrade_to', [thisLevel + 1])
-                    form.spacer({ visible: data.isRevealed })
+                    form.spacer({ visible: data.isRevealedO })
                     const skillIdNameLoc = fl(p, `weapon_skills.skill.${skillId}.name`)
-                    form.label(`${text}: ${skillIdNameLoc}`, { visible: data.isRevealed })
+                    form.label(`${text}: ${skillIdNameLoc}`, { visible: data.isRevealedO })
                     // Descr
                     const argsArray = Object.values(this.api.getArgValues(item, skillId, true))
-                    form.spacer({ visible: data.isRevealed })
-                    form.label(fl(p, `weapon_skills.skill.${skillId}.description`, argsArray), { visible: data.isRevealed })
-                    form.spacer({ visible: data.isRevealed })
+                    form.spacer({ visible: data.isRevealedO })
+                    form.label(fl(p, `weapon_skills.skill.${skillId}.description`, argsArray), { visible: data.isRevealedO })
+                    form.spacer({ visible: data.isRevealedO })
                     // Button
                     form.button(fl(p, 'weapon_skills.form.pick.pick_this_one', [skillIdNameLoc]),
                         () => {
@@ -770,7 +770,7 @@ export class WeaponSkillsSystem {
                             this.api.private.saveItemToMainhand(item, p)
                             this.api.showUI(p)
 
-                        }, { visible: data.isRevealed })
+                        }, { visible: data.isRevealedO })
                 }
 
                 form.show().then(() => { this.api.showUI(p) })

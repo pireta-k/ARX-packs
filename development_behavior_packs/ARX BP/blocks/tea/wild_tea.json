@@ -6,11 +6,11 @@
             "minecraft:flammable": true,
             "minecraft:geometry": "geometry.basic_plant",
             "minecraft:light_dampening": 0,
-            "minecraft:loot": "loot_tables/blocks/tea_crop_young.json",
+            "minecraft:loot": "loot_tables/blocks/tea_plant_young.json",
             "minecraft:material_instances": {
                 "*": {
                     "render_method": "alpha_test",
-                    "texture": "wild_tea"
+                    "texture": "tea_plant4"
                 }
             },
             "minecraft:placement_filter": {

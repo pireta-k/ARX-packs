@@ -2,8 +2,8 @@
 	"format_version": "1.16.100",
 	"minecraft:feature_rules": {
 		"description": {
-			"identifier": "arx:tall_grass_feature_rule",
-			"places_feature": "minecraft:grass_double_plant_feature"
+			"identifier": "arx:grass_feature_rule",
+			"places_feature": "arx:grass_feature"
 		},
 		"conditions": {
 			"placement_pass": "surface_pass",
@@ -23,14 +23,44 @@
 						{
 							"test": "has_biome_tag",
 							"operator": "==",
-							"value": "jungle"
+							"value": "plains"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "jungle" 
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "swamp"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "beach"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "river"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "ocean"
+						},
+						{
+							"test": "has_biome_tag",
+							"operator": "==",
+							"value": "mountains"
 						}
 					]
 				}
 			]
 		},
 		"distribution": {
-			"iterations": 32,
+			"iterations": 8,
 			"x": {
 				"distribution": "uniform",
 				"extent": [ 0, 16 ]

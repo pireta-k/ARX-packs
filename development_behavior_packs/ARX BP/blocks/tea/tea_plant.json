@@ -2,9 +2,10 @@
   "format_version": "1.21.30",
   "minecraft:block": {
     "description": {
-      "identifier": "arx:tea_corp",
+      "identifier": "arx:tea_plant",
       "menu_category": {
-        "category": "nature"
+        "category": "nature",
+        "is_hidden_in_commands": true
       },
       "states": {
         "arx:growth_stage": [
@@ -19,7 +20,7 @@
     "components": {
       "minecraft:flammable": true,
       "minecraft:collision_box": false,
-      "minecraft:geometry": "geometry.crop",
+      "minecraft:geometry": "geometry.basic_plant",
       "minecraft:light_dampening": 0,
       "minecraft:placement_filter": {
         "conditions": [
@@ -33,7 +34,7 @@
           }
         ]
       },
-      "minecraft:loot": "loot_tables/blocks/tea_crop_young.json",
+      "minecraft:loot": "loot_tables/blocks/tea_plant_young.json",
       "minecraft:custom_components": [
         "arx:onRandomTick"
       ]
@@ -44,7 +45,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "tea_corp0",
+              "texture": "tea_plant0",
               "render_method": "alpha_test"
             }
           },
@@ -67,7 +68,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "tea_corp1",
+              "texture": "tea_plant1",
               "render_method": "alpha_test"
             }
           },
@@ -90,7 +91,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "tea_corp2",
+              "texture": "tea_plant2",
               "render_method": "alpha_test"
             }
           },
@@ -113,7 +114,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "tea_corp3",
+              "texture": "tea_plant3",
               "render_method": "alpha_test"
             }
           },
@@ -136,7 +137,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "tea_corp4",
+              "texture": "tea_plant4",
               "render_method": "alpha_test"
             }
           },
@@ -152,7 +153,7 @@
               16
             ]
           },
-          "minecraft:loot": "loot_tables/blocks/tea_crop_mature.json"
+          "minecraft:loot": "loot_tables/blocks/tea_plant_mature.json"
         }
       }
     ]

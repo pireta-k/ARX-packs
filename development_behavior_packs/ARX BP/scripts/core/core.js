@@ -548,9 +548,9 @@ export const coreFramework = {
     // Stress - happiness system
     stress: {
         tickSpeed: 20,
-        preFilterPlayers: p => !gDP(p, 'respawnDelay') && p.getGameMode() == 'Survival',
+        preFilterPlayers: p => !gDP(p, 'respawnDelay'),
         operations: (data) => {
-            for (const player of data.players) {
+            for (const player of data.playersF) {
                 // Заводим JS переменные
                 let stress = player.getDynamicProperty('stress') // Стресс
                 let stressLevel = player.getDynamicProperty('stressLevel') // Уровень стресса

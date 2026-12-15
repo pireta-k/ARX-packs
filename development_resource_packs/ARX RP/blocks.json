@@ -290,9 +290,6 @@
 	"arx:fiuli": {
 		"sound": "grass"
 	},
-	"arx:fok": {
-		"sound": "grass"
-	},
 	"arx:golden_hay": {
 		"sound": "grass"
 	},
@@ -345,7 +342,7 @@
 	"arx:ice_iris": {
 		"sound": "glass"
 	},
-	"arx:tea_corp": {
+	"arx:tea_plant": {
 		"sound": "grass"
 	},
 	"arx:cotton_plant": {
