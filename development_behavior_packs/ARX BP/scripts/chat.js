@@ -12,6 +12,7 @@ import { getDistanceBetween, getEntityFamilies } from "./_main"
 import { random } from "./arxLib/random"
 import { sPerm } from "./arxLib/shortcuts"
 import { getItem } from "./items/getItem"
+import { vector } from "./arxLib/3d"
 
 /**
  * @typedef ChatMessageOptions
@@ -53,7 +54,7 @@ export class Chat {
             /** @type {ChatProcessor} */
             this.options = options
             this.#sourceEntity = sourceEntity // An entity that sends a message
-            this.#originalText = content // An original text from message without any modifications
+            this.#originalText = content // An original text without any modifications
             if (!options.contentIsLocalizationKey) this.#splitFormatting() // Assign formattingMap & rawText
 
             this.type = options.type ?? Chat.defaultMessageType
@@ -105,13 +106,17 @@ export class Chat {
             this.#entitiesMap = new Map()
             for (const e of this.#targetEntities) {
                 const isLocKey = options.contentIsLocalizationKey ?? false
-                const text = isLocKey ? fl(e, content) : content
-                let { messedText, isClear } = this.#applyMessing(text, e)
+                const text = isLocKey ? fl(e, content) : this.rawText
+
+                const speechClearness = this.#getClearnessLevel(e)
+                if (speechClearness === 0) continue // inaudible
+
+                let messedText = this.#applyMessing(text, speechClearness)
                 messedText = this.#assembleFormatting(messedText)
 
                 this.#entitiesMap.set(e, {
                     text: messedText,
-                    isClear: isClear
+                    isClear: speechClearness === 1
                 })
             }
         }
@@ -168,17 +173,14 @@ export class Chat {
 
         /**
          * Returns a text with applied messing
-         * Does not change length (for correct #assembleFormatting())
-         * Works with this.rawText
-         * @param {Entity} singleListener 
+         * Doesn't change length (for correct #assembleFormatting())
+         * @param {string} text 
+         * @param {number} clearnessLevel 
          * @returns {{text: String, isClear: Boolean}}
          */
-        #applyMessing(text, singleListener) {
-            if (this.#clearDistance === Infinity) return { messedText: text, isClear: true } // Infinity distance
-            const defactoDistance = getDistanceBetween(this.#sourceEntity, singleListener)
-            if (this.#clearDistance >= defactoDistance) return { messedText: text, isClear: true } // Clear distance
-            // A distance is longer then clear but still ok to hear a speech
-            const spoilFactor = (defactoDistance - this.#clearDistance) / this.#clearDistance // Value from 0 to 1
+        #applyMessing(text, clearnessLevel) {
+            /** [0..1] */
+            const spoilFactor = (1 - clearnessLevel)
             const messSymbols = [...'■.?-']
 
             for (let i = 0; i < text.length; i++) {
@@ -189,14 +191,66 @@ export class Chat {
             }
 
             if (this.options.debug) console.warn("applyMessing: " + text)
-            return { messedText: text, isClear: false }
+            return text
+        }
+
+        /**
+         * Get a speech clearness level for an entity
+         * @param {Entity} listener 
+         * @returns {number} [0..1]
+         */
+        #getClearnessLevel(listener) {
+            /**
+             * Convert distance to a target to clearness value
+             * @param {number} distance
+             * @returns {number} [0..1]
+             */
+            const convertDistance = (distance) => {
+                if (distance <= this.#clearDistance) return 1
+                if (distance >= this.#fullDistance) return 0
+                const excessiveDistance = distance - this.#clearDistance
+                return 1 - excessiveDistance / this.#clearDistance
+            }
+
+            const pathingMethod = gDP(world, 'speechPathingMethod', 'simple3D')
+            switch (pathingMethod) {
+
+                case 'simple3D':
+                    const head1 = this.#sourceEntity.getHeadLocation()
+                    const head2 = listener.getHeadLocation()
+
+                    const diff = vector.subtract(head2, head1)
+
+                    const baseDistance = vector.getLength(diff)
+                    if (baseDistance === 0) return 1
+
+                    const direction = vector.normalize(diff)
+
+                    let hasObstruction
+                    try {
+                        const block = this.#sourceEntity.dimension.getBlockFromRay(head1, direction, { maxDistance: baseDistance, includePassableBlocks: false, includeLiquidBlocks: false })?.block
+                        hasObstruction = !!block
+                    }
+                    catch {
+                        hasObstruction = false
+                    }
+
+                    return convertDistance(hasObstruction ? baseDistance * 2 : baseDistance)
+
+                // Simplest pathing. Just measures distance
+                case 'simple':
+                    const distance = getDistanceBetween(this.#sourceEntity, listener)
+                    return convertDistance(distance)
+            }
+
+            return 0
         }
 
         /**
          * Sends this message to chat
          */
         send() {
-            if (this.#sourceEntity instanceof Player && !this.#sourceEntity.isEmotingViaArxCommand) speechEmote(this.#sourceEntity, this.rawText)
+            if (!this.#sourceEntity.isEmotingViaArxCommand) speechEmote(this.#sourceEntity, this.rawText)
 
             for (const [listener, { text, isClear }] of this.#entitiesMap) {
                 if (this.options.debug) console.warn(`Processing a chat for ${listener.typeId}`)
@@ -209,7 +263,10 @@ export class Chat {
 
                     // Get souce name
                     let sourceName
-                    if (this.#sourceEntity.typeId === 'minecraft:player') sourceName = this.#sourceEntity.RPName
+                    if (this.#sourceEntity.typeId === 'minecraft:player') {
+                        if (this.type === 'global') sourceName = this.#sourceEntity.name
+                        else sourceName = this.#sourceEntity.RPName
+                    }
                     else {
                         const locKey = this.#sourceEntity.gDP('localizationName') || '.'
                         sourceName = fl(listener, locKey, [], 'sendFalse') || '???'
@@ -272,6 +329,8 @@ export class Chat {
 
     static messageTypes = ['local', 'global', 'shout', 'whisper', 'action'] // Thirst one is a default one
     static defaultMessageType = this.messageTypes[0]
+
+    static speechPathingMethodTypes = ['simple', 'simple3D', 'precise3D']
 }
 
 // Обработка чата before
@@ -294,10 +353,15 @@ world.beforeEvents.chatSend.subscribe(async (eventData) => {
 export async function parceMessage(player, message) {
     const thirstSymb = message[0]
     // Speech types
-    if (thirstSymb === '!') new Chat.Message(player, message.slice(1).trim(), { type: 'shout' }).send()
-    else if (thirstSymb === '#') new Chat.Message(player, message.slice(1).trim(), { type: 'global' }).send()
-    else if (thirstSymb === '*') new Chat.Message(player, message.slice(1).trim(), { type: 'action' }).send()
-    else if (thirstSymb === '.') new Chat.Message(player, message.slice(1).trim(), { type: 'whisper' }).send()
+    let msgType
+    switch (thirstSymb) {
+        case '!': msgType = 'shout'; break
+        case '#': msgType = 'global'; break
+        case '*': msgType = 'action'; break
+        case '.': msgType = 'whisper'; break
+    }
+    console.warn(msgType, message)
+    if (msgType) new Chat.Message(player, message.slice(1).trim(), { type: msgType }).send()
     else { // Default speech
         new Chat.Message(player, message).send()
     }

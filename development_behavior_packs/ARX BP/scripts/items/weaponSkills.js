@@ -741,7 +741,7 @@ export class WeaponSkillsSystem {
                             data.imagePathO.setData(`textures/ui/weapon_skills/${skillId}.png?`)
                             data.isRevealedO.setData(true)
                             p.playSound('random.click')
-                        }, tooltip: "abc"
+                        }
                     })
                     const thisLevel = this.api.getSkillLevel(item, skillId)
                     const text = thisLevel === 0 ? fl(p, 'weapon_skills.form.pick.new_skill') : fl(p, 'weapon_skills.form.pick.upgrade_to', [thisLevel + 1])

@@ -5,6 +5,7 @@ import { isAdmin } from "../arxLib/admin"
 import { Player, world } from "@minecraft/server"
 import { infoScreen } from "./_infoScreen"
 import { RELEASE } from "../_main"
+import { Chat } from "../chat"
 
 /**
  * User's options
@@ -116,33 +117,36 @@ export function arxSettings(p) {
     newForm.show()
 }
 
+/**
+ * Show global setting
+ * @param {Player} p 
+ */
 export function arxGlobalSettings(p) {
 
-    const currentGenerateGrass = gDP(world, 'generateGrass') ?? false
-    const currentAnticheat = gDP(world, 'anticheat') ?? false
-    const currentCameras = gDP(world, 'allowArxCameras') ?? false
-    const currentWorldBorder = gDP(world, 'enableWorldBorder') ?? false
-    const currentWorldBorderRange = gDP(world, 'worldBorderRange') ?? 1000
+    const form = new CustomForm(p, fl(p, 'info.global_settings.title'))
 
-    const form = new ModalFormData()
-        .title(fl(p, 'info.global_settings.title'))
+    const generateGrassO = new ObservableBoolean(gDP(world, 'generateGrass') ?? false, { clientWritable: true })
+    generateGrassO.subscribe(value => sDP(world, 'generateGrass', value))
+    form.toggle(fl(p, 'info.global_settings.generate_grass'), generateGrassO, { description: fl(p, 'info.global_settings.generate_grass.tooltip') })
 
-        .toggle(fl(p, 'info.global_settings.generate_grass'), { defaultValue: currentGenerateGrass, tooltip: fl(p, 'info.global_settings.generate_grass.tooltip') })
-        .toggle(fl(p, 'info.global_settings.anticheat'), { defaultValue: currentAnticheat, tooltip: fl(p, 'info.global_settings.anticheat.tooltip') })
-        .toggle(fl(p, 'info.global_settings.allow_arx_cameras'), { defaultValue: currentCameras })
-        .toggle(fl(p, 'info.global_settings.enable_world_border'), { defaultValue: currentWorldBorder })
-        .slider(fl(p, 'info.global_settings.world_border_range'), 1000, 10000, { defaultValue: currentWorldBorderRange })
+    const anticheatO = new ObservableBoolean(gDP(world, 'anticheat') ?? false, { clientWritable: true })
+    anticheatO.subscribe(value => sDP(world, 'anticheat', value))
+    form.toggle(fl(p, 'info.global_settings.anticheat'), anticheatO, { description: fl(p, 'info.global_settings.anticheat.tooltip') })
 
-        .submitButton(fl(p, 'info.global_settings.submit'))
+    const camerasO = new ObservableBoolean(gDP(world, 'allowArxCameras') ?? false, { clientWritable: true })
+    camerasO.subscribe(value => sDP(world, 'allowArxCameras', value))
+    form.toggle(fl(p, 'info.global_settings.allow_arx_cameras'), camerasO)
 
-    form.show(p).then(response => {
-        const fv = response.formValues
-        if (response.formValues) {
-            sDP(world, 'generateGrass', fv[0])
-            sDP(world, 'anticheat', fv[1])
-            sDP(world, 'allowArxCameras', fv[2])
-            sDP(world, 'enableWorldBorder', fv[3])
-            sDP(world, 'worldBorderRange', fv[4])
+    const speechPathingMethodIndex = Chat.speechPathingMethodTypes.indexOf(gDP(world, 'speechPathingMethod') ?? 'simple3D')
+    const speechPathingMethodO = new ObservableNumber(speechPathingMethodIndex === -1 ? 0 : speechPathingMethodIndex, { clientWritable: true })
+    speechPathingMethodO.subscribe(num => sDP(world, 'speechPathingMethod', Chat.speechPathingMethodTypes[num]))
+    form.dropdown(fl(p, 'info.global_settings.speech_pathing_method'), speechPathingMethodO, Chat.speechPathingMethodTypes.map(type => {
+        return {
+            label: fl(p, `info.global_settings.speech_pathing_method.${type}.label`),
+            value: Chat.speechPathingMethodTypes.indexOf(type),
+            description: fl(p, `info.global_settings.speech_pathing_method.${type}.description`),
         }
-    })
+    }))
+
+    form.show()
 }

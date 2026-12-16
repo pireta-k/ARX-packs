@@ -20,9 +20,11 @@ export const vector = {
     vectorAxes: ['x', 'y', 'z', 'w'],
 
     /** 
-     * @param {VectorAny} vectorA 
-     * @param {VectorAny} vectorB
-     * @returns {VectorAny}
+     * vectorA + vectorB
+     * @template {VectorAny} T
+     * @param {T} vectorA 
+     * @param {T} vectorB
+     * @returns {T}
      */
     sum(vectorA, vectorB) {
         let result = {}
@@ -32,6 +34,55 @@ export const vector = {
             }
         }
         return result
+    },
+
+    /** 
+     * vectorA - vectorB
+     * @template {VectorAny} T
+     * @param {T} vectorA 
+     * @param {T} vectorB
+     * @returns {T}
+     */
+    subtract(vectorA, vectorB) {
+        let result = {}
+        for (const axis of this.vectorAxes) {
+            if (Object.hasOwn(vectorA, axis) || Object.hasOwn(vectorB, axis)) {
+                result[axis] = (vectorA[axis] ?? 0) - (vectorB[axis] ?? 0)
+            }
+        }
+        return result
+    },
+
+    /** 
+     * Normalize vector (turn it to unit vector)
+     * @template {VectorAny} T
+     * @param {T} vector
+     * @returns {T}
+     */
+    normalize(vector) {
+        const length = this.getLength(vector)
+        let result = {}
+        for (const axis of this.vectorAxes) {
+            if (Object.hasOwn(vector, axis)) {
+                result[axis] = length === 0 ? 0 : vector[axis] / length
+            }
+        }
+        return result
+    },
+
+    /**
+     * Get vector length (magnitude)
+     * @param {VectorAny} vector
+     * @returns {number}
+     */
+    getLength(vector) {
+        let sumOfSquares = 0
+        for (const axis of this.vectorAxes) {
+            if (Object.hasOwn(vector, axis)) {
+                sumOfSquares += vector[axis] ** 2
+            }
+        }
+        return Math.sqrt(sumOfSquares)
     },
 
     /**
@@ -127,9 +178,10 @@ export const space = {
 
     /**
      * Get min and max bounds of a space
-     * @param {VectorAny} spaceCornerA 
-     * @param {VectorAny} spaceCornerB 
-     * @returns {{min: VectorAny, max: VectorAny}}
+     * @template {VectorAny} T
+     * @param {T} spaceCornerA 
+     * @param {T} spaceCornerB 
+     * @returns {import("./jsDocInterfaces").MinMaxInterface<T>}}
      */
     getSpaceBounds(spaceCornerA, spaceCornerB) {
         const min = {}
