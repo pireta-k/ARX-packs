@@ -289,6 +289,28 @@ const sequences = {
             { type: "say", sayRawKey: true, messageType: 'local', key: "Finished." },
         ]
     },
+
+    eve_speech: {
+        head: {
+            canBeAppliedOn: ['arx:eve']
+        },
+        body: [
+            { type: "say", key: 'I\'ve started eve_speech', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: "say", key: 'Blah blah', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: "say", key: 'Tung tung sahoor', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+        ]
+    },
 }
 
 /**

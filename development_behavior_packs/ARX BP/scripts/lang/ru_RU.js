@@ -205,6 +205,7 @@ export const ruLocalization = {
     "chat.messageType.shout": 'Крик',
     "chat.messageType.whisper": 'Шёпот',
     "chat.messageType.action": 'Действие',
+    "chat.messageType.thought": 'Мысль',
 
     'trashCan': [
         'Вы слышите... нет, вы чувствуете на себе взгялд мусорного бака. Что он о вас думает? Может ли он вообще думать? Возможно, и у этого бачка есть сознание? Сложно сказать. Можно сказать наверняка лишь то, что существую я, наблюдатель. Моё существование для меня объективно и неоспоримо, в то время как во всём другом можно усомниться.',
@@ -395,4 +396,8 @@ export const ruLocalization = {
     'weapon_skills.skill.moreSkills.description': 'Мгновенно добавляет 2 неиспользованных очка навыка оружия',
     'weapon_skills.skill.slasher.name': 'Нагибатор',
     'weapon_skills.skill.slasher.description': '$0$% шанс пробить блокировку врага и нанести ему $1$x от вашего базового урона',
+
+    'stress.on_level_change.wrapper': '$0$ Мне $1$',
+    'stress.on_level_change.better': 'лучше',
+    'stress.on_level_change.worse': 'хуже',
 }

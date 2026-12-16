@@ -25,7 +25,7 @@ import { Cache } from "../arxLib/cache"
 
 // Other core parts
 import { getNearestPlayer } from "../getNearestPlayer"
-import { msgFromGuide } from "../chat"
+import { Chat, msgFromGuide } from "../chat"
 import { getEntityFamilies } from "../_main"
 import { getHoster } from "../arxLib/admin"
 import { playSound } from "../arxLib/audio"
@@ -651,30 +651,25 @@ export const coreFramework = {
                     // Выдаем черту, если под стрессом
                     const traitRand = Math.random()
 
-                    let traitProbability
-
-                    if (checkForTrait(player, 'unstable')) traitProbability = 0.005
-                    else traitProbability = 0.0025
+                    let traitProbability = 0.0025
+                    if (checkForTrait(player, 'unstable')) traitProbability *= 2
 
                     if (traitRand < traitProbability) {
                         acquireTrait(player, [2, 3, 4])
                     }
                 }
 
-                // Вывод в чат
-                let stressLevelOld = player.getDynamicProperty('stressLevel') // Уровень стресса в прошлый проход
+                // Say to player
+                let stressLevelOld = gDP(player, 'stressLevel', 0)
                 if (stressLevelOld != stressLevel) {
 
                     const stressLevelAbs = Math.abs(stressLevel)
 
-                    const word1 = stressLevelOld < stressLevel ? "хуже" : "лучше"
+                    const word1 = stressLevelOld < stressLevel ? fl(player, 'stress.on_level_change.worse') : fl(player, 'stress.on_level_change.better')
                     const icon = stressLevel > 0 ? '' : stressLevel === 0 ? '' : ''
-                    const word2 = stressLevel > 0 ? 'стресса' : 'счастья'
-                    const color = stressLevel > 1 ? '§c' : stressLevel < -1 ? '§a' : ''
+                    const iconRepeated = icon.repeat(stressLevelAbs != 0 ? stressLevelAbs : 1)
 
-                    const stressOutputLevel = stressLevelAbs == 4 ? 'Макс.' : stressLevelAbs.toString()
-
-                    player.sendMessage(`[Стало ${word1}] ${icon.repeat(stressLevelAbs != 0 ? stressLevelAbs : 1)} (${color}${stressOutputLevel} §fур. ${word2})`)
+                    new Chat.Message(player, fl(player, 'stress.on_level_change.wrapper', [iconRepeated, word1]), { type: 'thought' }).send()
                 }
 
                 // Записываем полученные переменные в DP

@@ -19,6 +19,7 @@ import { NPCManager } from "../npcManager";
 import { sPerm } from "../arxLib/shortcuts";
 import { vector } from "../arxLib/3d";
 import { WeaponSkillsSystem } from "./weaponSkills";
+import { Chat } from "../chat";
 
 // RMB
 world.afterEvents.itemUse.subscribe(async (event) => {
@@ -30,7 +31,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
         // Test
         case "arx:mod_sword":
             if (manageCD(player)) {
-
+                new Chat.Message(player, 'test', { type: 'thought' }).send()
             }
             break
 

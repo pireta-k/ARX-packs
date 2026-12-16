@@ -16,7 +16,7 @@ import { vector } from "./arxLib/3d"
 
 /**
  * @typedef ChatMessageOptions
- * @property {'local' | 'global' | 'shout' | 'whisper' | 'action'} [type]
+ * @property {'local' | 'global' | 'shout' | 'whisper' | 'action' | 'thought'} [type]
  * @property {Boolean} [debug]
  * @property {Boolean} [contentIsLocalizationKey=false] - for Dynamic NPC (they usually talk with localization, not direct text)
  */
@@ -80,6 +80,10 @@ export class Chat {
                 case 'action':
                     this.#clearDistance = 12
                     this.#style = '§b'
+                    break
+                case 'thought':
+                    this.#clearDistance = 0
+                    this.#style = '§n'
                     break
                 default:
                     this.#clearDistance = 0
@@ -226,16 +230,29 @@ export class Chat {
 
                     const direction = vector.normalize(diff)
 
-                    let hasObstruction
+                    // Check for obstructions
+                    let obstrucionMult = 1
                     try {
                         const block = this.#sourceEntity.dimension.getBlockFromRay(head1, direction, { maxDistance: baseDistance, includePassableBlocks: false, includeLiquidBlocks: false })?.block
-                        hasObstruction = !!block
+                        obstrucionMult = !!block ? 2 : 1
                     }
-                    catch {
-                        hasObstruction = false
+                    catch { }
+
+                    // Check for view direction
+                    let viewDirectionMult = 1
+                    if (listener !== this.#sourceEntity) {
+                        const angle = vector.angleBetween(this.#sourceEntity.getViewDirection(), diff)
+                        const minAngle = Math.PI * 0.25 // 45°
+                        const maxAngle = Math.PI // 180°
+
+                        // Smoothly increase multiplier from 1 to 2 between 45° and 180°
+                        if (angle > minAngle) {
+                            const clampedAngle = Math.min(angle, maxAngle)
+                            viewDirectionMult = 1 + (clampedAngle - minAngle) / (maxAngle - minAngle)
+                        }
                     }
 
-                    return convertDistance(hasObstruction ? baseDistance * 2 : baseDistance)
+                    return convertDistance(baseDistance * obstrucionMult * viewDirectionMult)
 
                 // Simplest pathing. Just measures distance
                 case 'simple':
@@ -250,9 +267,20 @@ export class Chat {
          * Sends this message to chat
          */
         send() {
-            if (!this.#sourceEntity.isEmotingViaArxCommand) speechEmote(this.#sourceEntity, this.rawText)
+            if (!this.#sourceEntity.isEmotingViaArxCommand && !['global', 'whisper', 'thought'].includes(this.type)) speechEmote(this.#sourceEntity, this.rawText)
 
-            for (const [listener, { text, isClear }] of this.#entitiesMap) {
+            // if (this.type === 'thought') {
+            //     if (this.#sourceEntity.typeId === 'minecraft:player') {
+            //         const typeFromLang = fl(this.#sourceEntity, this.#messageTypeLangKey)
+            //         const typeText = listener.gDP('myRule:chatPrefixes') === 'short' ? typeFromLang[0] : typeFromLang
+
+            //         this.#sourceEntity.sendMessage(`[${this.#style}${typeText}§f] <${sourceName}§f> ${text}`)
+            //     }
+
+            //     return
+            // }
+
+            for (let [listener, { text, isClear }] of this.#entitiesMap) {
                 if (this.options.debug) console.warn(`Processing a chat for ${listener.typeId}`)
 
                 // Player recieves a message
@@ -272,8 +300,26 @@ export class Chat {
                         sourceName = fl(listener, locKey, [], 'sendFalse') || '???'
                     }
 
+                    // Make text small
+                    if (this.type === 'whisper') text = text.toLowerCase()
+                    // Make text CAPS (and do not break formatting)
+                    else if (this.type === 'shout') {
+                        let lastProcessedSymbol = undefined
+                        let newText = ''
+                        for (let i = 0; i < text.length; i++) {
+                            const doUpperCase = lastProcessedSymbol !== '§'
+                            const symbol = text[i]
+
+                            newText += doUpperCase ? symbol.toUpperCase() : symbol
+                            lastProcessedSymbol = symbol
+                        }
+                        text = newText
+                        text += '!'
+                    }
+
                     // Send
-                    listener.sendMessage(`[${this.#style}${typeText}§f] <${sourceName}§f> ${text}`)
+                    if (this.type === 'thought') listener.sendMessage(`[${this.#style}${typeText}§f] ${text}`)
+                    else listener.sendMessage(`[${this.#style}${typeText}§f] <${sourceName}§f> ${text}`)
                 }
                 // Dynamic NPC recieves a message. Doesn't resieves it's own messages
                 else if (listener !== this.#sourceEntity) {
@@ -327,7 +373,7 @@ export class Chat {
         return (e.typeId === 'minecraft:player') || getEntityFamilies(e).includes('dynamic_npc')
     }
 
-    static messageTypes = ['local', 'global', 'shout', 'whisper', 'action'] // Thirst one is a default one
+    static messageTypes = ['local', 'global', 'shout', 'whisper', 'action', 'thought'] // Thirst one is a default one
     static defaultMessageType = this.messageTypes[0]
 
     static speechPathingMethodTypes = ['simple', 'simple3D', 'precise3D']
@@ -359,8 +405,8 @@ export async function parceMessage(player, message) {
         case '#': msgType = 'global'; break
         case '*': msgType = 'action'; break
         case '.': msgType = 'whisper'; break
+        case '?': msgType = 'thought'; break
     }
-    console.warn(msgType, message)
     if (msgType) new Chat.Message(player, message.slice(1).trim(), { type: msgType }).send()
     else { // Default speech
         new Chat.Message(player, message).send()

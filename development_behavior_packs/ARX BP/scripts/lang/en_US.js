@@ -490,6 +490,7 @@ export const enLocalization = {
     "chat.messageType.shout": 'Shout',
     "chat.messageType.whisper": 'Whisper',
     "chat.messageType.action": 'Action',
+    "chat.messageType.thought": 'Thought',
 
     "suicide.title": 'Suicide',
     "suicide.body": 'Hold on!\n\nYou are going to kill §a$0$§f FOREVER. You could NEVER play this character again.\nAfter that, you will be able to create a new character.\n\nAre you sure you want to do this?',
@@ -700,4 +701,8 @@ export const enLocalization = {
     'effectsStacker.basicStrength.cd': 'attack cooldown',
     'effectsStacker.basicStrength.sharp_wskill_buff': 'weapon\'s Sharp skill',
     'effectsStacker.basicStrength.heavy_wskill_buff': 'weapon\'s Heavy skill',
+
+    'stress.on_level_change.wrapper': '$0$ I feel $1$',
+    'stress.on_level_change.better': 'better',
+    'stress.on_level_change.worse': 'worse',
 }

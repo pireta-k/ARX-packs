@@ -156,7 +156,29 @@ export const vector = {
         }
 
         return vector
-    }
+    },
+
+     /**
+     * Get angle between two vectors (in radians, from 0 to PI)
+     * @template {VectorAny} T
+     * @param {T} vectorA
+     * @param {T} vectorB
+     * @returns {number}
+     */
+    angleBetween(vectorA, vectorB) {
+        const lengthProduct = this.getLength(vectorA) * this.getLength(vectorB)
+        if (lengthProduct === 0) return 0
+
+        let dotProduct = 0
+        for (const axis of this.vectorAxes) {
+            if (Object.hasOwn(vectorA, axis) && Object.hasOwn(vectorB, axis)) {
+                dotProduct += vectorA[axis] * vectorB[axis]
+            }
+        }
+
+        const cos = Math.max(-1, Math.min(1, dotProduct / lengthProduct))
+        return Math.acos(cos)
+    },
 }
 
 export const space = {

@@ -27,6 +27,8 @@ export class Knockout {
         system.run(() => {
             console.warn(p.RPName + ' has entered knockout')
 
+            p.dimension.playSound('game.player.hurt', p.location)
+
             // Check
             if (!this.isValidForKnockoutOperations(p)) {
                 return
