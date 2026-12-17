@@ -1,7 +1,7 @@
 // ARX javascript
 
 // Imports - Minecraft
-import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, TicksPerSecond, EntityHealthComponent, Dimension, BlockComponentTypes, BlockTypes, Entity, EntityDamageCause } from "@minecraft/server"
+import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, TicksPerSecond, EntityHealthComponent, Dimension, BlockComponentTypes, BlockTypes, Entity, EntityDamageCause, InputButton, ButtonState } from "@minecraft/server"
 
 import './vanillaPrototypes'
 
@@ -106,8 +106,8 @@ world.afterEvents.playerButtonInput.subscribe((event) => {
     const state = event.newButtonState
     const player = event.player
 
-    if (button === 'Sneak') {
-        if (state === 'Pressed') {
+    if (button === InputButton.Sneak) {
+        if (state === ButtonState.Pressed) {
             const item = getItem(player, 'mainhand')
             if (item) {
                 // Update staff display data
@@ -115,7 +115,7 @@ world.afterEvents.playerButtonInput.subscribe((event) => {
                 let staffChannels
                 for (const tag of itemTags) {
                     if (tag.includes('staff_channels_')) {
-                        staffChannels = parseInt(tag.slice(15))
+                        staffChannels = +tag.slice(15)
                     }
                 }
                 if (itemTags.includes('is_staff')) getActiveStaffChannel(player, staffChannels, true, true)
@@ -1068,10 +1068,13 @@ system.beforeEvents.startup.subscribe(initEvent => {
                 }
             ]
         },
-        (origin, arg0) => {
+        (origin, emotion) => {
             const p = origin.initiator ?? origin.sourceEntity
             // Run emotion
-            emote(p, arg0)
+            if (!emotionsList.includes(emotion)) {
+                return { status: CustomCommandStatus.Failure, message: fl(p, 'emote.invalid_emotion') }
+            }
+            emote(p, emotion)
             return { status: CustomCommandStatus.Success }
         }
     )

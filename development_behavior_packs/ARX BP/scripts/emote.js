@@ -33,7 +33,7 @@ export function emote(p, emotion) {
         sl(p, 'emote.cannot_cus_flying', [], '§c')
         return
     }
-
+    
     // Set emotion
     system.run(function () {
         p.sDP('hasEverEmoted', true)

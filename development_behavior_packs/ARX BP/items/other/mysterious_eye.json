@@ -2,14 +2,14 @@
     "format_version": "1.21.0",
     "minecraft:item": {
         "components": {
-            "minecraft:icon": "arx:myterious_eye",
+            "minecraft:icon": "arx:mysterious_eye",
             "minecraft:cooldown": {
-                "category": "myterious_eye",
+                "category": "mysterious_eye",
                 "duration": 10
             }
         },
         "description": {
-            "identifier": "arx:myterious_eye",
+            "identifier": "arx:mysterious_eye",
             "menu_category": {
                 "category": "items"
             }

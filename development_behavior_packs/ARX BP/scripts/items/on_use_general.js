@@ -1,9 +1,8 @@
 // Imports - Minecraft
-import { world, system, TicksPerSecond, ItemStack, EntityComponent, EntityComponentTypes, EquipmentSlot, EntitySwingSource, Player } from "@minecraft/server";
-import { ActionFormData, CustomForm, ModalFormData, ObservableBoolean, ObservableNumber, ObservableString } from "@minecraft/server-ui";
+import { world, system, TicksPerSecond, ItemStack, EntityComponentTypes, EquipmentSlot, EntitySwingSource, Player, ItemTypes } from "@minecraft/server";
+import { CustomForm, ObservableBoolean, ObservableString } from "@minecraft/server-ui";
 
 import { setScore } from "../arxLib/scoresOperations";
-import { getNearestPlayer } from "../getNearestPlayer"
 import { checkForItem } from "./checkForItem"
 import { infoScreen } from '../info/_infoScreen'
 import { manageCD } from "../manageCD";
@@ -323,7 +322,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             break
 
 
-        case "arx:myterious_eye":
+        case "arx:mysterious_eye":
             if (manageCD(player)) {
                 const randTitle = Math.floor(Math.random() * 10)
                 if (randTitle == 0) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для рыбалки" } ] }`) }
@@ -592,4 +591,13 @@ export function launchBlocking(player, mainhandItem) {
             break
         }
     }
+}
+
+/**
+ * Does the item's ID exists in minecraft + installed addons?
+ * @param {string} itemId 
+ * @returns {boolean}
+ */
+export function doesItemIdExist(itemId) {
+    return !!ItemTypes.get(itemId)
 }

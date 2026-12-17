@@ -336,7 +336,7 @@ export const ruLocalization = {
     'weapon_skills.skill.orbSpawner.description': 'Создает $0$ дополнительных сфер опыта',
     'weapon_skills.skill.pillar.name': 'Столп',
     'weapon_skills.skill.pillar.description': 'Вас откинет на $0$% слабее, если ваша атака была заблокирована',
-    'weapon_skills.skill.beautiful.name': 'Красвый',
+    'weapon_skills.skill.beautiful.name': 'Красивый',
     'weapon_skills.skill.beautiful.description': '+$0$ счастья в секунду (1000 счастья = +1 уровень счастья)',
 
     // Rare

@@ -2,14 +2,11 @@ import { acquireTrait, checkForTrait } from "../traits/traitsOperations"
 import { sDP, iDP, gDP } from "../arxLib/dp"
 import { sl, fl } from '../lang/fetchLocalization'
 import { consumeFiolix } from "./fiolix"
+import { ItemStack, Player } from "@minecraft/server";
 
 // Potions, alcohol and consumables with unusual effect
 
-// === Example for potionsRegistry ===
-// 'arx:potion': (player => {
-//     Function
-// }),
-
+/** @type {Record<string, (p: Player): undefined>} */
 export const potionsRegistry = {
     // === ALCOHOL ===
     'arx:ale': (p => p.addEffect('regeneration', 160)),
@@ -133,6 +130,12 @@ const permanentBonuses = {
     },
 }
 
+/**
+ * Runs when a player consumes something
+ * @param {Player} player 
+ * @param {ItemStack} itemStack 
+ * @returns 
+ */
 export function onPotionConsume(player, itemStack) {
 
     const potionId = itemStack.typeId

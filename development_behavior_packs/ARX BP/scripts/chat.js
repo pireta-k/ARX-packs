@@ -51,7 +51,6 @@ export class Chat {
                 console.warn('Trying to create a localization-type message with empty localization key')
             }
 
-            /** @type {ChatProcessor} */
             this.options = options
             this.#sourceEntity = sourceEntity // An entity that sends a message
             this.#originalText = content // An original text without any modifications
@@ -96,10 +95,13 @@ export class Chat {
             this.#fullDistance = this.#clearDistance * 2
 
             if (!this.#isTransDimensional) {
-                this.#targetEntities = this.#sourceEntity.dimension.getEntities({
-                    location: this.#sourceEntity.location,
-                    maxDistance: this.#fullDistance
-                }).filter(e => Chat.canHear(e))
+                if (this.type === 'thought') this.#targetEntities = [this.#sourceEntity]
+                else {
+                    this.#targetEntities = this.#sourceEntity.dimension.getEntities({
+                        location: this.#sourceEntity.location,
+                        maxDistance: this.#fullDistance
+                    }).filter(e => Chat.canHear(e))
+                }
             } else {
                 this.#targetEntities = world.getEntitiesInAllDimensions().filter(e => Chat.canHear(e))
             }
@@ -267,18 +269,7 @@ export class Chat {
          * Sends this message to chat
          */
         send() {
-            if (!this.#sourceEntity.isEmotingViaArxCommand && !['global', 'whisper', 'thought'].includes(this.type)) speechEmote(this.#sourceEntity, this.rawText)
-
-            // if (this.type === 'thought') {
-            //     if (this.#sourceEntity.typeId === 'minecraft:player') {
-            //         const typeFromLang = fl(this.#sourceEntity, this.#messageTypeLangKey)
-            //         const typeText = listener.gDP('myRule:chatPrefixes') === 'short' ? typeFromLang[0] : typeFromLang
-
-            //         this.#sourceEntity.sendMessage(`[${this.#style}${typeText}§f] <${sourceName}§f> ${text}`)
-            //     }
-
-            //     return
-            // }
+            if (!this.#sourceEntity.isEmotingViaArxCommand && !['global', 'whisper', 'thought', 'action'].includes(this.type)) speechEmote(this.#sourceEntity, this.rawText)
 
             for (let [listener, { text, isClear }] of this.#entitiesMap) {
                 if (this.options.debug) console.warn(`Processing a chat for ${listener.typeId}`)
@@ -407,7 +398,10 @@ export async function parceMessage(player, message) {
         case '.': msgType = 'whisper'; break
         case '?': msgType = 'thought'; break
     }
-    if (msgType) new Chat.Message(player, message.slice(1).trim(), { type: msgType }).send()
+    if (msgType) {
+        if (message.length === 1) sl(player, 'chat.cannot_send_empty', [], '§c')
+        else new Chat.Message(player, message.slice(1).trim(), { type: msgType }).send()
+    }
     else { // Default speech
         new Chat.Message(player, message).send()
     }

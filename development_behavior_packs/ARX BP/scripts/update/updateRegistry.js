@@ -21,35 +21,30 @@ import { sDP } from "../arxLib/dp"
 export const updateRegistry = [
     // Set settings to the default values
     {
-        'version': [0, 0, 1],
-        'do': async () => {
+        version: [0, 0, 1],
+        do: async () => {
             // Gamerules default settings
-            world.gameRules.sendCommandFeedback = false
             world.gameRules.doInsomnia = false
             world.gameRules.doWeatherCycle = false
             world.gameRules.showDeathMessages = false
             world.gameRules.doImmediateRespawn = true
-            world.gameRules.locatorBar = false
             world.gameRules.spawnRadius = 0
             world.gameRules.showTags = false
-            world.gameRules.naturalRegeneration = true
-            world.gameRules.recipesUnlock = false
+            world.gameRules.playerWaypoints = false
 
             // Arx default settings
             sDP(world, 'generateGrass', true)
             sDP(world, 'anticheat', true)
             sDP(world, 'allowArxCameras', false)
-            sDP(world, 'enableWorldBorder', false)
-            sDP(world, 'worldBorderRange', 5000)
             sDP(world, 'enableAmbienceCore', true)
             sDP(world, 'enableFogs', true)
         }
     },
     // Create lobby
     {
-        'version': [0, 0, 5],
-        'do': () => {
-            console.warn('Update 0.0.2')
+        version: [0, 0, 5],
+        do: () => {
+            console.warn('Update test')
         }
     }
 ]

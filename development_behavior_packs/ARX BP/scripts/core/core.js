@@ -6,7 +6,7 @@ import { system, world, EntityComponentTypes, EquipmentSlot, MolangVariableMap, 
 import { getScore, setScore } from '../arxLib/scoresOperations'
 import { XP } from '../skills'
 import { checkForItem } from "../items/checkForItem"
-import { ModalFormData, MessageFormData, MessageFormResponse, uiManager } from "@minecraft/server-ui"
+import { uiManager } from "@minecraft/server-ui"
 import { getPlayersInRadius } from '../getPlayersInRadius'
 import { getActiveStaffChannel } from '../magic/getActiveStaffChannel'
 import { channelRomanNums } from '../magic/channelRomanNums'
@@ -34,6 +34,7 @@ import { getItem } from "../items/getItem"
 import { EffectsStacker } from "../effectStacker"
 import { Weight } from "../items/weight"
 import { WeaponSkillsSystem } from "../items/weaponSkills"
+import { random } from "../arxLib/random"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -110,8 +111,8 @@ export const coreFramework = {
             }
         }
     },
-    // Melee pvp system
-    meleePVPSystem: {
+    // Melee fight system
+    meleeFightSystem: {
         tickSpeed: 1,
         operations: (data) => {
             for (const player of data.players) {
@@ -120,7 +121,7 @@ export const coreFramework = {
                     iDP(player, 'blockingResistanceCD', -1)
                     if (gDP(player, 'blockingResistanceCD') === 0) {
                         // CD ended
-                        player.runCommand('event entity @s arx:set_default_damage_sensor')
+                        player.triggerEvent('arx:set_default_damage_sensor')
                     }
                 }
                 if (gDP(player, 'blockingPlayerWasAttacked') > 0) iDP(player, 'blockingPlayerWasAttacked', -1)
@@ -218,22 +219,14 @@ export const coreFramework = {
                     player.runCommand('inputpermission set @s camera enabled')
                     if (!player.isRiding) { player.runCommand('inputpermission set @s movement enabled') }
 
-                    // Говорим фразу
-                    {
-                        const rand = Math.floor(Math.random() * 3)
-                        const text =
-                            rand === 0 ? 'Где я...?' :
-                                rand === 1 ? 'Сколько прошло времени...?' : 'Как больно...'
-
-                        player.sendMessage(`§o§e${text}\n§7Вы ещё не до конца поняли, что к чему, но уже готовы бежать. (Получен временный бонус скорости)`)
-                        sDP(player, 'speedBoostAfterKnockout', 40)
-                    }
+                    new Chat.Message(player, 'knockout.end_thought', { contentIsLocalizationKey: true, type: 'thought' }).send()
+                    sDP(player, 'speedBoostAfterKnockout', 40)
 
                     // Очищаем блокировщики слота
                     player.runCommand('clear @s arx:slot_blocker')
                 }
 
-                // === Reviving processing ===
+                // === Revive processing ===
 
                 if (player.getProperty('arx:is_knocked') === false, player.isSneaking) {
 
@@ -258,13 +251,10 @@ export const coreFramework = {
                                 // Мы воскресили до нужного reviveDelay or more (reviveDelay >= 10)
                                 if (nearbyPlayer.getDynamicProperty('reviveDelay') >= 10) {
                                     // Отправляем сообщение поднимаемому
-                                    if (nearbyPlayer.getDynamicProperty("respawnDelay") === 0) {
-                                        nearbyPlayer.runCommand(`tellraw @s { "rawtext": [ { "text": "${player.getDynamicProperty('name')} §aпомогает мне. Притворяться вырубленным сейчас не выйдет" } ] }`)
-                                    } else {
-                                        nearbyPlayer.runCommand(`tellraw @s { "rawtext": [ { "text": "${player.getDynamicProperty('name')} §aпомогает мне" } ] }`)
-                                    }
+                                    const key = gDP(nearbyPlayer, 'respawnDelay', 0) === 0 ? 'knockout.revived_when_playing_dead' : 'knockout.revived'
+                                    new Chat.Message(nearbyPlayer, fl(nearbyPlayer, key, [player.RPName]), { type: 'thought' }).send()
                                     // Отправляем сообщение поднимающему
-                                    player.runCommand(`tellraw @s { "rawtext": [ { "text": "${nearbyPlayer.getDynamicProperty('name')} §aчувствует себя лучше" } ] }`)
+                                    new Chat.Message(player, fl(player, 'knockout.revived_someone', [nearbyPlayer.RPName]), { type: 'thought' }).send()
 
                                     // Выставляем данные
                                     sDP(nearbyPlayer, 'respawnDelay', 0)
@@ -412,51 +402,6 @@ export const coreFramework = {
                     player.runCommand('playsound tick @s ~ ~ ~')
                 }
                 iDP(player, 'amul_hypersynergyCD', -1)
-            }
-        }
-    },
-    // World border -- Remove?
-    worldBorder: {
-        tickSpeed: 4,
-        condition: () => gDP(world, 'enableWorldBorder'),
-        operations: (data) => {
-            for (const player of data.players) {
-                // Контроль расстояния от места спавна
-                if (player.getDynamicProperty('hasRegisteredCharacter') && player.getGameMode() !== 'Creative' && player.getGameMode() !== 'Spectator' && player.dimension.id === 'minecraft:overworld') {
-                    // Задаем двумерные векторы
-                    const worldCenter = [-2066, 1733]
-                    const playerLocation = [player.location.x, player.location.z];
-
-                    // Рассчитываем дистанцию
-                    const distance = Math.sqrt(Math.pow(playerLocation[0] - worldCenter[0], 2) + Math.pow(playerLocation[1] - worldCenter[1], 2));
-
-                    // Обрабатываем максимальную дистанцию
-                    const maxDistance = 2000
-                    const warnDistance = maxDistance - 6
-
-                    if (distance > maxDistance) {
-                        // Вычисляем вектор от центра к игроку
-                        const dx = playerLocation[0] - worldCenter[0];
-                        const dz = playerLocation[1] - worldCenter[1];
-
-                        // Нормализуем вектор (приводим к единичной длине)
-                        const normalizedDx = dx / distance;
-                        const normalizedDz = dz / distance;
-
-                        // Вычисляем координаты на границе цилиндра
-                        const teleportX = worldCenter[0] + normalizedDx * maxDistance;
-                        const teleportZ = worldCenter[1] + normalizedDz * maxDistance;
-
-                        // Телепортируем игрока на границу цилиндра
-                        //  Замена знач1 и знач2 переменными телепорта
-                        player.runCommand(`tp @s ${teleportX} ~ ${teleportZ} facing ${worldCenter[0]} ~ ${worldCenter[1]}`);
-                        player.runCommand('damage @s 0 magic')
-                    }
-                    if (distance > warnDistance) {
-                        player.runCommand(`tellraw @s { "rawtext": [ { "text": "§cВы дошли до границы мира. Пожалуйста, продолжайте своё путешествие в другом направлении." } ] }`)
-                        player.runCommand('effect @s blindness 2 0 true')
-                    }
-                }
             }
         }
     },
@@ -785,12 +730,12 @@ export const coreFramework = {
 
 
 
-                    const symbolType = freezing > 0 ? "" : ""
-                    const message = freezing > 0 ? " §bВы замерзаете§f " : " §cВам жарко§f "
+                    const typeSymbol = freezing > 0 ? "" : ""
+                    const message = freezing > 0 ? ` §b${fl(p, 'temperature.freezing')}§f ` : ` §c${fl(p, 'temperature.hot')}§f `
 
                     let symbolLine = ''
                     for (let i = 0; i < numOfSymbols; i++) {
-                        symbolLine += symbolType
+                        symbolLine += typeSymbol
                     }
 
                     const resultLine = symbolLine + message + symbolLine
@@ -802,8 +747,9 @@ export const coreFramework = {
                 const damageType = freezing > 0 ? 'freezing' : 'fire'
 
                 // Можно ли вообще нанести урон
-                if (Math.abs(freezing) > 20) {
-                    if (Math.random() < (Math.abs(freezing) / 100)) {
+                const freezingAbs = Math.abs(freezing)
+                if (freezingAbs > 20) {
+                    if (random.percent(freezingAbs)) {
                         player.runCommand(`damage @s 1 ${damageType}`)
                     }
                 }
@@ -913,14 +859,14 @@ export const coreFramework = {
             for (const player of data.players) {
                 // Уменьшение DP из dynamicPropertiesToDecrease
                 for (const dp in dynamicPropertiesToDecrease) {
-                    const DPValue = player.getDynamicProperty(dp)
+                    const currentValue = gDP(player, dp)
 
-                    if (DPValue > 0) {
-                        iDP(player, dp, -1)
-
-                        if (DPValue === 1 && dynamicPropertiesToDecrease[dp] !== undefined) {
-                            player.sendMessage(dynamicPropertiesToDecrease[dp])
+                    if (currentValue > 0) {
+                        if (currentValue === 1 && dynamicPropertiesToDecrease[dp]) {
+                            dynamicPropertiesToDecrease[dp](player)
                         }
+
+                        iDP(player, dp, -1)
                     }
                 }
             }
@@ -1356,7 +1302,7 @@ world.afterEvents.worldLoad.subscribe(async () => {
         }, 1)
     }
     catch (error) {
-        console.error(`${errorName}: CRITICAL - Cannot launch core system: ${error}`)
+        console.error(`${errorName}: CRITICAL - Cannot launch core: ${error}`)
     }
 })
 // =====================
@@ -1366,37 +1312,37 @@ world.afterEvents.worldLoad.subscribe(async () => {
 
 
 // DP, которые мы уменьшаем вплоть до 0 (inclusive)
-// 'dp': 'Сообщение при снижении до 0'
+/** @type {Record<string, (p: Player) => void | undefined>} */
 const dynamicPropertiesToDecrease = {
     'noRainFog': undefined,
     'noNightFog': undefined,
     'statsBonusByFiolix': undefined,
-    'scrollOfHealingCD': '§aСвиток исцеления снова можно использовать',
+    'scrollOfHealingCD': (p) => new Chat.Message(p, fl(p, 'on_dp_reach_0.healing_scroll'), { type: 'thought' }).send(),
     'autoHPRegenCD': undefined,
     'speedBoostAfterKnockout': undefined,
-    'speedBoost:level0': '§6Бонус скорости от заклинания [ур. 1] закончился',
-    'speedBoost:level1': '§6Бонус скорости от заклинания [ур. 2] закончился',
-    'speedBoost:level2': '§6Бонус скорости от заклинания [ур. 3] закончился',
-    'speedBoost:level3': '§6Бонус скорости от заклинания [ур. 4] закончился',
-    'shootingBoostBySpell_plus2': '§6Бонус стрельбы от заклинания (+2) закончился',
-    'shootingBoostBySpell_plus4': '§6Бонус стрельбы от заклинания (+4) закончился',
-    'shootingBoostBySpell_minus2': '§aШтраф стрельбы от заклинания (-2) закончился',
-    'shootingBoostBySpell_minus4': '§aШтраф стрельбы от заклинания (-4) закончился',
-    'allowArchilight': '§6Действие архисвета закончилось',
-    'allowMagilight': '§6Действие магисвета закончилось',
-    'foodCD': '§aВы снова не против перекусить',
-    'spellOfSmallHead': 'Заклинание маленькой головы закончилось',
+    'speedBoost:level0': undefined,
+    'speedBoost:level1': undefined,
+    'speedBoost:level2': undefined,
+    'speedBoost:level3': undefined,
+    'shootingBoostBySpell_plus2': undefined,
+    'shootingBoostBySpell_plus4': undefined,
+    'shootingBoostBySpell_minus2': undefined,
+    'shootingBoostBySpell_minus4': undefined,
+    'allowArchilight': (p) => new Chat.Message(p, fl(p, 'on_dp_reach_0.archilight'), { type: 'thought' }).send(),
+    'allowMagilight': (p) => new Chat.Message(p, fl(p, 'on_dp_reach_0.magilight'), { type: 'thought' }).send(),
+    'foodCD': (p) => new Chat.Message(p, fl(p, 'food.can_gain_happiness_again'), { type: 'thought' }).send(),
+    'spellOfSmallHead': (p) => new Chat.Message(p, fl(p, 'on_dp_reach_0.small_head'), { type: 'thought' }).send(),
     // Ultima Potions
-    'maxMPBonusFromPotion': '§eБонус максимальной маны (+15) от зелья закончился',
-    'maxMPBonusFromPotionImproved': '§eБонус максимальной маны (+45) от зелья закончился',
+    'maxMPBonusFromPotion': undefined,
+    'maxMPBonusFromPotionImproved': undefined,
 
-    'MPRegenBonusFromPotion': '§eБонус регенерации маны (+0.3/сек) от зелья закончился',
-    'MPRegenBonusFromPotionImproved': '§eБонус регенерации маны (+1/сек) от зелья закончился',
+    'MPRegenBonusFromPotion': undefined,
+    'MPRegenBonusFromPotionImproved': undefined,
 
-    'freezingBlockByPotion': '§6Неуязвимость к холоду от зелья закончилась',
+    'freezingBlockByPotion': undefined,
 
-    'weighLimitBonusByPotion': '§6Бонус к весу (+2) от зелья закончился',
-    'weighLimitBonusByPotionImproved': '§6Бонус к весу (+6) от зелья закончился',
+    'weighLimitBonusByPotion': undefined,
+    'weighLimitBonusByPotionImproved': undefined,
 
     'fiolix': undefined,
 

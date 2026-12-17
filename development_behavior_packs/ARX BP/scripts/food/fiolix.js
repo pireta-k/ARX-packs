@@ -1,6 +1,7 @@
 import { Player } from "@minecraft/server";
 import { gDP, sDP } from "../arxLib/dp";
 import { sl } from "../lang/fetchLocalization";
+import { Chat } from "../chat";
 
 /**
  * Consume fiolix
@@ -17,13 +18,11 @@ export function consumeFiolix(p, power) {
     const valueAfter = valueBefore + power
     sDP(p, fiolixDPName, valueAfter)
 
-    if (valueBefore < 200) {
-        sl(p, 'fiolix.reaction.best')
-    } else if (valueBefore < 400) {
-        sl(p, 'fiolix.reaction.good')
-    } else if (valueBefore < 600) {
-        sl(p, 'fiolix.reaction.bad')
-    } else {
-        sl(p, 'fiolix.reaction.horrible')
-    }
+    let key
+    if (valueBefore < 200) key = 'fiolix.reaction.best'
+    else if (valueBefore < 400) key = 'fiolix.reaction.good'
+    else if (valueBefore < 600) key = 'fiolix.reaction.bad'
+    else key = 'fiolix.reaction.horrible'
+
+    new Chat.Message(p, key, { contentIsLocalizationKey: true, type: 'thought' }).send()
 }

@@ -1,7 +1,5 @@
 // Insertions are defined as $num-of-insertion$
 export const enLocalization = {
-    'test': ['abc', 'def', 'ghi'],
-
     'lobby.statue_of_sinriada': "A statue of a tall women. The text on the nameplate is highly damaged, you can't understand it",
     'lobby.new_player_auto_gamemode_change': "Player $0$ §ajust entered Arx for the first time§f! Their gamemode was Creative, and it was automatically switched to Survival",
 
@@ -9,9 +7,6 @@ export const enLocalization = {
     'lobby.registration.cannot_registrate.already_has_a_character': "You shouldn't be here after completing registration, so this is likely a bug. You can return to the spawn point from here.",
     'lobby.registration.cannot_registrate.arx_is_setting_up': "Arx is still setting up. Please wait for it to finish.",
     'lobby.registration.cannot_registrate.return_to_spawn_button': "Return to the spawn in the overworld",
-
-    'lobby.registration.lang.title': "Language",
-    'lobby.registration.lang.body': "Pick your language",
 
     'lobby.registration.gender.title': "Character's gender",
     'lobby.registration.gender.body': "Choose your character's gernder.\nIt doesn't affect any stats or mechanics.",
@@ -28,10 +23,11 @@ export const enLocalization = {
     'food.permanent_mp_potion.successful': '§aMax mana §d+1§a!',
     'food.permanent_mp_potion.max_already_reached': "§cYou are already so powerful that this potion won't strengthen you further.",
     'food.cannot_gain_happines': "§eYou've eaten recently, so you can't enjoy the taste now.",
-    'food.tasty': 'Tasty!',
-    'food.not_tasty': 'Not tasty!',
-    'food.normal_taste': 'Meh.',
-    'food.happiness_bonus': 'Happiness bonus',
+    'food.tasty': ['Tasty!', 'Yummy!'],
+    'food.very_tasty': ['I love it!', 'Wow, so tasty!'],
+    'food.not_tasty': ['Not tasty!', 'Eww'],
+    'food.ugly': ['Fuck! It\'s horrible', 'Fuck, fuck! I want to spit it out!'],
+    'food.normal_taste': ['Meh', 'It\'s okay'],
 
     'food.taste_var.2': 'Loves',
     'food.taste_var.1': 'Likes',
@@ -50,6 +46,9 @@ export const enLocalization = {
     'food.type.dairy': 'Dairy',
     'food.type.herbal': 'Herbal',
     'food.type.sweet': 'Sweet',
+
+    'food.can_gain_happiness_again': ['I wish I could eat something', 'I feel a little hungry again'],
+    'food.full': 'I\'m so full, I can\'t enjoy the taste',
 
     'book_demon.damage': 'The demon makes you feel pain!',
     'book_demon.regen': 'The demon heals you!',
@@ -465,10 +464,11 @@ export const enLocalization = {
     "spell.impetus magna magna": 'заклинание мощного урона',
     "spell.non invocatio visus": 'заклинание невидимой головы на 60 секунд',
 
-    "emote.cannot_cus_knocked": 'You cannot use emotes while unconscious.',
-    "emote.cannot_cus_moving": 'To start the animation, stand still in one place.',
-    "emote.cannot_cus_riding": 'To start the animation, dismount from whatever you are riding.',
-    "emote.cannot_cus_flying": 'To start the animation, stop flying.',
+    "emote.cannot_cus_knocked": 'You cannot use emotes while unconscious',
+    "emote.cannot_cus_moving": 'To start the animation, stand still in one place',
+    "emote.cannot_cus_riding": 'To start the animation, dismount from whatever you are riding',
+    "emote.cannot_cus_flying": 'To start the animation, stop flying',
+    "emote.invalid_emotion": 'Invalid emotion name provided',
 
     "rob.cannot.victim_is_not_knocked": 'You can\'t steal items when a victim is conscious.',
     "rob.cannot.you_are_knocked": 'You can\'t steal while you\'re knocked.',
@@ -479,7 +479,10 @@ export const enLocalization = {
     "player_interaction.option.kill": '§cKill forever',
 
     "knockout.playing_dead": 'Playing dead...',
-    "knockout.first": 'You\'ve just entered knockout!',
+    "knockout.end_thought": ['Where am I...?', 'It hurts...', 'Am I alive?', 'What happened...?'],
+    "knockout.revived": '$0$ §ahelps me',
+    "knockout.revived_when_playing_dead": '$0$ §ahelps me§f. I cannot play dead anymore',
+    "knockout.revived_someone": '$0$ §afeels better',
 
     "custom_commands.setName.cannot.empty": 'Name cannot be empty.',
     "custom_commands.setName.cannot.long": 'Please enter a shorter name (less than 30 characters).',
@@ -491,6 +494,8 @@ export const enLocalization = {
     "chat.messageType.whisper": 'Whisper',
     "chat.messageType.action": 'Action',
     "chat.messageType.thought": 'Thought',
+
+    "chat.cannot_send_empty": 'Can\'t send an empty special-type message',
 
     "suicide.title": 'Suicide',
     "suicide.body": 'Hold on!\n\nYou are going to kill §a$0$§f FOREVER. You could NEVER play this character again.\nAfter that, you will be able to create a new character.\n\nAre you sure you want to do this?',
@@ -528,7 +533,7 @@ export const enLocalization = {
     'effectsStacker.manaRegeneration.result': '$0$ per sec',
 
     'effectsStacker.manaRegeneration.ring_aluminum': 'aluminum ring',
-    'effectsStacker.manaRegeneration.ring_gold': 'gold ring',
+    'effectsStacker.manaRegeneration.ring_gold': 'golden ring',
     'effectsStacker.manaRegeneration.ring_naginitis': 'naginitis ring',
     'effectsStacker.manaRegeneration.ring_caryite': 'caryite ring',
     'effectsStacker.manaRegeneration.ring_malafiotironite': 'malafiotironite ring',
@@ -546,7 +551,7 @@ export const enLocalization = {
     'effectsStacker.maxMana.result': '$0$ total',
 
     'effectsStacker.maxMana.ring_aluminum': 'aluminum ring',
-    'effectsStacker.maxMana.ring_gold': 'gold ring',
+    'effectsStacker.maxMana.ring_gold': 'golden ring',
     'effectsStacker.maxMana.ring_naginitis': 'naginitis ring',
     'effectsStacker.maxMana.ring_caryite': 'caryite ring',
     'effectsStacker.maxMana.ring_malafiotironite': 'malafiotironite ring',
@@ -566,7 +571,7 @@ export const enLocalization = {
     'effectsStacker.speed.result': '$0$%',
 
     'effectsStacker.speed.ring_aluminum': 'aluminum ring',
-    'effectsStacker.speed.ring_gold': 'gold ring',
+    'effectsStacker.speed.ring_gold': 'golden ring',
     'effectsStacker.speed.ring_naginitis': 'naginitis ring',
     'effectsStacker.speed.ring_caryite': 'caryite ring',
     'effectsStacker.speed.ring_toliriite': 'toliriite ring',
@@ -614,7 +619,7 @@ export const enLocalization = {
     'effectsStacker.xpBonus.result': '$0$x',
 
     'effectsStacker.xpBonus.ring_aluminum': 'aluminum ring',
-    'effectsStacker.xpBonus.ring_gold': 'gold ring',
+    'effectsStacker.xpBonus.ring_gold': 'golden ring',
     'effectsStacker.xpBonus.ring_naginitis': 'naginitis ring',
     'effectsStacker.xpBonus.ring_caryite': 'caryite ring',
     'effectsStacker.xpBonus.ring_malafiotironite': 'malafiotironite ring',
@@ -628,7 +633,7 @@ export const enLocalization = {
     'effectsStacker.weightLimit.result': '$0$ total',
 
     'effectsStacker.weightLimit.ring_aluminum': 'aluminum ring',
-    'effectsStacker.weightLimit.ring_gold': 'gold ring',
+    'effectsStacker.weightLimit.ring_gold': 'golden ring',
     'effectsStacker.weightLimit.ring_naginitis': 'naginitis ring',
     'effectsStacker.weightLimit.ring_caryite': 'caryite ring',
     'effectsStacker.weightLimit.ring_toliriite': 'toliriite ring',
@@ -654,7 +659,7 @@ export const enLocalization = {
     'effectsStacker.spellDistance.result': '$0$ meters',
 
     'effectsStacker.spellDistance.ring_aluminum': 'aluminum ring',
-    'effectsStacker.spellDistance.ring_gold': 'gold ring',
+    'effectsStacker.spellDistance.ring_gold': 'golden ring',
     'effectsStacker.spellDistance.ring_naginitis': 'naginitis ring',
     'effectsStacker.spellDistance.ring_caryite': 'caryite ring',
     'effectsStacker.spellDistance.ring_malafiotironite': 'malafiotironite ring',
@@ -665,7 +670,7 @@ export const enLocalization = {
     'effectsStacker.rangedAccuracy.result': '$0$ total',
 
     'effectsStacker.rangedAccuracy.ring_aluminum': 'aluminum ring',
-    'effectsStacker.rangedAccuracy.ring_gold': 'gold ring',
+    'effectsStacker.rangedAccuracy.ring_gold': 'golden ring',
     'effectsStacker.rangedAccuracy.ring_naginitis': 'naginitis ring',
     'effectsStacker.rangedAccuracy.ring_caryite': 'caryite ring',
     'effectsStacker.rangedAccuracy.ring_toliriite': 'toliriite ring',
@@ -681,7 +686,7 @@ export const enLocalization = {
     'effectsStacker.basicStrength': 'Base strength',
     'effectsStacker.basicStrength.result': '$0$ damage',
 
-    'effectsStacker.basicStrength.ring_gold': 'gold ring',
+    'effectsStacker.basicStrength.ring_gold': 'golden ring',
     'effectsStacker.basicStrength.ring_naginitis': 'naginitis ring',
     'effectsStacker.basicStrength.ring_caryite': 'caryite ring',
     'effectsStacker.basicStrength.ring_toliriite': 'toliriite ring',
@@ -705,4 +710,17 @@ export const enLocalization = {
     'stress.on_level_change.wrapper': '$0$ I feel $1$',
     'stress.on_level_change.better': 'better',
     'stress.on_level_change.worse': 'worse',
+
+    'temperature.freezing': 'You\'re freezing',
+    'temperature.hot': 'You\'re overheating',
+
+    'on_dp_reach_0.healing_scroll': 'Looks like I can use Healing scroll again',
+    'on_dp_reach_0.small_head': 'My head is normal again',
+    'on_dp_reach_0.magilight': 'My magilight disappeared',
+    'on_dp_reach_0.archilight': 'My archilight disappeared',
+
+    'fiolix.reaction.best': ['Wooow! Feels so unusual', 'Craaazyyy!', 'I love it!!!'],
+    'fiolix.reaction.good': ['Mhm... Not bad', 'I like it'],
+    'fiolix.reaction.bad': ['Eww.. No, it\'t too much for today', 'Meh. I don\'t have to eat it so much', 'Eww, I\'ve had enough of this'],
+    'fiolix.reaction.horrible': ['Fuuuck! The worst shit I\'ve ever put my mouth', 'Arrrgh! It\'s so fucking horrible! I don\'t have to eat it so much!']
 }

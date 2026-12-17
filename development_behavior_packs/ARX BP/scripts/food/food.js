@@ -1,9 +1,12 @@
-import { acquireTrait, checkForTrait } from "../traits/traitsOperations"
-import { sDP, iDP, gDP } from "../arxLib/dp"
-import { sl, fl } from '../lang/fetchLocalization'
+import { checkForTrait } from "../traits/traitsOperations"
+import { sDP, iDP } from "../arxLib/dp"
+import { fl } from '../lang/fetchLocalization'
+import { Chat } from "../chat"
+import { doesItemIdExist } from "../items/on_use_general"
+import { system } from "@minecraft/server"
 
 // All registered food
-// Key - food id, value - deliciousness
+/** @type {Record<string, Record<string, number>>} */
 export const foodRegistry = {
     meat: {
         "arx:rats_potato": 65,
@@ -35,7 +38,7 @@ export const foodRegistry = {
         "arx:snow_bars_steak": 60,
         "arx:steamed_dolphin": 35,
         "arx:stew": 55,
-        "arx:forcemeat": 10,
+        "arx:forcemeat": -30,
 
         "arx:fried_camel_meat": 24,
         "arx:fried_cave_rat_meat": 20,
@@ -53,22 +56,21 @@ export const foodRegistry = {
         "arx:fried_small_rat_meat": 20,
         "arx:fried_snow_bars_meat": 20,
 
-        "arx:camel_meat": -14,
-        "arx:cave_rat_meat": -10,
-        "arx:dolphin_meat": -10,
-        "arx:fiercewolf_meat": -10,
-        "arx:venison": 10,
-        "arx:frog_legs": 10,
-        "arx:goat_meat": -10,
-        "arx:horse_meat": -10,
-        "arx:kapibara_meat": -10,
-        "arx:llama_meat": -10,
-        "arx:meat_beetle_meat": -10,
-        "arx:rabbit_meat": -10,
-        "arx:rat_monster_meat": -12,
-        "arx:sea_turtle_meat": -10,
-        "arx:small_rat_meat": -10,
-        "arx:snow_bars_meat": -10,
+        "arx:camel_meat": -100,
+        "arx:cave_rat_meat": -140,
+        "arx:dolphin_meat": -80,
+        "arx:fiercewolf_meat": -120,
+        "arx:raw_venison": -100,
+        "arx:frog_legs": -140,
+        "arx:goat_meat": -100,
+        "arx:horse_meat": -100,
+        "arx:kapibara_meat": -100,
+        "arx:llama_meat": -100,
+        "arx:meat_beetle_meat": -120,
+        "arx:rat_monster_meat": -120,
+        "arx:sea_turtle_meat": -110,
+        "arx:small_rat_meat": -150,
+        "arx:snow_bars_meat": -100,
 
         // Vanilla
         "minecraft:cooked_chicken": 20,
@@ -77,14 +79,14 @@ export const foodRegistry = {
         "minecraft:cooked_mutton": 20,
         "minecraft:cooked_rabbit": 20,
 
-        "minecraft:chicken": 5,
-        "minecraft:beef": 5,
-        "minecraft:porkchop": 5,
-        "minecraft:mutton": 5,
-        "minecraft:rabbit": 5,
+        "minecraft:chicken": -100,
+        "minecraft:beef": -90,
+        "minecraft:porkchop": -110,
+        "minecraft:mutton": -100,
+        "minecraft:rabbit": -100,
 
-        "minecraft:rotten_flesh": -100,
-        "minecraft:spider_eye": -30,
+        "minecraft:rotten_flesh": -500,
+        "minecraft:spider_eye": -200,
         "minecraft:rabbit_stew": 45,
     },
     fish: {
@@ -112,19 +114,19 @@ export const foodRegistry = {
         "arx:wave_fish_fried": 34,
 
         // Raw arx fish
-        "arx:baby_shark": 12,
-        "arx:cramp_fish": 12,
-        "arx:devil_fish": 13,
-        "arx:gold_tail_fish": 12,
-        "arx:piranha": 15,
-        "arx:sun_fish": 12,
-        "arx:wave_fish": 13,
+        "arx:baby_shark": -52,
+        "arx:cramp_fish": -52,
+        "arx:devil_fish": -52,
+        "arx:gold_tail_fish": -52,
+        "arx:piranha": -55,
+        "arx:sun_fish": -52,
+        "arx:wave_fish": -53,
 
         // Vanilla
-        "minecraft:salmon": 10,
-        "minecraft:cod": -5,
-        "minecraft:pufferfish": -10,
-        "minecraft:tropical_fish": 10,
+        "minecraft:salmon": -80,
+        "minecraft:cod": -100,
+        "minecraft:pufferfish": -120,
+        "minecraft:tropical_fish": -100,
 
         "minecraft:cooked_salmon": 20,
         "minecraft:cooked_cod": 14,
@@ -196,7 +198,7 @@ export const foodRegistry = {
         "arx:tea_oolong": 20,
         "arx:tea_puerh": 35,
         "arx:tea_white": 30,
-        
+
 
         "arx:caramel": 23,
         "arx:chocolate_bar": 27,
@@ -229,6 +231,15 @@ export const foodRegistry = {
         "minecraft:chorus_fruit_popped": 20,
     }
 }
+
+// Check registry
+system.run(() => {
+    Object.values(foodRegistry).forEach(foodObj => {
+        for (const key of Object.keys(foodObj)) {
+            if (!doesItemIdExist(key)) console.warn(`Food with ID ${key} does not exist but listed in foodRegistry`)
+        }
+    })
+})
 
 // Get food type
 function getFoodType(foodId) {
@@ -272,7 +283,7 @@ export function onFoodConsume(player, itemStack) {
     // Если мы ещё не проголодались
     if (player.getDynamicProperty('foodCD') > 1 && happinessBonus > 0) {
         happinessBonus = 0
-        sl(player, 'food.cannot_gain_happines')
+        new Chat.Message(player, 'food.full', { type: 'thought', contentIsLocalizationKey: true }).send()
     }
 
     // Send message
@@ -286,21 +297,13 @@ export function onFoodConsume(player, itemStack) {
 }
 
 function notifyAboutFoodTastiness(player, happinessBonus) {
-    let messageStart
-    let messageColor
-    if (happinessBonus < -500) {
-        messageStart = fl(player, 'food.not_tasty')
-        messageColor = "§c"
-    }
-    else if (happinessBonus > 500) {
-        messageStart = fl(player, 'food.tasty')
-        messageColor = "§a"
-    }
-    else {
-        messageStart = fl(player, 'food.normal_taste')
-        messageColor = "§e"
-    }
+    let message
+    if (happinessBonus < -1500) message = 'food.ugly'
+    else if (happinessBonus < -500) message = 'food.not_tasty'
+    else if (happinessBonus > 500) message = 'food.tasty'
+    else if (happinessBonus > 1500) message = 'food.very_tasty'
+    else message = 'food.normal_taste'
     const mathSign = happinessBonus >= 0 ? '+' : ''
 
-    player.sendMessage(`${messageColor}${messageStart}§f ${fl(player, 'food.happiness_bonus')} ${messageColor}${mathSign}${(happinessBonus / 1000).toFixed(1)}§f.`)
+    new Chat.Message(player, fl(player, message), { type: 'thought' }).send()
 }

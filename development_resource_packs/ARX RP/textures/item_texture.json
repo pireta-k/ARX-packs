@@ -566,8 +566,8 @@
         "arx:demonic_staff_fragment": {
             "textures": "textures/items/other/demonic_staff_fragment.png"
         },
-        "arx:myterious_eye": {
-            "textures": "textures/items/other/myterious_eye.png"
+        "arx:mysterious_eye": {
+            "textures": "textures/items/other/mysterious_eye.png"
         },
         "arx:pouch_with_dyes": {
             "textures": "textures/items/other/pouch_with_dyes.png"

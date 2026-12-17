@@ -6,18 +6,6 @@ import { random } from "./arxLib/random";
 import { ActionFormData } from "@minecraft/server-ui";
 
 export class Knockout {
-    /**
-     * Checks, if a player is fully valid
-     * @param {Player} p 
-     * @returns {Boolean}
-     */
-    static isValidForKnockoutOperations(p) {
-        if (!p?.isValid || !(p instanceof Player) || ['Creative', 'Spectator'].includes(p.getGameMode())) {
-            return false
-        }
-
-        return true
-    }
 
     /**
      * Knockout a player. The root enter-knockout function that manages all minor logic
@@ -25,12 +13,12 @@ export class Knockout {
      */
     static async enter(p) {
         system.run(() => {
-            console.warn(p.RPName + ' has entered knockout')
+            console.log(p.RPName + ' has entered knockout')
 
             p.dimension.playSound('game.player.hurt', p.location)
 
             // Check
-            if (!this.isValidForKnockoutOperations(p)) {
+            if (!p?.isValid || !(p instanceof Player) || ['Creative', 'Spectator'].includes(p.getGameMode())) {
                 return
             }
 
@@ -40,7 +28,6 @@ export class Knockout {
             // Report to player
             if (p.getDynamicProperty('hasEverBeenKnocked') !== true) {
                 sDP(p, 'hasEverBeenKnocked', true)
-                sl(p, 'knockout.first')
             }
 
             // Set HP
