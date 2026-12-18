@@ -362,7 +362,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
 
         case "arx:scroll_of_water_blocking":
             sDP(player, 'wetness', 0)
-            setScore(player, 'water_block', 30)
+            setScore(player, 'water_block', 20)
             player.runCommand('clear @s arx:scroll_of_water_blocking 0 1')
             player.runCommand(`tellraw @s { "rawtext": [ { "text": "§aСвиток использован!" } ] }`)
             player.runCommand('playsound elemental_use @a ~ ~ ~')

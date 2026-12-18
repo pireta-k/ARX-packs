@@ -57,7 +57,7 @@ import { CustomForm, ObservableString } from "@minecraft/server-ui"
 import { acssStorage } from "./sb/acssStorage"
 import { NPCManager } from "./npcManager"
 import { arxSettings } from "./info/arxSettings"
-import { EffectsStacker } from "./effectStacker"
+import { EffectStacker } from "./effectStacker"
 import { infoAboutStats } from "./info/infoAboutStats"
 import { sendToActionBar } from "./core/actionBarCore"
 import { launchBlocking } from "./items/on_use_general"
@@ -254,7 +254,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
     // === Edit damage ===
     if (damager?.typeId === 'minecraft:player') {
 
-        dmg += EffectsStacker.get('basicStrength').count(damager)
+        dmg += EffectStacker.get('basicStrength').count(damager)
 
         damagerItem = getItem(damager, 'mainhand')
         if (damagerItem) {
@@ -567,7 +567,7 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
                         damaged.triggerEvent('arx:set_default_damage_sensor')
                         await (sleep(1))
                         damaged.dimension.playSound('item.break', damaged.location)
-                        damaged.applyDamage(EffectsStacker.get('basicStrength').count(damager) * WeaponSkillsSystem.api.getArgValues(damagerItem, 'slasher').dmgMult, { cause: EntityDamageCause.entityAttack, damagingEntity: damager })
+                        damaged.applyDamage(EffectStacker.get('basicStrength').count(damager) * WeaponSkillsSystem.api.getArgValues(damagerItem, 'slasher').dmgMult, { cause: EntityDamageCause.entityAttack, damagingEntity: damager })
                         damaged.triggerEvent('arx:set_blocking_damage_sensor')
                     })
                     return

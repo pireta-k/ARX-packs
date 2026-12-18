@@ -1,11 +1,9 @@
 {
-    "format_version": "1.21.60",
+    "format_version": "1.26.0",
     "minecraft:block": {
         "components": {
             "minecraft:collision_box": false,
-            "minecraft:custom_components": [
-                "arx:onTick"
-            ],
+            "arx:onTick": {},
             "minecraft:geometry": "geometry.none",
             "minecraft:light_emission": 14,
             "minecraft:loot": "loot_tables/blocks/empty.json",

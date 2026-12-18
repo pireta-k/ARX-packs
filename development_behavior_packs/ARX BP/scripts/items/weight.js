@@ -1,7 +1,7 @@
 import { ItemStack, Player } from "@minecraft/server";
 import { getItem } from "./getItem";
 import { gDP, sDP } from '../arxLib/dp'
-import { EffectsStacker } from "../effectStacker";
+import { EffectStacker } from "../effectStacker";
 import { WeaponSkillsSystem } from "./weaponSkills";
 
 export class Weight {
@@ -41,7 +41,7 @@ export class Weight {
      * @returns {undefined}
      */
     static recount(player) {
-        const weighLimit = EffectsStacker.get('weightLimit').count(player)
+        const weighLimit = EffectStacker.get('weightLimit').count(player)
         let weightLoading = this.countInventoryLoading(player)
 
         // От переносимого игрока

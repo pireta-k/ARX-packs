@@ -12,18 +12,18 @@ import { WeaponSkillsSystem } from "./items/weaponSkills";
 import { Weight } from "./items/weight";
 
 /**
- * @typedef {object} EffectsStackerItem
- * @prop {(data: EffectsStackerData) => number | undefined} count - count effect. If () => 0 then system considers this item as inactive
+ * @typedef {object} EffectStackerItem
+ * @prop {(data: EffectStackerData) => number | undefined} count - count effect. If () => 0 then system considers this item as inactive
  * @prop {string} localizationKey - effectStacker.effectStackerName. + this string
  * 
- * @typedef {object} EffectsStackerOptions
+ * @typedef {object} EffectStackerOptions
  * @prop {boolean} [includeRingsInData]
  * @prop {boolean} [includeMainhandItemInData]
  * @prop {number} [initialValue]
  * @prop {import("./arxLib/jsDocInterfaces").MinMaxOptionalInterface<number>} [bounds]
  * @prop {string} [iconPath]
  * 
- * @typedef {object} EffectsStackerData
+ * @typedef {object} EffectStackerData
  * @prop {Player} p
  * @prop {ItemStack} [ringL]
  * @prop {ItemStack} [ringR]
@@ -32,12 +32,12 @@ import { Weight } from "./items/weight";
  */
 
 /** A class to stack buffs and debuffs */
-export class EffectsStacker {
+export class EffectStacker {
     static all = {}
     /**
      * Get a stacker with desired name
      * @param {string} name 
-     * @returns {EffectsStacker}
+     * @returns {EffectStacker}
      */
     static get(name) {
         return this.all[name]
@@ -45,21 +45,21 @@ export class EffectsStacker {
 
     /** 
      * @param {string} name - Stacker's name. It localization is effectStacker. + this name
-     * @param {EffectsStackerItem[]} items 
-     * @param {EffectsStackerOptions} [options={}]  
+     * @param {EffectStackerItem[]} items 
+     * @param {EffectStackerOptions} [options={}]  
      */
     constructor(name, items, options = {}) {
         this.name = name
         this.items = items
         this.options = options
 
-        EffectsStacker.all[name] = this
+        EffectStacker.all[name] = this
     }
 
     /**
      * Count item
-     * @param {EffectsStackerItem} item 
-     * @param {EffectsStackerData} data 
+     * @param {EffectStackerItem} item 
+     * @param {EffectStackerData} data 
      * @returns {number | null} - returns number if the block is active. Else returns null
      */
     #countItem(item, data) {
@@ -71,7 +71,7 @@ export class EffectsStacker {
     /**
      * Create data
      * @param {Player} p 
-     * @returns {EffectsStackerData}
+     * @returns {EffectStackerData}
      */
     #createData(p) {
         const data = {
@@ -132,20 +132,20 @@ export class EffectsStacker {
      * @param {Player} p 
      */
     showStats(p) {
-        const form = new CustomForm(p, fl(p, `effectsStacker.${this.name}`))
+        const form = new CustomForm(p, fl(p, `effectStacker.${this.name}`))
 
         const data = this.#createData(p)
         const statResult = this.count(p)
 
-        form.label(fl(p, `effectsStacker.${this.name}.result`, [Number(statResult.toFixed(2))]))
+        form.label(fl(p, `effectStacker.${this.name}.result`, [Number(statResult.toFixed(2))]))
         form.divider()
-        form.header(fl(p, 'effectsStacker.detailsTitle'))
+        form.header(fl(p, 'effectStacker.detailsTitle'))
         form.spacer()
 
         let somethingWorks = false
 
         if (this.options?.initialValue && this.options?.initialValue !== 0) {
-            form.label(fl(p, 'effectsStacker.defaultValue', [this.options.initialValue]))
+            form.label(fl(p, 'effectStacker.defaultValue', [this.options.initialValue]))
             somethingWorks = true
         }
 
@@ -157,25 +157,25 @@ export class EffectsStacker {
                 const prefix = num >= 0 ? '+' : ''
                 form.label(
                     fl(p,
-                        `effectsStacker.detailsWrapper`,
-                        [prefix, num, fl(p, `effectsStacker.${this.name}.${item.localizationKey}`)]
+                        `effectStacker.detailsWrapper`,
+                        [prefix, num, fl(p, `effectStacker.${this.name}.${item.localizationKey}`)]
                     )
                 )
             }
         }
-        if (!somethingWorks) form.label(fl(p, 'effectsStacker.noEffects'))
+        if (!somethingWorks) form.label(fl(p, 'effectStacker.noEffects'))
 
         form.divider()
 
         if (this.options?.bounds) {
-            form.header(fl(p, 'effectsStacker.bounds'))
+            form.header(fl(p, 'effectStacker.bounds'))
             form.spacer()
-            if (this.options.bounds.min !== undefined) form.label(fl(p, 'effectsStacker.cant_be_less', [this.options.bounds.min]))
-            if (this.options.bounds.max !== undefined) form.label(fl(p, 'effectsStacker.cant_be_more', [this.options.bounds.max]))
+            if (this.options.bounds.min !== undefined) form.label(fl(p, 'effectStacker.cant_be_less', [this.options.bounds.min]))
+            if (this.options.bounds.max !== undefined) form.label(fl(p, 'effectStacker.cant_be_more', [this.options.bounds.max]))
             form.divider()
         }
 
-        form.button(fl(p, 'effectsStacker.seeOtherStats'),
+        form.button(fl(p, 'effectStacker.seeOtherStats'),
             () => {
                 form.close()
                 infoAboutStats(p)
@@ -194,7 +194,7 @@ export class EffectsStacker {
 
 // ===========================================================================================================================================
 
-new EffectsStacker(
+new EffectStacker(
     'basicStrength',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_gold_ruby') return 1 }, localizationKey: 'ring_gold' },
@@ -259,7 +259,7 @@ new EffectsStacker(
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 0.5, iconPath: 'textures/ui/effects_stacker/basicStrength.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'manaRegeneration',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_beryl') return 0.3 }, localizationKey: 'ring_aluminum' },
@@ -308,7 +308,7 @@ new EffectsStacker(
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 0.1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/manaRegeneration.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'maxMana',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_sapphire') return 5 }, localizationKey: 'ring_aluminum' },
@@ -360,7 +360,7 @@ new EffectsStacker(
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 20, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/maxMana.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'spellDistance',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_aquamarine') return 1 }, localizationKey: 'ring_aluminum' },
@@ -386,7 +386,7 @@ new EffectsStacker(
     { includeRingsInData: true, initialValue: 12, bounds: { min: 1 }, iconPath: 'textures/ui/effects_stacker/spellDistance.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'speed',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_chrysolite') return 5 }, localizationKey: 'ring_aluminum' },
@@ -458,7 +458,7 @@ new EffectsStacker(
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 100, bounds: { min: 5 }, iconPath: 'textures/ui/effects_stacker/speed.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'jumpBoost',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_naginitis_olivine') return 1 }, localizationKey: 'ring_naginitis' },
@@ -494,7 +494,7 @@ new EffectsStacker(
     { includeRingsInData: true, initialValue: 0, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/jumpBoost.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'maxHP',
     [
         { count: (data) => XP.getLevel(data.p, 'hp') * 2, localizationKey: 'skill' },
@@ -502,7 +502,7 @@ new EffectsStacker(
     { initialValue: 16, bounds: { min: 1 }, iconPath: 'textures/ui/effects_stacker/maxHP.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'xpBonus',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_zircon') return 0.05 }, localizationKey: 'ring_aluminum' },
@@ -535,7 +535,7 @@ new EffectsStacker(
     { includeRingsInData: true, includeMainhandItemInData: true, initialValue: 1, bounds: { min: 0 }, iconPath: 'textures/ui/effects_stacker/xpBonus.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'weightLimit',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_cornelian') return 1 }, localizationKey: 'ring_aluminum' },
@@ -584,7 +584,7 @@ new EffectsStacker(
     { includeRingsInData: true, initialValue: 4, bounds: { min: 3 }, iconPath: 'textures/ui/effects_stacker/weightLimit.png' }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'weightLoading',
     [
         { count: (data) => Weight.countInventoryLoading(data.p), localizationKey: 'from_inv' },
@@ -608,7 +608,7 @@ new EffectsStacker(
     ], { bounds: { min: 0 } }
 )
 
-new EffectsStacker(
+new EffectStacker(
     'rangedAccuracy',
     [
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_aluminum_topaz') return 1 }, localizationKey: 'ring_aluminum' },

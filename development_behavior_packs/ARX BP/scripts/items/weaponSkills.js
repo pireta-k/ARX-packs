@@ -1,12 +1,12 @@
-import { system, EntityComponentTypes, EquipmentSlot, ItemStack, Player, Container, ItemComponentTypes } from "@minecraft/server"
-import { ActionFormData, CustomForm, ObservableBoolean, ObservableString } from "@minecraft/server-ui"
+import { EntityComponentTypes, EquipmentSlot, ItemStack, Player, Container, ItemComponentTypes } from "@minecraft/server"
+import { CustomForm, ObservableBoolean, ObservableString } from "@minecraft/server-ui"
 import { gDP, iDP, sDP } from "../arxLib/dp"
 import { getItem } from "./getItem"
 import { fl, sl } from "../lang/fetchLocalization"
-import { obj2str } from "../arxLib/converters"
 import { sendToActionBar } from "../core/actionBarCore"
 import { random } from "../arxLib/random"
 import { RELEASE } from "../_main"
+import { objectClone } from "../arxLib/converters"
 
 /**
  * @typedef {object} WeaponSkill
@@ -722,6 +722,7 @@ export class WeaponSkillsSystem {
 
                     const rarityId = random.weights(rarityWeightItems, uniqueSeed)
                     const availableSkillIds = Object.keys(this.skills).filter((sk) => filterSkillId(sk, rarityId))
+                    if (availableSkillIds.length === 0) break
                     const skillId = random.choice(availableSkillIds, uniqueSeed + 10000)
 
                     skillsToPick[skillId] = {
@@ -777,7 +778,7 @@ export class WeaponSkillsSystem {
             },
 
             getRaritiesWeights() {
-                if (this.raritiesWithWeights) return this.raritiesWithWeights
+                if (this.raritiesWithWeights) return objectClone(this.raritiesWithWeights)
 
                 let result = []
                 for (const [rarityId, probability] of Object.entries(WeaponSkillsSystem.rarities)) {
@@ -790,7 +791,7 @@ export class WeaponSkillsSystem {
                 }
 
                 this.raritiesWithWeights = result
-                return result
+                return objectClone(result)
             },
 
             /** @type {import("../arxLib/random").WeightItem[] | undefined} */
@@ -901,6 +902,12 @@ export class WeaponSkillsSystem {
              * @param {Player} p 
              */
             saveItemToMainhand: (item, p) => {
+                const previousItemId = getItem(p, 'mainhand')?.typeId
+                if (previousItemId !== item?.typeId) {
+                    console.log('Items mismatch, item wasn\'t saved')
+                    return
+                }
+
                 this.api.private.createLore(p, item)
                 const equippable = p.getComponent(EntityComponentTypes.Equippable)
                 equippable.setEquipment(EquipmentSlot.Mainhand, item)
@@ -914,6 +921,12 @@ export class WeaponSkillsSystem {
              * @param {number} slot
              */
             saveItemToInventory: (p, item, container, slot) => {
+                const previousItemId = container.getItem(slot)?.typeId
+                if (previousItemId !== item?.typeId) {
+                    console.log('Items mismatch, item wasn\'t saved')
+                    return
+                }
+
                 this.api.private.createLore(p, item)
                 container.setItem(slot, item)
             },

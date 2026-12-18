@@ -3,7 +3,7 @@ import { getEntityFamilies } from '../_main';
 import { system, MolangVariableMap } from "@minecraft/server"
 import { spellRegistry } from './spells/_spellRegistry';
 import { rayCast } from './rayCast';
-import { EffectsStacker } from '../effectStacker';
+import { EffectStacker } from '../effectStacker';
 
 // Создает и возвращает объект spellData, хранящий в себе всё, что может пригодиться в обработке заклинания
 export function prepareSpellData(player, runeSequence) {
@@ -25,7 +25,7 @@ export function prepareSpellData(player, runeSequence) {
     // === RAY === 
     if (isRay) {
         // Range
-        let spellDistance = EffectsStacker.get('spellDistance').count(player)
+        let spellDistance = EffectStacker.get('spellDistance').count(player)
         spellData.spellDistance = spellDistance
         const rayCastResult = isAreaSpell ? undefined : rayCast(player, spellDistance)
         spellData.rayTarget = rayCastResult?.target

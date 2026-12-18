@@ -22,6 +22,11 @@ export class Knockout {
                 return
             }
 
+            if (p.level > 7) {
+                p.resetLevel()
+                p.addLevels(7)
+            }
+
             // Input Permissions
             this.applyInputPermissionOnEnter(p)
 

@@ -7,7 +7,7 @@ import { Player } from '@minecraft/server'
 import { fl } from './lang/fetchLocalization'
 import { Cache } from './arxLib/cache'
 import { getItem } from './items/getItem'
-import { EffectsStacker } from './effectStacker'
+import { EffectStacker } from './effectStacker'
 
 /**
  * A skill in Arx XP system
@@ -39,7 +39,7 @@ export class XP {
         let increaseValue = inputValue / (1.92 ** this.getLevel(player, skill))
 
         // XP mult
-        const increaseMultiplier = EffectsStacker.get('xpBonus').count(player)
+        const increaseMultiplier = EffectStacker.get('xpBonus').count(player)
         increaseValue *= increaseMultiplier
 
         // Write XP to player

@@ -15,7 +15,7 @@
                 ]
             },
             "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 2
+                "seconds_to_destroy": 0.2
             },
             "minecraft:geometry": "geometry.arx_nest",
             "minecraft:loot": "loot_tables/blocks/nature/nest.json",

@@ -31,7 +31,7 @@ import { getHoster } from "../arxLib/admin"
 import { playSound } from "../arxLib/audio"
 import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
-import { EffectsStacker } from "../effectStacker"
+import { EffectStacker } from "../effectStacker"
 import { Weight } from "../items/weight"
 import { WeaponSkillsSystem } from "../items/weaponSkills"
 import { random } from "../arxLib/random"
@@ -888,10 +888,10 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.players) {
 
-                const mpRegenPower = EffectsStacker.get('manaRegeneration').count(player)
+                const mpRegenPower = EffectStacker.get('manaRegeneration').count(player)
                 sDP(player, "mpRegenPower", mpRegenPower)
 
-                const maxMp = EffectsStacker.get('maxMana').count(player)
+                const maxMp = EffectStacker.get('maxMana').count(player)
                 sDP(player, "maxMp", maxMp)
 
                 // Макс мана отрицательна
@@ -944,7 +944,7 @@ export const coreFramework = {
         tickSpeed: 2,
         operations: (data) => {
             for (const player of data.players) {
-                let speedPower = EffectsStacker.get('speed').count(player)
+                let speedPower = EffectStacker.get('speed').count(player)
 
                 // Скорость - реализация
                 if (speedPower && player.getDynamicProperty("speedPower") != speedPower) {
@@ -960,7 +960,7 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let maxHP = EffectsStacker.get('maxHP').count(player)
+                let maxHP = EffectStacker.get('maxHP').count(player)
                 player.triggerEvent(`arx:set_${maxHP}_hp`)
             }
         }
@@ -970,7 +970,7 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let jumpPower = EffectsStacker.get('jumpBoost').count(player)
+                let jumpPower = EffectStacker.get('jumpBoost').count(player)
                 sDP(player, "jumpPower", jumpPower)
 
                 if (jumpPower === 0) return
@@ -983,7 +983,7 @@ export const coreFramework = {
         tickSpeed: 10,
         operations: (data) => {
             for (const player of data.players) {
-                let rangedAttackAccuracy = EffectsStacker.get('rangedAccuracy').count(player)
+                let rangedAttackAccuracy = EffectStacker.get('rangedAccuracy').count(player)
 
                 player.setProperty("arx:ranged_attack_accuracy", rangedAttackAccuracy)
             }
@@ -1048,7 +1048,7 @@ export const coreFramework = {
             for (const player of data.playersF) {
                 if (Math.random() < 0.015) {
                     const playersNearImpulsivePar = getPlayersInRadius(player, 3, false)
-                    const strength = Math.max(EffectsStacker.get('basicStrength').count(player), 1)
+                    const strength = Math.max(EffectStacker.get('basicStrength').count(player), 1)
                     if (playersNearImpulsivePar.length > 0) {
                         const playerNearImpulsivePar = playersNearImpulsivePar[Math.floor(Math.random() * playersNearImpulsivePar.length)]
                         playerNearImpulsivePar.applyDamage(strength, { damagingEntity: player, cause: 'entityAttack' })

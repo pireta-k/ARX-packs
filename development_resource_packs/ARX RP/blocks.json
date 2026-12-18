@@ -542,5 +542,9 @@
 
 	"arx:electric_cold_lamp": {
 		"sound": "glass"
+	},
+
+	"arx:nest": {
+		"sound": "grass"
 	}
 }

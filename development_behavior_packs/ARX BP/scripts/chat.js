@@ -269,6 +269,12 @@ export class Chat {
          * Sends this message to chat
          */
         send() {
+            // Cancel if player is unconsciousness
+            if (gDP(this.#sourceEntity, 'respawnDelay') > 0 && this.type !== 'global') {
+                if (this.#sourceEntity instanceof Player) sl(this.#sourceEntity, 'chat.cannot_speak_when_unconsciousness', [], '§c')
+                return
+            }
+
             if (!this.#sourceEntity.isEmotingViaArxCommand && !['global', 'whisper', 'thought', 'action'].includes(this.type)) speechEmote(this.#sourceEntity, this.rawText)
 
             for (let [listener, { text, isClear }] of this.#entitiesMap) {
@@ -347,7 +353,7 @@ export class Chat {
                                 if (amuletId === 'arx:amul_hypersynergy_superior') sDP(p, 'amul_hypersynergyCD', 5)
                             }
                             else {
-                                p.sendMessage("§cОткат амулета гиперсинергии ещё не закончился.")
+                                sl(p, 'chat.hypersynergy_is_not_ready', [], '§c')
                             }
                         }
                     }

@@ -1,7 +1,7 @@
 import { CustomForm } from "@minecraft/server-ui"
 import { fl } from "../lang/fetchLocalization"
 import { Player } from "@minecraft/server"
-import { EffectsStacker } from "../effectStacker"
+import { EffectStacker } from "../effectStacker"
 import { RELEASE } from "../_main"
 
 /**
@@ -16,13 +16,13 @@ export function infoAboutStats(p) {
     form.label(fl(p, 'info.stats.click_to_see_details'))
     form.divider()
 
-    for (const stackerName in EffectsStacker.all) {
-        const stacker = EffectsStacker.get(stackerName)
+    for (const stackerName in EffectStacker.all) {
+        const stacker = EffectStacker.get(stackerName)
         const func = () => {
             form.close()
             stacker.showStats(p)
         }
-        const label = fl(p, 'effectsStacker.' + stackerName)
+        const label = fl(p, 'effectStacker.' + stackerName)
 
         /** @type {import("@minecraft/server-ui").ButtonOptions} */
         const options = {}
@@ -31,7 +31,7 @@ export function infoAboutStats(p) {
                 imagePackId: RELEASE.uuid,
                 imageSrc: stacker.options.iconPath + '?'
             }
-            options.tooltip = fl(p, `effectsStacker.${stacker.name}.result`, [Number(stacker.count(p).toFixed(2))])
+            options.tooltip = fl(p, `effectStacker.${stacker.name}.result`, [Number(stacker.count(p).toFixed(2))])
         }
 
         form.button(label, func, options)
