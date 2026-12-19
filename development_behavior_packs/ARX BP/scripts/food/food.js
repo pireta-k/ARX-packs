@@ -1,5 +1,5 @@
 import { checkForTrait } from "../traits/traitsOperations"
-import { sDP, iDP } from "../arxLib/dp"
+import { sDP, iDP, gDP } from "../arxLib/dp"
 import { fl } from '../lang/fetchLocalization'
 import { Chat } from "../chat"
 import { doesItemIdExist } from "../items/on_use_general"
@@ -266,7 +266,15 @@ export function onFoodConsume(player, itemStack) {
     if (!isFoodInRegistry(foodId)) return undefined
 
     // Get player's taste to given food
-    const playerTaste = player.getDynamicProperty(`playerTaste_${foodType}`) ?? 0
+    const playerTasteRaw = gDP(player, `playerTaste_${foodType}`, 0)
+    let playerTaste = 0
+    switch (playerTasteRaw) {
+        case 2: playerTaste = 90; break
+        case 1: playerTaste = 30; break
+        case 0: playerTaste = 8; break
+        case -1: playerTaste = -30; break
+        case -2: playerTaste = -90; break
+    }
 
     // Get food's deleciousness
     const foodTaste = foodRegistry[foodType][foodId]

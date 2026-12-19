@@ -1,8 +1,5 @@
-import { world } from "@minecraft/server"
+import { Player, world } from "@minecraft/server"
 
-import { infoAboutCharacter } from "./infoAboutCharacter"
-import { infoAboutTastes } from "./infoAboutTastes"
-import { infoSkillsScreen } from "./infoSkillsScreen"
 import { infoAboutStats } from "./infoAboutStats"
 import { infoAboutStatistics } from "./infoAboutStatistics"
 import { knownSpellsBook } from "./knownSpellsBook"
@@ -11,15 +8,22 @@ import { arxSettings, arxGlobalSettings } from "./arxSettings"
 import { simpleDevOptions } from "./devOptions"
 import { infoAboutArxDevs } from "./devs"
 import { questsInfo } from '../quests'
+import { XP } from "../skills"
 
 import { getStabilityTestResult } from '../stabilityTesting'
-import { gDP } from "../arxLib/dp"
+import { gDP, sDP } from "../arxLib/dp"
 import { fl } from "../lang/fetchLocalization"
 import { isAdmin } from "../arxLib/admin"
 import { launchCameraUI } from "../camera/launchCameraUI"
 import { UI } from "../arxLib/UI"
+import { CustomForm, ObservableString } from "@minecraft/server-ui"
+import { foodRegistry } from "../food/food"
+import { RELEASE } from "../_main"
 
-// Show to player the main info screen
+/**
+ * Menu form
+ * @param {Player} player 
+ */
 export function infoScreen(player) {
 
     // Add stability data
@@ -38,7 +42,52 @@ export function infoScreen(player) {
         character: {
             condition: () => gDP(player, 'hasRegisteredCharacter'),
             icon: 'textures/ui/info/about_character',
-            exe: () => infoAboutCharacter(player)
+            exe: () => {
+                const form = new CustomForm(player, player.RPName)
+
+                const gender = player.getProperty('arx:gender')
+                let genderLocKey
+                if (gender === 1) genderLocKey = 'info.character.male'
+                else if (gender === 2) genderLocKey = 'info.character.female'
+
+                // Gender
+                if (genderLocKey) {
+                    form.label(fl(player, genderLocKey))
+                    form.spacer()
+                }
+
+                // Height
+                form.label(fl(player, 'info.character.height', [gDP(player, 'height', 'Unknown')]))
+                form.spacer()
+                form.divider()
+
+                // Tastes
+                const foodTypes = Object.keys(foodRegistry)
+                const allAre0 = foodTypes.some(type => gDP(player, `playerTaste_${type}`, 0) !== 0)
+
+                if (allAre0) {
+                    form.label(fl(player, 'info.character.tastes.all_are_neutral'))
+                }
+                else {
+                    for (const type of foodTypes) {
+                        const value = gDP(player, `playerTaste_${type}`, 0)
+                        if (value) form.label(fl(player, `food.taste_var.${value}`) + ' ' + fl(player, `food.type.${type}`).toLowerCase())
+                    }
+                }
+                form.divider()
+
+                // Name (writable)
+                const nameO = new ObservableString(player.RPName, { clientWritable: true })
+                nameO.subscribe(name => sDP(player, 'name', name))
+                form.textField(fl(player, 'info.character.name'), nameO)
+
+                form.button(fl(player, 'info.character.back'), () => {
+                    form.close()
+                    infoScreen(player)
+                }, { imageDetails: { imagePackId: RELEASE.uuid, imageSrc: 'textures/ui/customUI/back.png?' } })
+
+                form.show()
+            }
         },
         quests: {
             condition: () => gDP(player, 'hasRegisteredCharacter'),
@@ -48,7 +97,7 @@ export function infoScreen(player) {
         skills: {
             condition: () => gDP(player, 'hasRegisteredCharacter'),
             icon: 'textures/ui/info/about_skills',
-            exe: () => infoSkillsScreen(player)
+            exe: () => XP.showUI(player)
         },
         spells: {
             condition: () => gDP(player, 'hasRegisteredCharacter'),
@@ -63,11 +112,6 @@ export function infoScreen(player) {
             condition: () => gDP(player, 'hasRegisteredCharacter'),
             icon: 'textures/ui/info/about_traits',
             exe: () => infoAboutTraits(player)
-        },
-        tastes: {
-            condition: () => gDP(player, 'hasRegisteredCharacter'),
-            icon: 'textures/ui/info/about_tastes',
-            exe: () => infoAboutTastes(player)
         },
         settings: {
             icon: 'textures/ui/info/options',

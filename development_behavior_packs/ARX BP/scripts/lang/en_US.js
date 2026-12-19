@@ -208,6 +208,13 @@ export const enLocalization = {
     'info.stats.title': 'Your stats',
     'info.stats.click_to_see_details': 'Click to see details. Hover to see current value',
 
+    'info.character.male': 'Male',
+    'info.character.female': 'Female',
+    'info.character.height': '$0$ sm height',
+    'info.character.tastes.all_are_neutral': 'Doesn\'t prefer any taste',
+    'info.character.name': 'Name',
+    'info.character.back': 'Back to menu',
+
     'quest.ui.title': 'Quests',
     'quest.ui.active': '§aActive',
     'quest.ui.completed': '§dCompleted',
@@ -498,7 +505,7 @@ export const enLocalization = {
     "chat.cannot_send_empty": 'Can\'t send an empty special-type message',
     'chat.cannot_speak_when_unconsciousness': 'Cannot speak when unconsciousness',
     'chat.hypersynergy_is_not_ready': 'Hypersynergy amulet is on cooldown...',
-    
+
     "suicide.title": 'Suicide',
     "suicide.body": 'Hold on!\n\nYou are going to kill §a$0$§f FOREVER. You could NEVER play this character again.\nAfter that, you will be able to create a new character.\n\nAre you sure you want to do this?',
     "suicide.confirm": 'Yes, the time has come',
@@ -519,7 +526,55 @@ export const enLocalization = {
     "update.played_world_form.decline": '§a>>§f §8Decline [Recommended] §a<<§f',
     "update.played_world_form.cancelled": 'Arx installation §ccancelled§f. Arx cannot properly work without installation, so, remove Arx packs from this world or re-enter this world and §aconfirm§f Arx installation.',
 
+    // Skills
     'skills.levelup': 'New level',
+
+    'skills.form.title': 'Skills',
+    'skills.form.tip': 'Click on progress bar to open/hide details',
+
+    'skills.form.strength.name': 'Strength',
+    'skills.form.strength.buff': 'Increases base damage by 0.5.',
+    'skills.form.strength.how_to_increase': 'Increases when you land melee attacks. Skill gain scales directly with the damage dealt.',
+
+    'skills.form.endurance.name': 'Endurance',
+    'skills.form.endurance.buff': 'Increases carry weight by 1.',
+    'skills.form.endurance.how_to_increase': 'Increases when fighting in melee or walking while encumbered.',
+
+    'skills.form.running.name': 'Running',
+    'skills.form.running.buff': 'Increases running speed by 2%.',
+    'skills.form.running.how_to_increase': 'Increases when running while not encumbered.',
+
+    'skills.form.shooting.name': 'Shooting',
+    'skills.form.shooting.buff': 'Increases accuracy, range, and arrow damage.',
+    'skills.form.shooting.how_to_increase': 'Increases when hitting targets with non-magical ranged weapons.',
+
+    'skills.form.mana.name': 'Mana',
+    'skills.form.mana.buff': 'Increases maximum mana by 5.',
+    'skills.form.mana.how_to_increase': 'Increases when casting low-cost spells.',
+
+    'skills.form.mp_regen.name': 'Mana Regeneration',
+    'skills.form.mp_regen.buff': 'Increases mana regeneration rate by 0.2.',
+    'skills.form.mp_regen.how_to_increase': 'Increases when casting high-cost spells.',
+
+    'skills.form.mp_range.name': 'Spell Range',
+    'skills.form.mp_range.buff': 'Increases spell range by 1 block.',
+    'skills.form.mp_range.how_to_increase': 'Increases when casting spells at distant targets.',
+
+    'skills.form.hp.name': 'Toughness',
+    'skills.form.hp.buff': 'Increases maximum health by 1 heart.',
+    'skills.form.hp.how_to_increase': 'Increases when taking hits. Skill gain scales directly with the damage received.',
+
+    'skills.form.swimming.name': 'Swimming',
+    'skills.form.swimming.buff': 'Increases swimming speed.',
+    'skills.form.swimming.how_to_increase': 'Increases while swimming.',
+
+    'skills.form.fortitude.name': 'Fortitude',
+    'skills.form.fortitude.buff': 'Reduces knockout duration by 2 seconds.',
+    'skills.form.fortitude.how_to_increase': 'Increases while at low health.',
+
+    'skills.form.blocking.name': 'Blocking',
+    'skills.form.blocking.buff': 'Reduces knockback taken while blocking.',
+    'skills.form.blocking.how_to_increase': 'Increases when blocking attacks.',
 
     // effectStacker
     'effectStacker.detailsWrapper': '$0$$1$ from $2$',

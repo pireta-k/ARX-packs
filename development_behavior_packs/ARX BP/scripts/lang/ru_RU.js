@@ -400,4 +400,53 @@ export const ruLocalization = {
     'stress.on_level_change.wrapper': '$0$ Мне $1$',
     'stress.on_level_change.better': 'лучше',
     'stress.on_level_change.worse': 'хуже',
+
+    // Skills
+    'skills.levelup': 'Новый уровень',
+
+    'skills.form.title': 'Навыки',
+
+    'skills.form.strength.name': 'Сила',
+    'skills.form.strength.buff': 'Увеличивает базовый урон на 0.5.',
+    'skills.form.strength.how_to_increase': 'Повышается при нанесении ударов в ближнем бою. Прирост навыка напрямую зависит от нанесённого урона.',
+
+    'skills.form.endurance.name': 'Выносливость',
+    'skills.form.endurance.buff': 'Увеличивает переносимый вес на 1.',
+    'skills.form.endurance.how_to_increase': 'Повышается, когда вы сражаетесь в ближнем бою или ходите с перегрузом.',
+
+    'skills.form.running.name': 'Бег',
+    'skills.form.running.buff': 'Увеличивает скорость бега на 2%.',
+    'skills.form.running.how_to_increase': 'Повышается во время бега без перегруза.',
+
+    'skills.form.shooting.name': 'Стрельба',
+    'skills.form.shooting.buff': 'Увеличивает точность, дальность стрельбы и урон от стрел.',
+    'skills.form.shooting.how_to_increase': 'Повышается при попадании по целям из немагического дальнобойного оружия.',
+
+    'skills.form.mana.name': 'Мана',
+    'skills.form.mana.buff': 'Увеличивает максимальный запас маны на 5.',
+    'skills.form.mana.how_to_increase': 'Повышается при использовании заклинаний с низким расходом маны.',
+
+    'skills.form.mp_regen.name': 'Регенерация маны',
+    'skills.form.mp_regen.buff': 'Увеличивает скорость восстановления маны на 0.2.',
+    'skills.form.mp_regen.how_to_increase': 'Повышается при использовании заклинаний с высоким расходом маны.',
+
+    'skills.form.mp_range.name': 'Дистанция заклинаний',
+    'skills.form.mp_range.buff': 'Увеличивает дальность действия заклинаний на 1 блок.',
+    'skills.form.mp_range.how_to_increase': 'Повышается при применении заклинаний по удалённым целям.',
+
+    'skills.form.hp.name': 'Стойкость',
+    'skills.form.hp.buff': 'Увеличивает максимальное здоровье на 1 сердце.',
+    'skills.form.hp.how_to_increase': 'Повышается при получении ударов. Прирост навыка напрямую зависит от полученного урона.',
+
+    'skills.form.swimming.name': 'Плавание',
+    'skills.form.swimming.buff': 'Увеличивает скорость плавания.',
+    'skills.form.swimming.how_to_increase': 'Повышается во время плавания.',
+
+    'skills.form.fortitude.name': 'Сила духа',
+    'skills.form.fortitude.buff': 'Сокращает длительность нокаута на 2 сек.',
+    'skills.form.fortitude.how_to_increase': 'Повышается, когда у вас низкий уровень здоровья.',
+
+    'skills.form.blocking.name': 'Блокирование',
+    'skills.form.blocking.buff': 'Уменьшает отбрасывание при блокировании атак.',
+    'skills.form.blocking.how_to_increase': 'Повышается при блокировании атак.',
 }

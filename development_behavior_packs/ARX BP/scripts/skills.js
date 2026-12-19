@@ -1,13 +1,11 @@
 // Операции с навыками
 
-import { checkForItem } from './items/checkForItem'
-import { checkForTrait } from './traits/traitsOperations'
 import { gDP, iDP, sDP } from './arxLib/dp'
 import { Player } from '@minecraft/server'
 import { fl } from './lang/fetchLocalization'
-import { Cache } from './arxLib/cache'
-import { getItem } from './items/getItem'
 import { EffectStacker } from './effectStacker'
+import { CustomForm, ObservableBoolean, ObservableString } from '@minecraft/server-ui'
+import { RELEASE } from './_main'
 
 /**
  * A skill in Arx XP system
@@ -23,15 +21,15 @@ export class XP {
      * @param {number} inputValue - number to increase. Ignores negative. +100 means 0 -> 1 lvl upgarde
      */
     static increaseSkillProgress(player, skill, inputValue) {
-        if (inputValue <= 0) return undefined
+        if (inputValue <= 0) return
 
         if (!(skill in skills)) {
             console.warn(`Trying to increase progress of a non-existent skill ${skill}`)
-            return undefined
+            return
         }
 
         const gm = player.getGameMode()
-        if (gm === 'Creative' || gm === 'Spectator') return undefined
+        if (gm === 'Creative' || gm === 'Spectator') return
 
         const progressDP = this.#getProgressDP(skill)
 
@@ -106,68 +104,6 @@ export class XP {
         player.sendMessage(`${this.#getSkillIcon(skill, newLevel)} §e§l${fl(player, 'skills.levelup')}§r§f: ${skills[skill].nameRU}§f: §a${newLevel}\n`)
     }
 
-    /**
-     * Get a text about player's skills
-     * @param {Player} player 
-     * @returns {string}
-     */
-    static getSkillsData(player) {
-        // Собираем все навыки в массив с их данными
-        const skillsArray = Object.keys(skills).map(skill => {
-            const level = Math.max(0, this.getLevel(player, skill))
-            const progress = this.getProgress(player, skill)
-            return { skill, level, progress };
-        });
-
-        // Сортируем по уровню: сначала высокие
-        skillsArray.sort((a, b) => b.level - a.level);
-
-        let resultString = '';
-
-        for (const { skill, level, progress } of skillsArray) {
-            resultString += `\n${this.#getSkillIcon(skill, level)} §a${level}§f ур. ${skills[skill].nameRU}§f\n     `;
-
-            const symb = 'I';
-            const lineLength = 25;
-            const progressClamped = Math.max(0, Math.min(100, Number(progress) || 0));
-            const lengthDone = Math.max(0, Math.min(lineLength, Math.floor(lineLength * progressClamped / 100)));
-            const lengthUndone = Math.max(0, lineLength - lengthDone);
-
-            let progressString = '[§a' + symb.repeat(lengthDone) + `§r§l${symb}§r§8` + symb.repeat(lengthUndone) + `§f] (§a${Math.floor(progressClamped)}§f%%)`;
-            resultString += progressString;
-        }
-
-        return resultString;
-    }
-
-    /**
-     * Returns a text about ways to increase different skills
-     * @returns {string}
-     */
-    static getInfoAboutHowToIncreaseSkills() {
-        let resultString = ''
-
-        for (const skill in skills) {
-            resultString += `${skills[skill].nameRU} §f${skills[skill].howToIncrease}\n${skills[skill].nameRU.slice(0, 2)}-----\n`
-        }
-
-        return resultString
-    }
-
-    /**
-     * Returns a text about buffs that skills give
-     * @returns {string}
-     */
-    static getInfoAboutSkillsBuffs() {
-        let resultString = ''
-
-        for (const skill in skills) {
-            resultString += `${skills[skill].nameRU} §f${skills[skill].buff}\n${skills[skill].nameRU.slice(0, 2)}-----\n`
-        }
-
-        return resultString
-    }
-
     /** 
      * Reset all skills
      * @param {Player} player 
@@ -203,74 +139,110 @@ export class XP {
         const offset = skills[skill].iconIndex * 16 + offsetByLevel
         return String.fromCodePoint(base + offset)
     }
+
+    /**
+     * Show skills UI to a player
+     * @param {Player} p 
+     */
+    static showUI(p) {
+        const hasNeverSeenSkillDescriptionO = new ObservableBoolean(!gDP(p, 'hasEverSeenSkillDescription', false))
+        // Collect all skills and their data
+        const skillsArray = Object.keys(skills).map(skill => {
+            const descriptionVisibleO = new ObservableBoolean(false)
+            const buttonText = new ObservableString('Details')
+            const level = Math.max(0, this.getLevel(p, skill))
+            const progress = this.getProgress(p, skill)
+            const comparativeProgress = level * 1000 + progress
+            return { skill, level, progress, comparativeProgress, descriptionVisibleO, buttonText }
+        })
+        skillsArray.sort((a, b) => b.comparativeProgress - a.comparativeProgress)
+
+        const form = new CustomForm(p, fl(p, 'skills.form.title'))
+        // Tip
+        form.label(fl(p, 'skills.form.tip'), { visible: hasNeverSeenSkillDescriptionO })
+        form.spacer({ visible: hasNeverSeenSkillDescriptionO })
+        form.divider({ visible: hasNeverSeenSkillDescriptionO })
+
+        for (const item of skillsArray) {
+            form.label(XP.getLevel(p, item.skill) + " lv. " + fl(p, `skills.form.${item.skill}.name`))
+            form.spacer()
+            const textureName = `mana/${Math.floor(item.progress / 5) * 5}`
+            form.image(`textures/ui/skills/${textureName}.png?`, RELEASE.uuid, {
+                onClick: () => {
+                    sDP(p, 'hasEverSeenSkillDescription', true)
+                    hasNeverSeenSkillDescriptionO.setData(false)
+                    const wereDetailsHidden = item.descriptionVisibleO.getData()
+                    item.descriptionVisibleO.setData(!wereDetailsHidden)
+                    item.buttonText.setData(wereDetailsHidden ? 'Details' : 'Hide details')
+                }
+            })
+            form.label(`Progress: ${Math.floor(XP.getProgress(p, item.skill))}%`, { visible: item.descriptionVisibleO })
+            form.spacer({ visible: item.descriptionVisibleO })
+            form.label(`Buff per level: ${fl(p, `skills.form.${item.skill}.buff`)}`, { visible: item.descriptionVisibleO })
+            form.spacer({ visible: item.descriptionVisibleO })
+            form.label(`How to increrase: ${fl(p, `skills.form.${item.skill}.how_to_increase`)}`, { visible: item.descriptionVisibleO })
+
+            form.divider()
+        }
+        form.show()
+    }
 }
 
 // Зарегистрированные навыки
 export const skills = {
     'strength': {
-        nameRU: "§cСила",
-        howToIncrease: "повышается, когда вы наносите удары в ближнем бою, при этом увеличение навыка прямо зависит от нанесённого урона.",
-        buff: "увеличивает базовый урон на 0.5.",
+        nameRU: "Сила",
         iconIndex: 1,
+        color: '§c',
     },
     'endurance': {
-        nameRU: "§6Выносливость",
-        howToIncrease: "повышается, когда вы сражаетесь в ближнем бою, будучи перегруженным, либо когда вы ходите с перегрузом.",
-        buff: "увеличивает переносимый вес на 1",
+        nameRU: "Выносливость",
         iconIndex: 2,
+        color: '§6',
     },
     'running': {
         nameRU: "§2Бег",
-        howToIncrease: "повышается, когда вы бежите без перегруза.",
-        buff: "увеличивает скорость бега на 2%%.",
         iconIndex: 3,
+        color: '§2',
     },
     'shooting': {
         nameRU: "§aСтрельба",
-        howToIncrease: "повышается, когда вы стреляете и попадаете из дистанционного немагического оружия.",
-        buff: "увеличивает точность и дальность стрельбы, а так же урон от стрел.",
         iconIndex: 4,
+        color: '§a',
     },
     'mana': {
         nameRU: "§bМана",
-        howToIncrease: "повышается, когда вы сотворяете заклинания, требующие небольшое количество маны.",
-        buff: "увеличивает максимальную ману на 5.",
         iconIndex: 5,
+        color: '§b',
     },
     'mp_regen': {
         nameRU: "§dРегенерация маны",
-        howToIncrease: "повышается, когда вы сотворяете заклинания, требующие большое количество маны.",
-        buff: "увеличивает скорость регенерации маны на 0.2.",
         iconIndex: 6,
+        color: '§d',
     },
     'mp_range': {
         nameRU: "§bДистанция заклинаний",
-        howToIncrease: "повышается, когда вы сотворяете заклинания на цель, которая далеко от вас.",
-        buff: "увеличивает дистанцию заклинаний на 1 блок.",
         iconIndex: 11,
+        color: '§b',
     },
     'hp': {
         nameRU: "§eСтойкость",
-        howToIncrease: "повышается, когда вы получаете удары, при этом увеличение навыка прямо зависит от полученного урона.",
-        buff: "увеличивает здоровье на сердце.",
         iconIndex: 7,
+        color: '§e',
     },
     'swimming': {
         nameRU: "§bПлавание",
-        howToIncrease: "повышается, когда вы плаваете.",
-        buff: "увеличивает скорость плавания.",
         iconIndex: 8,
+        color: '§b',
     },
     'fortitude': {
         nameRU: "§9Сила духа",
-        howToIncrease: "повышается, когда у вас низкий уровень здоровья.",
-        buff: "уменьшает время, которое вы пребываете в нокауте на 2 сек.",
         iconIndex: 9,
+        color: '§9',
     },
     'blocking': {
         nameRU: "§vБлокирование",
-        howToIncrease: "повышается, когда вы блокируете атаки.",
-        buff: "уменьшает силу, с которой вас отбрасывает, когда вы блокируете атаку.",
         iconIndex: 10,
+        color: '§v',
     }
 }

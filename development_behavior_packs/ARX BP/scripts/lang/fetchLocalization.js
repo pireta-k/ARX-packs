@@ -98,18 +98,6 @@ export function sl(player, textId, insertions = [], style = '') {
     player.sendMessage(style + fl(player, textId, insertions))
 }
 
-// Send chat-like message from system
-// Send message from system. Automatically adds all prefixes
-export function slfs(player, textId, insertions = []) {
-    player.sendMessage('[§dSystem§f] > ' + fl(player, textId, insertions))
-}
-
-// Send chat-like message from guide
-// Send message from guide. Automatically adds all prefixes
-export function slfg(player, textId, insertions = []) {
-    player.sendMessage('[§aGuide§f] > ' + fl(player, textId, insertions))
-}
-
 /**
  * Check existance of a lang key
  * @param {String} key 

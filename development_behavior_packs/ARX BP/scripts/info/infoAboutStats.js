@@ -9,8 +9,6 @@ import { RELEASE } from "../_main"
  * @param {Player} p 
  */
 export function infoAboutStats(p) {
-    // Recalculate stats
-
     // Show
     const form = new CustomForm(p, fl(p, 'info.stats.title'))
     form.label(fl(p, 'info.stats.click_to_see_details'))
@@ -18,7 +16,7 @@ export function infoAboutStats(p) {
 
     for (const stackerName in EffectStacker.all) {
         const stacker = EffectStacker.get(stackerName)
-        const func = () => {
+        const buttonFunc = () => {
             form.close()
             stacker.showStats(p)
         }
@@ -34,7 +32,7 @@ export function infoAboutStats(p) {
             options.tooltip = fl(p, `effectStacker.${stacker.name}.result`, [Number(stacker.count(p).toFixed(2))])
         }
 
-        form.button(label, func, options)
+        form.button(label, buttonFunc, options)
     }
 
     form.show()

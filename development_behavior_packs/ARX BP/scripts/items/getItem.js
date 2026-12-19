@@ -1,6 +1,6 @@
 import { EntityComponentTypes, EquipmentSlot, ItemStack } from "@minecraft/server";
 import { Cache } from '../arxLib/cache'
-export const equippableCache = new Cache()
+const equippableCache = new Cache()
 
 const singleSlotsMap = {
     helmet: EquipmentSlot.Head,
@@ -23,7 +23,10 @@ const singleSlotsMap = {
 export function getItem(player, slot) {
     const equippable = equippableCache.get(player, () => player.getComponent(EntityComponentTypes.Equippable))
     // const equippable = player.getComponent(EntityComponentTypes.Equippable)
-    if (!equippable) return undefined;
+    if (!equippable?.isValid) {
+        equippableCache.delete(player)
+        return
+    }
 
     if (slot in singleSlotsMap) return equippable.getEquipment(singleSlotsMap[slot]);
 

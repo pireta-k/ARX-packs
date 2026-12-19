@@ -137,7 +137,7 @@ export async function registerCharacter(player) {
 
                 // Index of value - weight of value
                 const tasteWeights = [3, 1, 0, -1, -3]
-                const tasteDPs = [80, 25, 8, -25, -80]
+                const tasteDPs = [2, 1, 0, -1, -2]
 
                 const defaultValues = gDP(player, 'tastesRegSelection') ?? [2, 2, 2, 2, 2, 2]
 

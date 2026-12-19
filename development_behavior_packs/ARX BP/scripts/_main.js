@@ -14,7 +14,7 @@ import { showDialog } from './dialogues'
 import { isEntityInCube } from './core/music_core'
 import { interactWithViciousDemonSpawner } from './bosses/vicious_demon'
 import { Weight } from "./items/weight"
-import { fl, sl, slfs } from './lang/fetchLocalization'
+import { fl, sl } from './lang/fetchLocalization'
 
 // Imports - Local scripts
 import './chat'
@@ -185,7 +185,7 @@ world.afterEvents.playerSpawn.subscribe(async (event) => {
             player.setGameMode("Survival")
             if (world.getPlayers().length > 1) { // Notify moderator about player's gamemode changing 
                 for (const admin of getAdmins()) {
-                    slfs(admin, 'lobby.new_player_auto_gamemode_change', [player.name])
+                    sl(admin, 'lobby.new_player_auto_gamemode_change', [player.name], '§e')
                 }
             }
         }
