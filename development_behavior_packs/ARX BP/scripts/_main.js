@@ -188,13 +188,7 @@ world.afterEvents.playerSpawn.subscribe(async (event) => {
                 }
             }
         }
-        // Give Info book
-        {
-            const item = new ItemStack("arx:united_player_data", 1)
-            item.lockMode = "slot"
-            item.keepOnDeath = true
-            player.getComponent("inventory").container.setItem(8, item)
-        }
+
 
         sDP(player, 'hasEverPlayedArx', true)
     }

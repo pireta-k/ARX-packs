@@ -473,9 +473,7 @@
         "arx:wooden_stool": {
             "textures": "textures/items/furniture/wooden_stool.png"
         },
-        "arx:united_player_data": {
-            "textures": "textures/items/help/united_player_data.png"
-        },
+
         "arx:antenna": {
             "textures": "textures/items/high_tec/antenna.png"
         },

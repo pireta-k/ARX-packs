@@ -462,12 +462,6 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             }
             break
 
-        // Info book
-        case "arx:united_player_data":
-            infoScreen(player)
-            break
-
-
         case "arx:wipe_traits":
             clearTraits(player, true)
             player.sendMessage('Все черты §aсброшены!')
