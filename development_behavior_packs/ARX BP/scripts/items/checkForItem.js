@@ -1,90 +1,19 @@
-import { EntityComponentTypes, EquipmentSlot } from "@minecraft/server";
 import { getItem } from "./getItem";
 
+/**
+ * Checks whether the player has a specific item in the given slot (or set of slots), delegating the lookup to getItem
+ * @param {import("@minecraft/server").Player} player - The player to check
+ * @param {string} strSlot - Slot name, case-insensitive. Accepts the same slots as getItem: helmet, chest, legs, feet, mainhand, offhand, equipment, inventory, all
+ * @param {string} [itemId] - Item type ID to look for; if undefined, returns true when the slot is empty
+ * @returns {boolean} Whether the item was found in the requested slot(s)
+ */
 export function checkForItem(player, strSlot, itemId) {
     if (!strSlot) return false
-    const lowerSlot = strSlot.toLowerCase();
+    const slot = strSlot.toLowerCase();
 
-    // Новый слот: "any" — проверяет ВСЁ
-    if (lowerSlot === "any") {
-        // 1. Проверяем экипировку (голова, нагрудник, ноги, ступни, основная/вторая рука)
-        const equippable = player.getComponent(EntityComponentTypes.Equippable);
-        if (equippable) {
-            const equipSlots = [
-                EquipmentSlot.Head,
-                EquipmentSlot.Chest,
-                EquipmentSlot.Legs,
-                EquipmentSlot.Feet,
-                EquipmentSlot.Mainhand,
-                EquipmentSlot.Offhand
-            ];
-            for (const slot of equipSlots) {
-                const item = equippable.getEquipment(slot);
-                if (item?.typeId === itemId) {
-                    return true;
-                }
-            }
-        }
+    const result = getItem(player, slot);
+    // 'all', 'equipment' and 'inventory' return arrays, single slots return an item or undefined
+    if (Array.isArray(result)) return result.some(item => item?.typeId === itemId);
 
-        // 2. Проверяем весь инвентарь (включая хотбар и основной инвентарь)
-        const inventory = player.getComponent(EntityComponentTypes.Inventory);
-        if (inventory?.container) {
-            for (let i = 0; i < inventory.container.size; i++) {
-                const item = inventory.container.getItem(i);
-                if (item?.typeId === itemId) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    // Отдельная обработка инвентаря (только контейнер, без экипировки)
-    if (lowerSlot === "inventory") {
-        const inventory = player.getComponent(EntityComponentTypes.Inventory);
-        if (inventory?.container) {
-            for (let i = 0; i < inventory.container.size; i++) {
-                const item = inventory.container.getItem(i);
-                if (item?.typeId === itemId) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    // Обработка экипировочных слотов
-    let slot;
-    switch (lowerSlot) {
-        case "head":
-            slot = EquipmentSlot.Head;
-            break;
-        case "chest":
-            slot = EquipmentSlot.Chest;
-            break;
-        case "legs":
-            slot = EquipmentSlot.Legs;
-            break;
-        case "feet":
-            slot = EquipmentSlot.Feet;
-            break;
-        case "mainhand":
-            slot = EquipmentSlot.Mainhand;
-            break;
-        case "offhand":
-            slot = EquipmentSlot.Offhand;
-            break;
-        default:
-            console.error(`Unavailable slot: ${strSlot}`);
-            return false;
-    }
-
-    const equippable = player?.getComponent(EntityComponentTypes.Equippable);
-    if (!equippable) {
-        return false;
-    }
-
-    const currentItem = equippable.getEquipment(slot);
-    return currentItem?.typeId === itemId;
+    return result?.typeId === itemId;
 }

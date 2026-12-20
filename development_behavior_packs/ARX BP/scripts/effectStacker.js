@@ -330,7 +330,7 @@ new EffectStacker(
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_lamenite_sapphire') return 50 }, localizationKey: 'ring_lamenite' },
 
 
-        { count: (data) => { if (checkForItem(data.p, "Head", "arx:royal_sorrel_flower")) return 5 }, localizationKey: 'royal_sorrel_flower' },
+        { count: (data) => { if (checkForItem(data.p, "helmet", "arx:royal_sorrel_flower")) return 5 }, localizationKey: 'royal_sorrel_flower' },
 
         { count: (data) => { if (gDP(data.p, 'maxMPBonusFromPotion') > 0) return 15 }, localizationKey: 'potion_bonus' },
         { count: (data) => { if (gDP(data.p, 'maxMPBonusFromPotionImproved') > 0) return 45 }, localizationKey: 'potion_bonus_improved' },

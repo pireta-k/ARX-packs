@@ -28,7 +28,6 @@ import { getNearestPlayer } from "../getNearestPlayer"
 import { Chat, msgFromGuide } from "../chat"
 import { getEntityFamilies } from "../_main"
 import { getHoster } from "../arxLib/admin"
-import { playSound } from "../arxLib/audio"
 import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
 import { EffectStacker } from "../effectStacker"
@@ -675,11 +674,11 @@ export const coreFramework = {
                 }
 
                 // Прибор ночного зрения
-                else if (player.hasTag('electrical_engineering_available') && checkForItem(player, 'Head', 'arx:night_vision_device')) {
+                else if (player.hasTag('electrical_engineering_available') && checkForItem(player, 'helmet', 'arx:night_vision_device')) {
                     player.runCommand(`fog @s push arx:pnv_fog "night_vision_device_fog"`)
                 }
                 // Очки
-                else if (checkForItem(player, 'Head', 'arx:glasses_red')) {
+                else if (checkForItem(player, 'helmet', 'arx:glasses_red')) {
                     player.runCommand(`fog @s push arx:redglasses_fog "redglasses_fog"`)
                 }
                 // Амулет тера крысы
@@ -1114,7 +1113,7 @@ export const coreFramework = {
                 if (getEntityFamilies(entity).includes('despawn_as_ghost') && entity.dimension.isChunkLoaded(entity.location)) {
                     for (let i = 0; i < 3; i++) {
                         d.spawnParticle('arx:rat_ghost_despawn', { x: entity.location.x, y: entity.location.y + 1.5, z: entity.location.z })
-                        playSound('undemon', d, entity.location)
+                        d.playSound('undemon', entity.location)
                         entity.triggerEvent('arx:despawn_as_ghost')
                     }
                 }

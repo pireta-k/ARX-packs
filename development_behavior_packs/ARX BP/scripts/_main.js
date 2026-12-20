@@ -46,7 +46,6 @@ import { UI } from "./arxLib/UI"
 import { infoScreen } from "./info/_infoScreen"
 import { sleep } from "./arxLib/time"
 import { vector } from "./arxLib/3d"
-import { playSound } from "./arxLib/audio"
 import { random } from "./arxLib/random"
 import { bannedItems } from "./items/banned"
 import { Cache } from "./arxLib/cache"
@@ -516,24 +515,18 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
         // Blocking
         if (gDP(damaged, 'blockingResistanceCD', 0) > 0) {
 
-            // === ПРОВЕРКА: АТАКА СЗАДИ? ===
-            const damagedPos = damaged.location;
-            const damagerPos = damager.location;
+            // === CHECK: ATTACK FROM BEHIND? ===
+            // Vector from blocker to attacker, projected to the XZ plane (Y is ignored)
+            const toDamagerXZ = {
+                x: damager.location.x - damaged.location.x,
+                z: damager.location.z - damaged.location.z
+            }
+            // Blocker's view direction (already normalized), projected to the XZ plane
+            const viewDirXZ = { x: damaged.getViewDirection().x, z: damaged.getViewDirection().z }
 
-            // Вектор от блокирующего к атакующему (в плоскости XZ)
-            const toDamagerX = damagerPos.x - damagedPos.x;
-            const toDamagerZ = damagerPos.z - damagedPos.z;
-
-            // Направление взгляда блокирующего (уже нормализован)
-            const viewDir = damaged.getViewDirection();
-
-            // Скалярное произведение в плоскости XZ (игнорируем Y)
-            const dot = viewDir.x * toDamagerX + viewDir.z * toDamagerZ;
-
-            // Если dot <= 0 — атакующий сзади или точно сбоку (90°+)
-            // Можно сделать порог, например, dot < -0.1 для "точно сзади", но пока просто <= 0
-            // Игроку попали в спину
-            if (dot <= 0) {
+            // Dot product in the XZ plane: dot <= 0 means the attacker is behind or exactly sideways (90°+)
+            // A stricter threshold (e.g. dot < -0.1 for "definitely behind") can be added later
+            if (vector.dot(toDamagerXZ, viewDirXZ) <= 0) {
                 if (damager.getDynamicProperty('basicStrength') > 0) {
                     const damagerItem = getItem(damager, 'mainhand')
                     const minimalDamage = damagerItem?.getTags()?.includes('is_weapon') ? 5 : 2
@@ -758,11 +751,11 @@ system.beforeEvents.startup.subscribe(initEvent => {
 
                 case "arx:iron_trap":
                     b.setType('arx:iron_trap_collapsed')
-                    playSound('armor.equip_iron', b.dimension, b.location)
+                    b.dimension.playSound('armor.equip_iron', b.location)
                     break
                 case "arx:iron_trap_collapsed":
                     b.setType('arx:iron_trap')
-                    playSound('armor.equip_iron', b.dimension, b.location)
+                    b.dimension.playSound('armor.equip_iron', b.location)
                     break
 
                 case "arx:vicious_demon_sword":
@@ -857,7 +850,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
                         b.setType('arx:iron_trap_collapsed')
                         e.addEffect('slowness', 5 * TicksPerSecond)
                         e.applyDamage(15, { cause: 'contact' })
-                        playSound('random.anvil_land', b.dimension, b.location)
+                        b.dimension.playSound('random.anvil_land', b.location)
 
                         event.entity.runCommand(executeOnBlockPosition + "function blocks/iron_trap/iron_trap_collapse_by_step")
                     }
@@ -1457,6 +1450,10 @@ const bleedingMobIds = [
     "arx:buffalo", "arx:big_leech", "arx:bear", "arx:baguk"
 ]
 
+// Damage causes that make the whipping dummy react (direct physical hits only;
+// DoT / environmental damage such as poison or wither is intentionally ignored)
+const WHIPPING_DUMMY_HIT_CAUSES = ['entityAttack', 'projectile', 'blockExplosion', 'entityExplosion']
+
 // Ранение сущности
 world.afterEvents.entityHurt.subscribe((hurtEvent) => {
     const damager = hurtEvent.damageSource.damagingEntity
@@ -1511,7 +1508,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
         const randomIndex = random.int(1, 4)
         damaged?.runCommand(`effect @s instant_health 1 255 true`)
 
-        if (damageCause != "fire" && damageCause != "fireTick" && damageCause != "lava") {
+        if (WHIPPING_DUMMY_HIT_CAUSES.includes(damageCause)) {
             damaged?.runCommand(`playanimation @s animation.whipping_dummy.on_hit${randomIndex}`)
             damaged?.runCommand(`playsound whipping_dummy.take_hit @a ~ ~ ~`)
             const particlesNum = hurtEvent.damage > 200 ? 200 : hurtEvent.damage
@@ -1683,7 +1680,7 @@ world.afterEvents.entityDie.subscribe(async event => {
         d.spawnParticle('arx:rat_eliminator_spawn_inward', locationToFartParticles)
 
         await sleep(90)
-        playSound('the_scarlet_hunger.summon', d, locationToFartParticles)
+        d.playSound('the_scarlet_hunger.summon', locationToFartParticles)
         d.spawnParticle('arx:rat_eliminator_gate', locationToFartParticlesHigh)
         await sleep(10)
         // TO-DO Play stunning sound

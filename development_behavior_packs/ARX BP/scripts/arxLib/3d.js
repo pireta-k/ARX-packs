@@ -158,7 +158,25 @@ export const vector = {
         return vector
     },
 
-     /**
+    /**
+     * Scalar (dot) product of two vectors.
+     * Multiplies axes that exist in both vectors
+     * @template {VectorAny} T
+     * @param {T} vectorA
+     * @param {T} vectorB
+     * @returns {number}
+     */
+    dot(vectorA, vectorB) {
+        let result = 0
+        for (const axis of this.vectorAxes) {
+            if (Object.hasOwn(vectorA, axis) && Object.hasOwn(vectorB, axis)) {
+                result += vectorA[axis] * vectorB[axis]
+            }
+        }
+        return result
+    },
+
+    /**
      * Get angle between two vectors (in radians, from 0 to PI)
      * @template {VectorAny} T
      * @param {T} vectorA
@@ -169,14 +187,7 @@ export const vector = {
         const lengthProduct = this.getLength(vectorA) * this.getLength(vectorB)
         if (lengthProduct === 0) return 0
 
-        let dotProduct = 0
-        for (const axis of this.vectorAxes) {
-            if (Object.hasOwn(vectorA, axis) && Object.hasOwn(vectorB, axis)) {
-                dotProduct += vectorA[axis] * vectorB[axis]
-            }
-        }
-
-        const cos = Math.max(-1, Math.min(1, dotProduct / lengthProduct))
+        const cos = Math.max(-1, Math.min(1, this.dot(vectorA, vectorB) / lengthProduct))
         return Math.acos(cos)
     },
 }

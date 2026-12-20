@@ -17,10 +17,11 @@ const singleSlotsMap = {
 
 /**
  * @param {import("@minecraft/server").Player} player
- * @param {GetItemSlot} slot
+ * @param {GetItemSlot} strSlot - Slot name, case-insensitive. Same set of slots as checkForItem
  * @returns {ItemStack | ItemStack[]}
  */
-export function getItem(player, slot) {
+export function getItem(player, strSlot) {
+    const slot = strSlot.toLowerCase()
     const equippable = equippableCache.get(player, () => player.getComponent(EntityComponentTypes.Equippable))
     // const equippable = player.getComponent(EntityComponentTypes.Equippable)
     if (!equippable?.isValid) {

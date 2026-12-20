@@ -11,7 +11,7 @@ export function giveMagilight(player, spellData, itemId, time) {
     }
 
     // Проверяем, есть ли нужный светильник в инвентаре
-    const hasCurrentItem = checkForItem(player, 'any', itemId)
+    const hasCurrentItem = checkForItem(player, 'all', itemId)
     // Проверяем, есть ли запущеный кд на этот светильник
     const magilightCD = player.gDP('allowMagilight')
     const archilightCD = player.gDP('allowArchilight')
