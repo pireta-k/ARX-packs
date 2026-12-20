@@ -27,9 +27,9 @@ export function launchCameraUI(player) {
                 editTimeline(player)
             } else if (response.selection === 1) {
                 if (timeline[player.name].length === 0) {
-                    player.runCommand(`tellraw @s { "rawtext": [ { "text": "§cВаш таймлайн пуст, невозможно запустить камеру." } ] }`)
+                    player.sendMessage('§cВаш таймлайн пуст, невозможно запустить камеру.')
                 } else if (timeline[player.name].length === 1) {
-                    player.runCommand(`tellraw @s { "rawtext": [ { "text": "§cУ вас установлен только стартовый таймкод. Для работы камеры необходимо минимум два таймкода." } ] }`)
+                    player.sendMessage('§cУ вас установлен только стартовый таймкод. Для работы камеры необходимо минимум два таймкода.')
                 } else {
                     sDP(player, 'camera:activeCamera', true)
                     sDP(player, 'camera:numOfProcessedTimecodes', 0)
@@ -37,7 +37,7 @@ export function launchCameraUI(player) {
                 }
             } else if (response.selection === 2) {
                 if (timeline[player.name].length === 0) {
-                    player.runCommand(`tellraw @s { "rawtext": [ { "text": "§cВы не создали ни одного таймкода. Чтобы создать их, зайдите в меню <Редактировать таймлайн>." } ] }`)
+                    player.sendMessage('§cВы не создали ни одного таймкода. Чтобы создать их, зайдите в меню <Редактировать таймлайн>.')
                 }
                 else {
                     indicateTimecodes(player)

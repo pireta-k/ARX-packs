@@ -450,6 +450,22 @@ export const enLocalization = {
     'spell.visus': 'заклинание ночного зрения на 30 сек',
     'spell.visus durata': 'заклинание ночного зрения на 3 минуты',
     'spell.visus aura': 'заклинание снятия туманов на 1 мин',
+    
+    // Mysterious Eye messages
+    'mysterious_eye.good_fishing': 'Mysterious Eye predicts a good day for fishing',
+    'mysterious_eye.good_adventures': 'Mysterious Eye predicts a good day for adventures',
+    'mysterious_eye.bad_day': 'Mysterious Eye predicts a bad day',
+    'mysterious_eye.awful_day': 'Mysterious Eye predicts an awful day. Best solution is to stay home',
+    'mysterious_eye.good_deals': 'Mysterious Eye predicts a good day for deals',
+    'mysterious_eye.good_battles': 'Mysterious Eye predicts a good day for battles',
+    'mysterious_eye.luck_call': 'Mysterious Eye predicts a good day for calling your luck',
+    'mysterious_eye.mine': 'Mysterious Eye predicts a good day for a trip to the mine',
+    'mysterious_eye.travels': 'Mysterious Eye predicts a good day for travels',
+    'mysterious_eye.collecting_gear': 'Mysterious Eye predicts a good day for replenishing your collections. Engage in crafting equipment',
+
+    // Scroll messages
+    'scroll_used': 'Scroll used!',
+    'scroll_too_frequent': 'It is impossible to use the regeneration scroll more than once per minute!',
     'spell.non visus': 'заклинание ослепления',
     'spell.non visus durata': 'длительное заклинание ослепления',
     'spell.non visus area': 'заклинание ослепления по площади',

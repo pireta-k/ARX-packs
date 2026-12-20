@@ -241,7 +241,7 @@ export async function registerCharacter(player) {
 
 
                             sDP(player, "registerCharacterStage", 70)
-                            player.runCommand(`tellraw @s { "rawtext": [ { "text": "Посмотрите на своего персонажа от третьего лица, §aвам нравится§f его §aрост§f? Возвращайтесь к <создать персонажа>, когда определитесь с ответом." } ] }`)
+                            player.sendMessage('Посмотрите на своего персонажа от третьего лица, §aвам нравится§f его §aрост§f? Возвращайтесь к <создать персонажа>, когда определитесь с ответом.')
                         }
                     })
                 break

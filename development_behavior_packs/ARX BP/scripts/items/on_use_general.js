@@ -325,17 +325,17 @@ world.afterEvents.itemUse.subscribe(async (event) => {
         case "arx:mysterious_eye":
             if (manageCD(player)) {
                 const randTitle = Math.floor(Math.random() * 10)
-                if (randTitle == 0) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для рыбалки" } ] }`) }
-                if (randTitle == 1) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для приключений" } ] }`) }
-                if (randTitle == 2) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам плохой день" } ] }`) }
-                if (randTitle == 3) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам ужасный день. Лучшим решением будет остаться дома" } ] }`) }
-                if (randTitle == 4) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для сделок" } ] }`) }
+                if (randTitle == 0) sl(player, 'mysterious_eye.good_fishing')
+                if (randTitle == 1) sl(player, 'mysterious_eye.good_adventures')
+                if (randTitle == 2) sl(player, 'mysterious_eye.bad_day')
+                if (randTitle == 3) sl(player, 'mysterious_eye.awful_day')
+                if (randTitle == 4) sl(player, 'mysterious_eye.good_deals')
 
-                if (randTitle == 5) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для сражений" } ] }`) }
-                if (randTitle == 6) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для вызова вашей удаче" } ] }`) }
-                if (randTitle == 7) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для похода в шахту" } ] }`) }
-                if (randTitle == 8) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для путешествий" } ] }`) }
-                if (randTitle == 9) { player.runCommand(`tellraw @s { "rawtext": [ { "text": "§dМистическое око предсказывает вам хороший день для пополнения своих коллекций. Займитесь созданием экипировки" } ] }`) }
+                if (randTitle == 5) sl(player, 'mysterious_eye.good_battles')
+                if (randTitle == 6) sl(player, 'mysterious_eye.luck_call')
+                if (randTitle == 7) sl(player, 'mysterious_eye.mine')
+                if (randTitle == 8) sl(player, 'mysterious_eye.travels')
+                if (randTitle == 9) sl(player, 'mysterious_eye.collecting_gear')
             }
             break
 
@@ -345,18 +345,18 @@ world.afterEvents.itemUse.subscribe(async (event) => {
                 sDP(player, 'scrollOfHealingCD', 60)
                 player.runCommand('effect @s regeneration 10 1 true')
                 player.runCommand('clear @s arx:scroll_of_healing 0 1')
-                player.runCommand(`tellraw @s { "rawtext": [ { "text": "§aСвиток использован!" } ] }`)
+                sl(player, 'scroll_used')
                 player.runCommand('playsound elemental_use @a ~ ~ ~')
             }
             else {
-                player.runCommand(`tellraw @s { "rawtext": [ { "text": "§cНевозможно использовать свиток регенерации чаще, чем раз в минуту!" } ] }`)
+                sl(player, 'scroll_too_frequent')
             }
             break
 
         case "arx:scroll_of_oblivion":
             setScore(player, 'stress', 0)
             player.runCommand('clear @s arx:scroll_of_oblivion 0 1')
-            player.runCommand(`tellraw @s { "rawtext": [ { "text": "§aСвиток использован!" } ] }`)
+            sl(player, 'scroll_used')
             player.runCommand('playsound elemental_use @a ~ ~ ~')
             break
 
@@ -364,7 +364,7 @@ world.afterEvents.itemUse.subscribe(async (event) => {
             sDP(player, 'wetness', 0)
             setScore(player, 'water_block', 20)
             player.runCommand('clear @s arx:scroll_of_water_blocking 0 1')
-            player.runCommand(`tellraw @s { "rawtext": [ { "text": "§aСвиток использован!" } ] }`)
+            sl(player, 'scroll_used')
             player.runCommand('playsound elemental_use @a ~ ~ ~')
             break
 
