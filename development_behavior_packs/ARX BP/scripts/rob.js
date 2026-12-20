@@ -77,16 +77,17 @@ export class Rob {
 
     }
 
-    /** 
-     * Собирает все существующие предметы жертвы (сначала экипировка, потом инвентарь)
-     * Пропускает предметы, заблокированные в слоте или инвентаре.
+    /**
+     * Collects all stealable items of the victim (equipment first, then inventory).
+     * Items are always locked while the victim is in knockout, so lockMode is NOT
+     * a filter here — only the system blocker `arx:slot_blocker` is excluded.
      * @param {import("@minecraft/server").Player} victim
      * @returns {import("@minecraft/server").ItemStack[]} Array of copies
      */
     static collectAllItems(victim) {
         const victimItems = [];
 
-        // 1. Получаем экипировку (броня и левая рука)
+        // 1. Collect equipment (armor and offhand)
         const equipComp = victim.getComponent("minecraft:equippable");
         if (equipComp) {
             const slots = [
@@ -100,15 +101,15 @@ export class Rob {
             for (const slot of slots) {
                 const item = equipComp.getEquipment(slot);
                 if (item) {
-                    // Если предмет заблокирован — полностью игнорируем его
-                    if (item.lockMode === "slot" || item.lockMode === "inventory") continue;
+                    // The system blocker is never stealable; everything else is
+                    if (item.typeId === "arx:slot_blocker") continue;
 
                     victimItems.push(item.clone());
                 }
             }
         }
 
-        // 2. Получаем основной инвентарь
+        // 2. Collect the main inventory
         const invComp = victim.getComponent("minecraft:inventory");
         if (invComp?.container) {
             const container = invComp.container;
@@ -116,8 +117,8 @@ export class Rob {
             for (let i = 0; i < container.size; i++) {
                 const item = container.getItem(i);
                 if (item) {
-                    // Если предмет заблокирован — полностью игнорируем его
-                    if (item.lockMode === "slot" || item.lockMode === "inventory") continue;
+                    // The system blocker is never stealable; everything else is
+                    if (item.typeId === "arx:slot_blocker") continue;
 
                     victimItems.push(item.clone());
                 }
@@ -142,6 +143,25 @@ export class Rob {
         const robberInv = initiator.getComponent("minecraft:inventory")?.container
         if (!robberInv) return
 
+        // Hard guard: a blocker must never be delivered, even via a stale hash.
+        if (itemHash === this.getUniqueItemStackId(Knockout.getBlockerItem())) {
+            initiator?.sendMessage('§cItem is no longer valid')
+            return
+        }
+
+        /**
+         * Builds a stealable copy of the victim's item with the lock released.
+         * The victim's original stays locked in place and is replaced by the
+         * caller with a blocker (or cleared) after this call succeeds.
+         * @param {ItemStack} source - Locked item currently held by the victim
+         * @returns {ItemStack} Unlocked copy for the robber
+         */
+        const makeStealableCopy = (source) => {
+            const copy = source.clone()
+            copy.lockMode = "none"
+            return copy
+        }
+
         // Check equipment slots first
         const equipComp = victim.getComponent("minecraft:equippable")
         if (equipComp) {
@@ -149,7 +169,7 @@ export class Rob {
             for (const slot of slots) {
                 const item = equipComp.getEquipment(slot)
                 if (item && itemHash === this.getUniqueItemStackId(item)) {
-                    const leftover = robberInv.addItem(item.clone())
+                    const leftover = robberInv.addItem(makeStealableCopy(item))
 
                     if (!leftover) {
                         const itemToSet = victim.gDP('respawnDelay') ? Knockout.getBlockerItem() : undefined
@@ -169,7 +189,7 @@ export class Rob {
             for (let i = 0; i < victimInv.size; i++) {
                 const item = victimInv.getItem(i)
                 if (item && itemHash === this.getUniqueItemStackId(item)) {
-                    const leftover = robberInv.addItem(item.clone())
+                    const leftover = robberInv.addItem(makeStealableCopy(item))
 
                     if (!leftover) {
                         const itemToSet = victim.gDP('respawnDelay') ? Knockout.getBlockerItem() : undefined

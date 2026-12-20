@@ -1,4 +1,4 @@
-import { Player, system, world, ItemStack } from "@minecraft/server";
+import { Player, system, world, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { fl, sl } from "./lang/fetchLocalization";
 import { sDP, iDP, DPManager } from "./arxLib/dp";
 import { XP } from "./skills"
@@ -42,6 +42,10 @@ export class Knockout {
 
             // Set slot blockers
             this.setBlockersInAllEmptySlots(p)
+
+            // Lock already-occupied slots so the victim cannot move, drop, or swap items
+            // while knocked out. The robber can still steal them (rob.js strips the lock).
+            this.lockOccupiedSlots(p)
 
             // Чистим данные о маги-фонарях
             sDP(p, 'allowMagilight', 0)
@@ -88,7 +92,8 @@ export class Knockout {
      * @param {Player} p 
      */
     static async exit(p) {
-
+        // Unlock all slots (clears blockers + releases locks on occupied items)
+        this.unlockSlots(p)
     }
 
     /**
@@ -147,6 +152,105 @@ export class Knockout {
         const item = new ItemStack("arx:slot_blocker", 1)
         item.lockMode = "slot"
         return item
+    }
+
+    /**
+     * Locks every occupied slot the player owns (main inventory + equipment)
+     * so the victim cannot move, drop, or swap items while knocked out.
+     * The lock is NOT a theft-deterrent — rob.js unlocks any stolen copy
+     * before handing it to the robber.
+     * Empty inventory slots are already filled with locked blocker items by
+     * setBlockersInAllEmptySlots, so this method only locks real items.
+     * @param {import("@minecraft/server").Player} player
+     */
+    static lockOccupiedSlots(player) {
+        this._setSlotLockMode(player, "slot", true);
+    }
+
+    /**
+     * Clears the slot blockers and unlocks every item the player owns
+     * (main inventory + equipment), restoring normal (stealable) state
+     * after the knockout.
+     * @param {import("@minecraft/server").Player} player
+     */
+    static unlockSlots(player) {
+        this._setSlotLockMode(player, null, false);
+    }
+
+    /**
+     * Applies a lock mode to every owned slot (main inventory + equipment).
+     * When locking, blocker items and empty slots are skipped. When unlocking,
+     * blocker items are removed and all other items have their lock released.
+     * @param {import("@minecraft/server").Player} player
+     * @param {string|null} mode - "slot" to lock, null to unlock
+     * @param {boolean} isLocking - true to lock, false to unlock
+     */
+    static _setSlotLockMode(player, mode, isLocking) {
+        const slots = [
+            EquipmentSlot.Head,
+            EquipmentSlot.Chest,
+            EquipmentSlot.Legs,
+            EquipmentSlot.Feet,
+            EquipmentSlot.Offhand
+        ];
+
+        // 1. Equipment (armor + offhand)
+        const equipComp = player.getComponent("minecraft:equippable");
+        if (equipComp) {
+            for (const slot of slots) {
+                let item;
+                try { item = equipComp.getEquipment(slot); } catch (e) { item = undefined; }
+                if (item === undefined) continue;
+
+                if (isLocking) {
+                    if (item.typeId === "arx:slot_blocker") continue;
+                    try {
+                        item.lockMode = mode;
+                        equipComp.setEquipment(slot, item);
+                    } catch (error) {
+                        console.error(`Failed to lock equipment slot ${slot}: ${error.message}`);
+                    }
+                }
+                else {
+                    try {
+                        if (item.typeId === "arx:slot_blocker") equipComp.setEquipment(slot, undefined);
+                        else if (item.lockMode) { item.lockMode = "none"; equipComp.setEquipment(slot, item); }
+                    } catch (error) {
+                        console.error(`Failed to unlock equipment slot ${slot}: ${error.message}`);
+                    }
+                }
+            }
+        }
+
+        // 2. Main inventory (includes the hotbar)
+        const invComp = player.getComponent("minecraft:inventory");
+        if (!invComp?.container) return;
+
+        const container = invComp.container;
+        for (let i = 0; i < container.size; i++) {
+            const currentItem = container.getItem(i);
+            if (currentItem === undefined) continue;
+
+            if (isLocking) {
+                // Skip blocker items (already locked) and only lock real items
+                if (currentItem.typeId === "arx:slot_blocker") continue;
+                try {
+                    currentItem.lockMode = mode;
+                    container.setItem(i, currentItem);
+                } catch (error) {
+                    console.error(`Failed to lock item in slot ${i}: ${error.message}`);
+                }
+            }
+            else {
+                try {
+                    // Remove blocker items; release the lock on real items
+                    if (currentItem.typeId === "arx:slot_blocker") container.setItem(i, undefined);
+                    else if (currentItem.lockMode) { currentItem.lockMode = "none"; container.setItem(i, currentItem); }
+                } catch (error) {
+                    console.error(`Failed to unlock item in slot ${i}: ${error.message}`);
+                }
+            }
+        }
     }
 
     /**

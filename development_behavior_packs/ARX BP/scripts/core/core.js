@@ -33,6 +33,7 @@ import { getItem } from "../items/getItem"
 import { EffectStacker } from "../effectStacker"
 import { Weight } from "../items/weight"
 import { WeaponSkillsSystem } from "../items/weaponSkills"
+import { Knockout } from "../knockout"
 import { random } from "../arxLib/random"
 
 /** TO-DO
@@ -221,8 +222,8 @@ export const coreFramework = {
                     new Chat.Message(player, 'knockout.end_thought', { contentIsLocalizationKey: true, type: 'thought' }).send()
                     sDP(player, 'speedBoostAfterKnockout', 40)
 
-                    // Очищаем блокировщики слота
-                    player.runCommand('clear @s arx:slot_blocker')
+                    // Очищаем блокировщики слота и снимаем блокировку со всех предметов
+                    Knockout.unlockSlots(player)
                 }
 
                 // === Revive processing ===
