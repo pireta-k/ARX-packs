@@ -1035,9 +1035,6 @@
         "arx:ringgems": {
             "textures": "textures/items/jewelry/rings/ringgems.png"
         },
-        "arx:ring_aluminum_amethyst": {
-            "textures": "textures/items/jewelry/rings/ring_aluminum_amethyst.png"
-        },
         "arx:ring_aluminum_aquamarine": {
             "textures": "textures/items/jewelry/rings/ring_aluminum_aquamarine.png"
         },
