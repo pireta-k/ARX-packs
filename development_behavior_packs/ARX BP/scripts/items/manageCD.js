@@ -1,11 +1,11 @@
-// Возвращает true, если можно начать кд, иначе false
+// Returns true if the cooldown can be started, otherwise false
 
 import { ItemComponentTypes, ItemCooldownComponent, Player } from "@minecraft/server";
-import { getItem } from "./items/getItem";
+import { getItem } from "./getItem";
 
 /**
  * If an item has a cooldown, start it
- * @param {Player} player 
+ * @param {Player} player
  * @returns {boolean} - returns true if CD was sucessfully started
  */
 export function manageCD(player) {

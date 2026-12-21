@@ -23,7 +23,6 @@ import './items/on_use_general'
 import './magic/on_use_magic_items'
 import './stabilityTesting'
 import './camera/processCamera'
-import './blocksHistory'
 import './update/_update'
 import './arxLib/weather'
 import './items/books'
@@ -32,7 +31,6 @@ import { registerPlayerVars } from "./registerPlayerVars"
 import { checkForItem } from "./items/checkForItem"
 import { gDP, iDP, sDP } from "./arxLib/dp"
 import { checkForTrait } from "./traits/traitsOperations"
-import { getPlayersInRadius } from "./getPlayersInRadius"
 import { getItem } from "./items/getItem"
 import { WeaponSkillsSystem } from "./items/weaponSkills"
 import { getActiveStaffChannel } from "./magic/getActiveStaffChannel"
@@ -45,7 +43,7 @@ import { Knockout } from "./knockout"
 import { UI } from "./arxLib/UI"
 import { infoScreen } from "./info/_infoScreen"
 import { sleep } from "./arxLib/time"
-import { vector } from "./arxLib/3d"
+import { vector, space } from "./arxLib/3d"
 import { random } from "./arxLib/random"
 import { bannedItems } from "./items/banned"
 import { Cache } from "./arxLib/cache"
@@ -1486,7 +1484,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
             player.addEffect('blindness', 20, { amplifier: 0, showParticles: false })
         }
         // Обработка черты "добрый"
-        const nearbyPlayers = getPlayersInRadius(player, 10, false)
+        const nearbyPlayers = space.getPlayersInRadius(player, 10, false)
         for (const nearbyPlayer of nearbyPlayers) {
             if (checkForTrait(nearbyPlayer, 'kind')) {
                 if (hurtEvent.damage > 0) iDP(nearbyPlayer, 'stress', 30 * hurtEvent.damage)

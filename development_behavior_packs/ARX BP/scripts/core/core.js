@@ -7,7 +7,6 @@ import { getScore, setScore } from '../arxLib/scoresOperations'
 import { XP } from '../skills'
 import { checkForItem } from "../items/checkForItem"
 import { uiManager } from "@minecraft/server-ui"
-import { getPlayersInRadius } from '../getPlayersInRadius'
 import { getActiveStaffChannel } from '../magic/getActiveStaffChannel'
 import { channelRomanNums } from '../magic/channelRomanNums'
 import { checkForTrait } from "../traits/traitsOperations"
@@ -24,7 +23,7 @@ import { isDay, sleep } from "../arxLib/time"
 import { Cache } from "../arxLib/cache"
 
 // Other core parts
-import { getNearestPlayer } from "../getNearestPlayer"
+import { space } from "../arxLib/3d"
 import { Chat, msgFromGuide } from "../chat"
 import { getEntityFamilies } from "../_main"
 import { getHoster } from "../arxLib/admin"
@@ -189,7 +188,7 @@ export const coreFramework = {
 
                 // Если игрока тащат, и скидывают
                 if (player.hasRiders && player.isSneaking) {
-                    const carriedPlayer = getNearestPlayer(player)
+                    const carriedPlayer = space.getNearestPlayer(player)
                     // Если игрок не нокнут, а просто поднят
                     if (carriedPlayer.isRiding && carriedPlayer.getProperty('arx:is_knocked') && carriedPlayer.getDynamicProperty('respawnDelay') === 0) {
                         carriedPlayer.runCommand('event entity @s arx:exit_knockout')
@@ -235,7 +234,7 @@ export const coreFramework = {
                     if (checkForItem(player, 'Legs', 'arx:amul_revive')) reviveSpeedValue += 2 // Увеличиваем, если есть амуль быстрого воскрешения
 
                     // Получаем всех игроков поблизости
-                    const nearbyPlayers = getPlayersInRadius(player, 1.5)
+                    const nearbyPlayers = space.getPlayersInRadius(player, 1.5)
 
                     // Ресаем
                     for (const nearbyPlayer of nearbyPlayers) {
@@ -274,7 +273,7 @@ export const coreFramework = {
                     // Если нас перестали ресать, то сбрасываем прогресс ресанья
                     {
                         // Получаем всех игроков поблизости
-                        const nearbyPlayers = getPlayersInRadius(player, 1.5)
+                        const nearbyPlayers = space.getPlayersInRadius(player, 1.5)
                         // Проверяем, есть ли хотя бы один тот, кто ресает
                         let someoneWhoIsHelpingMe = false
                         for (const nearbyPlayer of nearbyPlayers) {
@@ -322,7 +321,7 @@ export const coreFramework = {
 
                 // Зонт или амулет ненамокания 
                 const holdingUmbrella = getItem(player, 'mainhand')?.getTags()?.includes('is_umbrella')
-                for (let playerNearUmbrella of getPlayersInRadius(player, 1.5, false)) {
+                for (let playerNearUmbrella of space.getPlayersInRadius(player, 1.5, false)) {
                     sDP(playerNearUmbrella, 'someoneCoversWithUmbrella', true)
                 }
                 const antiRainAmul = checkForItem(player, 'Legs', 'arx:amul_sapphire')
@@ -528,7 +527,7 @@ export const coreFramework = {
 
                 // Черта манипулятор
                 if (checkForTrait(player, 'manipulator')) {
-                    const playersNearManipulator = getPlayersInRadius(player, 8, false)
+                    const playersNearManipulator = space.getPlayersInRadius(player, 8, false)
                     for (let playerNearManipulator of playersNearManipulator) {
                         iDP(playerNearManipulator, 'stress')
                         iDP(player, 'stress', -1)
@@ -537,7 +536,7 @@ export const coreFramework = {
 
                 // Черта харизматик
                 if (checkForTrait(player, 'charismatic')) {
-                    const playersNearCharismatic = getPlayersInRadius(player, 8, false)
+                    const playersNearCharismatic = space.getPlayersInRadius(player, 8, false)
                     for (let playerNearCharismatic of playersNearCharismatic) {
                         iDP(playerNearCharismatic, 'stress', -2)
                     }
@@ -545,7 +544,7 @@ export const coreFramework = {
 
                 // Черта общительный
                 if (checkForTrait(player, 'communicative')) {
-                    const increaseValue = getPlayersInRadius(player, 8, false).length === 0 ? 2 : -2
+                    const increaseValue = space.getPlayersInRadius(player, 8, false).length === 0 ? 2 : -2
                     iDP(player, 'stress', increaseValue)
                 }
 
@@ -1047,7 +1046,7 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.playersF) {
                 if (Math.random() < 0.015) {
-                    const playersNearImpulsivePar = getPlayersInRadius(player, 3, false)
+                    const playersNearImpulsivePar = space.getPlayersInRadius(player, 3, false)
                     const strength = Math.max(EffectStacker.get('basicStrength').count(player), 1)
                     if (playersNearImpulsivePar.length > 0) {
                         const playerNearImpulsivePar = playersNearImpulsivePar[Math.floor(Math.random() * playersNearImpulsivePar.length)]
@@ -1127,7 +1126,7 @@ export const coreFramework = {
         preFilterPlayers: p => p.gDP('isRobbingRightNow'),
         operations: (data) => {
             for (const player of data.playersF) {
-                let victimArray = getPlayersInRadius(player, 2.5, false).filter(p => p.id === player.gDP('robbingTargetID'))
+                let victimArray = space.getPlayersInRadius(player, 2.5, false).filter(p => p.id === player.gDP('robbingTargetID'))
 
                 if (victimArray.length === 0) {
                     uiManager.closeAllForms(player)

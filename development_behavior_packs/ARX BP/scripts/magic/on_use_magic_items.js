@@ -6,7 +6,7 @@ import { castJSSpell, prepareSpellData } from './castJSSpell'
 import { findSpell } from "./findSpell"
 import { getActiveStaffChannel } from './getActiveStaffChannel'
 import { XP } from "../skills";
-import { manageCD } from "../manageCD";
+import { manageCD } from "../items/manageCD";
 import { gDP, iDP, sDP } from "../arxLib/dp";
 import { spellRegistry } from "./spells/_spellRegistry";
 import { getItem } from '../items/getItem'

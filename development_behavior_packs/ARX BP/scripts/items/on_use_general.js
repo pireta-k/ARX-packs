@@ -5,7 +5,7 @@ import { CustomForm, ObservableBoolean, ObservableString } from "@minecraft/serv
 import { setScore } from "../arxLib/scoresOperations";
 import { checkForItem } from "./checkForItem"
 import { infoScreen } from '../info/_infoScreen'
-import { manageCD } from "../manageCD";
+import { manageCD } from "./manageCD";
 import { clearTraits, acquireTrait } from '../traits/traitsOperations'
 import { iDP, sDP, gDP } from "../arxLib/dp";
 import { sl, fl } from "../lang/fetchLocalization";

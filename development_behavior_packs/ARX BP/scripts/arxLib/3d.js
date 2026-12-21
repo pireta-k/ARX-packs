@@ -1,3 +1,5 @@
+import { world, Player } from "@minecraft/server"
+
 /**
  * @typedef {object} Vector4
  * @prop {number} x
@@ -260,5 +262,100 @@ export const space = {
         let result = 1
         for (const axis in vector) result *= vector[axis]
         return Math.abs(result)
+    },
+
+    /**
+     * Returns the nearest player to the given player within the given distance.
+     * @param {Player} self - The player relative to whom the nearest player is searched.
+     * @param {number} [limitDistance=Infinity] - Maximum distance (in blocks). Defaults to Infinity (unlimited).
+     * @returns {Player | undefined} - The nearest player within limitDistance, or undefined.
+     */
+    getNearestPlayer(self, limitDistance = Infinity) {
+        if (!(self instanceof Player)) {
+            console.warn("space.getNearestPlayer: self must be a Player object!")
+            return undefined
+        }
+
+        if (typeof limitDistance !== 'number' || limitDistance < 0) {
+            console.warn("space.getNearestPlayer: limitDistance must be a non-negative number!")
+            return undefined
+        }
+
+        const allPlayers = Array.from(world.getPlayers())
+        if (allPlayers.length <= 1) {
+            return undefined // No other players
+        }
+
+        let nearestPlayer = undefined
+        let nearestDistanceSquared = Infinity
+
+        const selfLocation = self.location
+        const limitDistanceSquared = limitDistance * limitDistance // Squared for comparison
+
+        for (const player of allPlayers) {
+            if (player === self) continue
+
+            const loc = player.location
+            const dx = loc.x - selfLocation.x
+            const dy = loc.y - selfLocation.y
+            const dz = loc.z - selfLocation.z
+
+            const distanceSquared = dx * dx + dy * dy + dz * dz
+
+            // Skip players outside the limit
+            if (distanceSquared > limitDistanceSquared) continue
+
+            // Look for the minimum distance
+            if (distanceSquared < nearestDistanceSquared) {
+                nearestDistanceSquared = distanceSquared
+                nearestPlayer = player
+            }
+        }
+
+        return nearestPlayer
+    },
+
+    /**
+     * Returns an array of players within the given radius from the given player.
+     * @param {Player} self - The player relative to whom the search is performed.
+     * @param {number} radius - Search radius in blocks.
+     * @param {boolean} [includeSelf=false] - Whether to include the player itself in the result.
+     * @returns {Player[]} - Array of players within the radius.
+     */
+    getPlayersInRadius(self, radius, includeSelf = false) {
+        if (!(self instanceof Player)) {
+            console.warn("space.getPlayersInRadius: self must be a Player object!")
+            return []
+        }
+
+        if (typeof radius !== 'number' || radius <= 0) {
+            console.warn("space.getPlayersInRadius: radius must be a positive number!")
+            return []
+        }
+
+        const playersInRadius = []
+        const allPlayers = Array.from(world.getPlayers())
+
+        const selfLocation = self.location
+        const radiusSquared = radius * radius // Squared radius for optimization
+
+        for (const player of allPlayers) {
+            if (player === self && includeSelf === false) {
+                continue // Do not include the player itself
+            }
+
+            const playerLocation = player.location
+            const dx = playerLocation.x - selfLocation.x
+            const dy = playerLocation.y - selfLocation.y
+            const dz = playerLocation.z - selfLocation.z
+
+            const distanceSquared = dx * dx + dy * dy + dz * dz
+
+            if (distanceSquared <= radiusSquared) {
+                playersInRadius.push(player)
+            }
+        }
+
+        return playersInRadius
     }
 }
