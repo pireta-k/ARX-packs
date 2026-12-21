@@ -132,7 +132,7 @@ const dPPrefix = 'NPCManager:'
  * Subsequence. An embedded array of sequence steps
  * @typedef {Object} SequenceArrayElementSubsequence
  * @property {"subsequence"} type
- * @property {Boolean} [await=true] - Wait for the end of a subsequence
+ * @property {Boolean} [await=true] - If true (default), the current thread waits for the subsequence to finish before continuing. If false, the subsequence runs on a separate thread in parallel and the current thread keeps going immediately. Either way, the parent sequence waits for all active threads to settle before it is cleaned up.
  * @property {SequenceArrayElement[]} sequence
  */
 
@@ -248,29 +248,6 @@ const sequences = {
         ]
     },
 
-    eve_lightpost_test: {
-        head: {
-            baitBlockId: 'arx:bait_eve',
-            canBeAppliedOn: ['arx:eve']
-        },
-        body: [
-            { type: "setLocalName", localizationKey: "eve.name" },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Started." },
-
-            { type: 'jumpToLightPost', name: 'start_post' },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "ABC." },
-            { type: 'lightPost', name: 'start_post' },
-
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Thinking..." },
-
-            { type: 'jumpToLightPost', name: 'second_post' },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "DEF." },
-            { type: 'lightPost', name: 'second_post' },
-
-            { type: "say", sayRawKey: true, messageType: 'local', key: "End." },
-        ]
-    },
-
     eve_test2: {
         head: {
             baitBlockId: 'arx:bait_eve',
@@ -292,11 +269,23 @@ const sequences = {
         },
         body: [
             { type: "setLocalName", localizationKey: "eve.name" },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Started." },
-
-            { type: "say", key: 'Give me a code: 12343', sayRawKey: true },
-            { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Finished." },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "Started (await:false test)." },
+            // Non-awaited thread: it keeps running (and can hang on expectChatMessage)
+            // even after the main thread below has already finished.
+            {
+                type: "subsequence",
+                await: false,
+                sequence: [
+                    { type: "wait", seconds: 1 },
+                    { type: "say", sayRawKey: true, messageType: 'local', key: 'Give me a code: 12343' },
+                    { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
+                    { type: "say", sayRawKey: true, messageType: 'local', key: "Code accepted (non-awaited thread finished)." },
+                ]
+            },
+            // Main thread does NOT wait for the thread above: it continues and finishes right away,
+            // while the non-awaited thread is still running (waiting for the code).
+            { type: "wait", seconds: 1 },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "Main thread done, non-awaited thread is still running." },
         ]
     },
 
@@ -980,8 +969,11 @@ class NPCSequence {
             return 'doNotClearSequenceData'
         }
 
-        // Finished: every thread settled normally
-        NPCManager.clearSequence(e)
+        // Every ROOT thread settled normally. Do NOT clear the sequence data here: await:false
+        // sub-threads may still be running, and clearing now would unregister their chat listeners,
+        // drop them from the active list and reset the thread table mid-flight (which would hang
+        // expectChatMessage forever and abort any nested threads). runSequence's finally awaits ALL
+        // active threads and then performs the single authoritative clear.
         return 'success'
     }
 }
@@ -1288,12 +1280,13 @@ export class NPCManager {
                 console.error(`NPCManager - ${error.stack}${error}`)
             } finally {
                 if (responce !== 'doNotClearSequenceData') {
-                    // Wait for still-active threads to settle before clearing sequence data.
-                    // Note: calling thread.run() again would start a SECOND execution on top of the suspended one,
-                    // so we await the execution that is already in progress instead
-                    const activeThreads = [...seq.activeThreads];
-                    if (activeThreads.length > 0) {
-                        await Promise.all(activeThreads.map(thread => thread.currentExecution))
+                    // Wait for ALL still-active threads to settle before clearing sequence data.
+                    // await:false sub-threads keep running after the root threads finish, and a running
+                    // thread can spawn more of them, so keep waiting until none are left.
+                    // Note: we await currentExecution; calling thread.run() again would start a
+                    // SECOND execution on top of the suspended one.
+                    while (seq.activeThreads.length > 0) {
+                        await Promise.all(seq.activeThreads.map(thread => thread.currentExecution))
                     }
                     NPCManager.clearSequence(e)
                 }
