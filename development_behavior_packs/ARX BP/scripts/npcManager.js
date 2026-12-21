@@ -467,6 +467,7 @@ const elementsRegistry = {
     playAnimation: {
         async run(element) {
             element.path.sequence.entity.playAnimation(element.object.animationId)
+            return 'success'
         }
     },
     expectChatMessage: {
@@ -514,6 +515,7 @@ const elementsRegistry = {
     setLocalName: {
         async run(element) {
             element.path.sequence.entity.sDP('localizationName', element.object.localizationKey)
+            return 'success'
         }
     },
     transit: { // To-update
@@ -526,7 +528,8 @@ const elementsRegistry = {
                 return 'fail'
             }
             NPCManager.runSequence(e, seqElement.sequenceId, { allowOverride: true })
-            // We don't have to return something - override will kill current sequence anyway
+            // Finish this thread: the override replaces this sequence, so there is nothing more to do here
+            return 'finishThread'
         }
     },
     lightPost: {
@@ -826,7 +829,19 @@ class Thread {
      * @param {number} [fromStep=0]
      * @returns {Promise<ThreadResponce>}
      */
-    async run(fromStep = 0) {
+    run(fromStep = 0) {
+        // Keep a reference to the current execution, so it can be awaited later
+        // (e.g. by runSequence before clearing the sequence data)
+        this.currentExecution = this.#run(fromStep)
+        return this.currentExecution
+    }
+
+    /**
+     * Thread execution body
+     * @param {number} [fromStep=0]
+     * @returns {Promise<ThreadResponce>}
+     */
+    async #run(fromStep = 0) {
         NPCManager.log(`A thread RUNNED for sequence ${this.path.sequence.id}, path ${this.path.toString()}, from step ${fromStep}`)
         const e = this.path.sequence.entity
 
@@ -941,6 +956,9 @@ class NPCSequence {
     /**
      * === The main function of this class ===
      * Runs a sequence from a last-saved ?? start step(s)
+     * @returns {Promise<'doNotClearSequenceData' | 'success'>} The sentinel is returned when the saved
+     * sequence data must be kept (e.g. the entity was frozen or is no longer valid), so the caller
+     * (runSequence) skips clearing it and can restore the sequence later.
      */
     async start() {
         const e = this.entity
@@ -950,12 +968,21 @@ class NPCSequence {
         const independentPathArrays = threadTable.getIndependentPathArrays()
 
         // == Threads launch ===
-        await Promise.all(
+        const results = await Promise.all(
             independentPathArrays.map(pathArray => new Thread(new Path(this, pathArray).getParentPath()).run(pathArray.at(-1)))
         )
 
-        // Finished
+        // If any thread asked to keep the saved sequence data (the entity was frozen in an unloaded
+        // chunk, or is no longer valid / not in the active list), propagate the flag and do NOT clear
+        // the data here either — otherwise the sequence could never be restored later
+        // (e.g. by Freeze.unfreeze -> restoreSequence).
+        if (results.includes('doNotClearSequenceData')) {
+            return 'doNotClearSequenceData'
+        }
+
+        // Finished: every thread settled normally
         NPCManager.clearSequence(e)
+        return 'success'
     }
 }
 
@@ -1240,15 +1267,17 @@ export class NPCManager {
             }
         }
 
+        // Entity filter check (before assigning the id, so a failed check leaves no data behind)
+        // Note: getSequence(e) can't be used here — it reads the id from the entity's DPs, which is not assigned yet
+        const canBeAppliedOn = sequences[seqId].head?.canBeAppliedOn
+        if (canBeAppliedOn && !canBeAppliedOn.includes(e.typeId)) {
+            console.warn(`Trying to apply sequence ${seqId} to an inappropriate entity ${e.typeId}. Allowed: ${canBeAppliedOn.join(', ')}`)
+            return
+        }
         // Run
         this.assingSequenceId(e, seqId)
         // Get sequence instance
         const seq = this.getSequence(e)
-        // Entity filter check
-        if (seq.canBeAppliedOn && !seq.canBeAppliedOn.includes(e.typeId)) {
-            console.warn('Trying to apply a sequence to an inappropriate entity')
-            return
-        }
         NPCManager.log(`Sequence ${seq.id} was started`)
         if (seq) {
             this.addEntity(e)
@@ -1259,10 +1288,12 @@ export class NPCManager {
                 console.error(`NPCManager - ${error.stack}${error}`)
             } finally {
                 if (responce !== 'doNotClearSequenceData') {
-                    // Wait for all active threads to finish before clearing sequence data
+                    // Wait for still-active threads to settle before clearing sequence data.
+                    // Note: calling thread.run() again would start a SECOND execution on top of the suspended one,
+                    // so we await the execution that is already in progress instead
                     const activeThreads = [...seq.activeThreads];
                     if (activeThreads.length > 0) {
-                        await Promise.all(activeThreads.map(thread => thread.run()));
+                        await Promise.all(activeThreads.map(thread => thread.currentExecution))
                     }
                     NPCManager.clearSequence(e)
                 }
@@ -1307,7 +1338,7 @@ export class NPCManager {
 
     /**
      * Freezing an entity means removing it from active entities cuz it's not fully loaded. 
-     * As an example, an entity can be loaded and valid, but a this entity's chunk is not loaded.
+     * As an example, an entity can be loaded and valid, but entity's chunk is not loaded;
      * Then freezing will be applied
      */
     static Freeze = class {

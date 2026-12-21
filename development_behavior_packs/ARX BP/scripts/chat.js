@@ -54,7 +54,7 @@ export class Chat {
             this.options = options
             this.#sourceEntity = sourceEntity // An entity that sends a message
             this.#originalText = content // An original text without any modifications
-            if (!options.contentIsLocalizationKey) this.#splitFormatting() // Assign formattingMap & rawText
+            this.#splitFormatting() // Assign formattingMap & rawText
 
             this.type = options.type ?? Chat.defaultMessageType
             if (!Chat.messageTypes.includes(this.type)) this.type = Chat.defaultMessageType
@@ -134,6 +134,8 @@ export class Chat {
         #splitFormatting() {
             const formattingMap = new Map() // Key - index, value - letter.
             let result = this.#originalText
+
+            if (this.options.contentIsLocalizationKey) result = fl(this.#sourceEntity, this.#originalText)
 
             while (true) {
                 // Get an index of §
@@ -414,6 +416,7 @@ export async function parceMessage(player, message) {
 }
 
 function speechEmote(player, phrase) {
+    if (typeof phrase !== 'string' || !phrase) return
     phrase = phrase.toLowerCase();
 
     let phraseStats = {
