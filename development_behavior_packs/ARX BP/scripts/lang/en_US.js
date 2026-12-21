@@ -208,10 +208,20 @@ export const enLocalization = {
     'info.stats.title': 'Your stats',
     'info.stats.click_to_see_details': 'Click to see details. Hover to see current value',
 
+    'info.statistics.title': 'Statistics',
+    'info.statistics.play_time': 'Play time: $0$ h $1$ min',
+    'info.statistics.mobs_killed': 'Mobs killed: $0$',
+    'info.statistics.knockouts': 'Knockouts: $0$',
+    'info.statistics.distance': 'Distance travelled: $0$ blocks',
+    'info.statistics.blocks_broken': 'Blocks broken: $0$',
+    'info.statistics.blocks_placed': 'Blocks placed: $0$',
+    'info.statistics.spells_cast': 'Spells cast: $0$',
+    'info.statistics.mana_spent': 'Mana spent: $0$',
+
     'info.character.male': 'Male',
     'info.character.female': 'Female',
     'info.character.height': '$0$ sm height',
-    'info.character.tastes.all_are_neutral': 'Doesn\'t prefer any taste',
+    'info.character.tastes.all_are_neutral': 'Doesn\'t prefer any food type',
     'info.character.name': 'Name',
     'info.character.back': 'Back to menu',
 

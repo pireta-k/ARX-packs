@@ -127,7 +127,15 @@ export function registerPlayerVars(player) {
         sDP(player, 'foodCD', 0)
     }
 
-    if (gDP(player, 'playTimeSec') === undefined) sDP(player, 'playTimeSec', 0)
-    if (gDP(player, 'playTimeMin') === undefined) sDP(player, 'playTimeMin', 0)
-    if (gDP(player, 'playTimeH') === undefined) sDP(player, 'playTimeH', 0)
+    if (gDP(player, 'statistics:play_time_sec') === undefined) sDP(player, 'statistics:play_time_sec', 0)
+    if (gDP(player, 'statistics:play_time_min') === undefined) sDP(player, 'statistics:play_time_min', 0)
+    if (gDP(player, 'statistics:play_time_h') === undefined) sDP(player, 'statistics:play_time_h', 0)
+
+    // Player statistics (permanent, survive RP death)
+    if (gDP(player, 'statistics:mobs_killed') === undefined) sDP(player, 'statistics:mobs_killed', 0)
+    if (gDP(player, 'statistics:knockouts') === undefined) sDP(player, 'statistics:knockouts', 0)
+    if (gDP(player, 'statistics:blocks_broken') === undefined) sDP(player, 'statistics:blocks_broken', 0)
+    if (gDP(player, 'statistics:blocks_placed') === undefined) sDP(player, 'statistics:blocks_placed', 0)
+    if (gDP(player, 'statistics:spells_cast') === undefined) sDP(player, 'statistics:spells_cast', 0)
+    if (gDP(player, 'statistics:mana_spent') === undefined) sDP(player, 'statistics:mana_spent', 0)
 }

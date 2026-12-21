@@ -6,7 +6,7 @@ import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, 
 import './vanillaPrototypes'
 
 // Imports - Arx functions 
-import { incScore } from './arxLib/scoresOperations'
+
 import { XP } from './skills'
 import { onConsume } from './food/onConsume'
 import { registerCharacter } from "./registerCharacter"
@@ -630,14 +630,12 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
 
 // Постановка блоков
 world.afterEvents.playerPlaceBlock.subscribe((placeEvent) => {
-    // Увеличиваем счетчик поставленных блоков
-    placeEvent.player.runCommand("scoreboard players add @s count_placed_blocks 1")
+    iDP(placeEvent.player, 'statistics:blocks_placed')
 })
 
 // Ломание блоков
 world.afterEvents.playerBreakBlock.subscribe((breakEvent) => {
-    // Увеличиваем счетчик сломаных блоков
-    breakEvent.player.runCommand("scoreboard players add @s count_broken_blocks 1")
+    iDP(breakEvent.player, 'statistics:blocks_broken')
 })
 
 /**
@@ -1490,8 +1488,7 @@ world.afterEvents.entityHurt.subscribe((hurtEvent) => {
                 if (hurtEvent.damage > 0) iDP(nearbyPlayer, 'stress', 30 * hurtEvent.damage)
             }
         }
-        // Hits counter
-        incScore(player, 'count_hits')
+
 
         player.heartBeatFading = 0
     }
@@ -1649,6 +1646,15 @@ world.afterEvents.itemCompleteUse.subscribe((event) => {
 // Entity dies
 world.afterEvents.entityDie.subscribe(async event => {
     const e = event.deadEntity
+
+    // Count mob kills (only mobs/monsters killed by a player)
+    const killer = event.damageSource?.damagingEntity
+    if (killer instanceof Player) {
+        const families = getEntityFamilies(e)
+        if (families.includes('mob') || families.includes('monster')) {
+            iDP(killer, 'statistics:mobs_killed')
+        }
+    }
 
     if (e.typeId === 'arx:rat_ghost') {
 

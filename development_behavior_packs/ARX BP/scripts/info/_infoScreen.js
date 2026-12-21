@@ -81,6 +81,8 @@ export function infoScreen(player) {
                 nameO.subscribe(name => sDP(player, 'name', name))
                 form.textField(fl(player, 'info.character.name'), nameO)
 
+                // Back
+                form.spacer()
                 form.button(fl(player, 'info.character.back'), () => {
                     form.close()
                     infoScreen(player)

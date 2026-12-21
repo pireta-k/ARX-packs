@@ -66,8 +66,8 @@ export class Knockout {
             // Сбрасываем камеру
             p.runCommand('camera @s clear')
 
-            // Плюсуем счётчик нокаутов
-            p.runCommand('scoreboard players add @s count_death 1')
+            // Count a knockout
+            iDP(p, 'statistics:knockouts')
 
             // Стрессуем
             iDP(p, 'stress', 4000)

@@ -458,15 +458,15 @@ export const coreFramework = {
                 // Playtime (doesn't depend on character existance)
                 {
                     // Seconds
-                    const currentSec = iDP(player, 'playTimeSec')
+                    const currentSec = iDP(player, 'statistics:play_time_sec')
                     // Minute passed
                     if (currentSec === 60) {
-                        sDP(player, 'playTimeSec', 0)
-                        const currentMin = iDP(player, 'playTimeMin')
+                        sDP(player, 'statistics:play_time_sec', 0)
+                        const currentMin = iDP(player, 'statistics:play_time_min')
                         // Hour passed
                         if (currentMin === 60) {
-                            sDP(player, 'playTimeMin', 0)
-                            iDP(player, 'playTimeH')
+                            sDP(player, 'statistics:play_time_min', 0)
+                            iDP(player, 'statistics:play_time_h')
                         }
                     }
                 }

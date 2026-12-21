@@ -155,7 +155,18 @@ export class DPManager {
 
     /* DP that won't be cleared after RP death */
     static strongDPs = [
-        'statistics:time_played_sec',
+        // Player statistics (permanent counters)
+        'statistics:play_time_sec',
+        'statistics:play_time_min',
+        'statistics:play_time_h',
+        'statistics:distance',
+        'statistics:mobs_killed',
+        'statistics:knockouts',
+        'statistics:blocks_broken',
+        'statistics:blocks_placed',
+        'statistics:spells_cast',
+        'statistics:mana_spent',
+        // My rules
         'myRule:manaDisplayMode',
         'myRule:showAttackCDMode',
         'myRule:chatPrefixes',

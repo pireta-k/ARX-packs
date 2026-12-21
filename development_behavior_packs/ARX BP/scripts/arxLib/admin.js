@@ -1,5 +1,4 @@
 import { Player, world } from "@minecraft/server"
-import { getScore } from "../arxLib/scoresOperations"
 
 /**
  * Return true if the playes is admin. 
@@ -20,13 +19,9 @@ export function getAdmins() {
 }
 
 /**
- * Return the hoster
+ * Return the hoster (the first player in the world's player list)
  * @returns {Player | undefined}
  */
 export function getHoster() {
-    let hosterArray = world.getPlayers().filter(player => getScore(player, 'verify') === 2)
-    if (hosterArray.length !== 1) {
-        return undefined
-    }
-    return hosterArray[0]
+    return world.getPlayers()[0]
 }

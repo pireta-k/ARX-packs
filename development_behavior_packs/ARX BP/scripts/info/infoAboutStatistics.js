@@ -1,44 +1,49 @@
-import { ActionFormData } from "@minecraft/server-ui"
-import { getScore } from "../arxLib/scoresOperations"
+import { CustomForm } from "@minecraft/server-ui"
+import { gDP } from "../arxLib/dp"
+import { fl } from "../lang/fetchLocalization"
+import { RELEASE } from "../_main"
+import { infoScreen } from "./_infoScreen"
 
-// Отображение UI статистики игрока
+/**
+ * Display the player's permanent statistics in a CustomForm.
+ * Statistics are stored in Dynamic Properties and survive RP death (DPManager.strongDPs)
+ * @param {import("@minecraft/server").Player} player - The player to display statistics for
+ */
 export function infoAboutStatistics(player) {
-    const form = new ActionFormData()
-        .title("Статистика")
-        .body(getBodyText(player))
-        .show(player)
-}
+    const form = new CustomForm(player, fl(player, 'info.statistics.title'))
 
-function getBodyText(player) {
-    let bodyText = ''
+    // Play time
+    form.label(fl(player, 'info.statistics.play_time', [
+        gDP(player, 'statistics:play_time_h', 0),
+        gDP(player, 'statistics:play_time_min', 0)
+    ]))
+    form.divider()
 
-    bodyText += `Время игры: §d${getScore(player, 'time_h')}ч. §d${getScore(player, 'time_m')}мин.\n§f` // DP statistics:time_played_sec
+    // Activity
+    form.label(fl(player, 'info.statistics.mobs_killed', [gDP(player, 'statistics:mobs_killed', 0)]))
+    form.spacer()
+    form.label(fl(player, 'info.statistics.knockouts', [gDP(player, 'statistics:knockouts', 0)]))
+    form.spacer()
+    form.label(fl(player, 'info.statistics.distance', [Math.round(gDP(player, 'statistics:distance', 0))]))
+    form.divider()
 
-    bodyText += '§6===\n§f'
+    // World interaction
+    form.label(fl(player, 'info.statistics.blocks_broken', [gDP(player, 'statistics:blocks_broken', 0)]))
+    form.spacer()
+    form.label(fl(player, 'info.statistics.blocks_placed', [gDP(player, 'statistics:blocks_placed', 0)]))
+    form.divider()
 
-    bodyText += `Убито мобов: §d${getScore(player, 'count_mob_kills')}\n§f`
+    // Magic
+    form.label(fl(player, 'info.statistics.spells_cast', [gDP(player, 'statistics:spells_cast', 0)]))
+    form.spacer()
+    form.label(fl(player, 'info.statistics.mana_spent', [gDP(player, 'statistics:mana_spent', 0)]))
 
-    bodyText += `Убито мини-боссов: §d${getScore(player, 'count_mbs_kills')}\n§f`
+    // Back to menu
+    form.spacer()
+    form.button(fl(player, 'info.character.back'), () => {
+        form.close()
+        infoScreen(player)
+    }, { imageDetails: { imagePackId: RELEASE.uuid, imageSrc: 'textures/ui/customUI/back.png?' } })
 
-    bodyText += `Убито боссов: §d${getScore(player, 'count_bss_kills')}\n§f`
-
-    bodyText += '§6===\n§f'
-
-    bodyText += `Нокаутов: §d${getScore(player, 'count_death')}\n§f`
-
-    bodyText += `Получено ударов: §d${getScore(player, 'count_hits')}\n§f`
-
-    bodyText += `Пройденная дистанция: §d${Math.round(player.getDynamicProperty('statistics:distance'))} блоков\n§f`
-
-    bodyText += `Сломано блоков: §d${getScore(player, 'count_broken_blocks')}\n§f`
-
-    bodyText += `Поставлено блоков: §d${getScore(player, 'count_placed_blocks')}\n§f`
-
-    bodyText += '§6===\n§f'
-
-    bodyText += `Заклинаний сотворено: §d${getScore(player, 'count_spells')}\n§f`
-
-    bodyText += `Маны потрачено: §d${getScore(player, 'count_spent_mp')} MP\n§f`
-
-    return bodyText
+    form.show()
 }

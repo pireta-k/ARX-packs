@@ -76,6 +76,16 @@ export const ruLocalization = {
     'info.settings.dev_mode.tooltip': 'Вы сможете видеть технические данные',
     'info.settings.submit': 'Сохранить',
 
+    'info.statistics.title': 'Статистика',
+    'info.statistics.play_time': 'Время игры: $0$ ч $1$ мин',
+    'info.statistics.mobs_killed': 'Убито существ: $0$',
+    'info.statistics.knockouts': 'Нокауты: $0$',
+    'info.statistics.distance': 'Пройдено: $0$ блоков',
+    'info.statistics.blocks_broken': 'Разбито блоков: $0$',
+    'info.statistics.blocks_placed': 'Поставлено блоков: $0$',
+    'info.statistics.spells_cast': 'Сотворено заклинаний: $0$',
+    'info.statistics.mana_spent': 'Потрачено маны: $0$',
+
     'info.devs.title': 'Разработчики Аркса',
     'info.devs.lead': 'Ведущий разработчик Аркса',
     'info.devs.music': 'Внутриигровая музыка',
