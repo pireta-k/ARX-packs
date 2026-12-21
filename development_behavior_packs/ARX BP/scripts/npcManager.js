@@ -137,11 +137,11 @@ const dPPrefix = 'NPCManager:'
  */
 
 /**
- * TO-DO Execute
- * USE WITH CAUTION
+ * Execute
+ * Runs a provided synchronous function as a sequence step, inline with the rest of the sequence
  * @typedef {Object} SequenceArrayElementExecute
  * @property {"execute"} type
- * @property {Function} run - async function
+ * @property {(e: Entity, element: Element) => void} run - synchronous function. Return value is ignored; throwing marks the element as failed.
  */
 
 /** Transit
@@ -296,24 +296,25 @@ const sequences = {
             canBeAppliedOn: ['arx:eve']
         },
         body: [
-            { type: "setLocalName", localizationKey: "eve.name" },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Started (await:false test)." },
-            // Non-awaited thread: it keeps running (and can hang on expectChatMessage)
-            // even after the main thread below has already finished.
+            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [1] start" },
+            // Synchronous execute — runs inline between the two says (no pause, no async).
             {
-                type: "subsequence",
-                await: false,
-                sequence: [
-                    { type: "wait", seconds: 1 },
-                    { type: "say", sayRawKey: true, messageType: 'local', key: 'Give me a code: 12343' },
-                    { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
-                    { type: "say", sayRawKey: true, messageType: 'local', key: "Code accepted (non-awaited thread finished)." },
-                ]
+                type: "execute",
+                run: (e) => {
+                    new Chat.Message(e, 'execute-test: [2] sync execute ran inline', { type: 'local' }).send()
+                }
             },
-            // Main thread does NOT wait for the thread above: it continues and finishes right away,
-            // while the non-awaited thread is still running (waiting for the code).
-            { type: "wait", seconds: 1 },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Main thread done, non-awaited thread is still running." },
+            // Proves execute ran inline: printed right after [2], no delay.
+            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [3] after execute (no pause, ran inline)" },
+            // Side effect on the entity (observable, but transient — persistent state would go to DPs).
+            {
+                type: "execute",
+                run: (e) => {
+                    e.addTag('arx:execute_ran')
+                    console.log(`[execute-test] entity ${e.typeId} tagged arx:execute_ran`)
+                }
+            },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [4] end" }
         ]
     },
 
@@ -484,6 +485,25 @@ const elementsRegistry = {
     playAnimation: {
         async run(element) {
             element.path.sequence.entity.playAnimation(element.object.animationId)
+            return 'success'
+        }
+    },
+    execute: {
+        run(element) {
+            const seqElement = element.object
+            const e = element.path.sequence.entity
+            const fn = seqElement.run
+            if (typeof fn !== 'function') {
+                console.error(`Execute element at path ${element.path.toString()} in sequence ${element.path.sequence.id}: 'run' is not a function`)
+                return 'fail'
+            }
+            try {
+                // Synchronous only — no Promise/fire-and-forget branch by design (see typedef note).
+                fn(e, element)
+            } catch (err) {
+                console.error(`Execute element at path ${element.path.toString()} in sequence ${element.path.sequence.id} threw: ${err && err.stack ? err.stack : err}`)
+                return 'fail'
+            }
             return 'success'
         }
     },
