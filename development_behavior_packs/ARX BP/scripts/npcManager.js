@@ -144,7 +144,7 @@ const dPPrefix = 'NPCManager:'
  * @property {Function} run - async function
  */
 
-/** TO-UPDATE Transit
+/** Transit
  * Switches current sequence to a new one.
  * Kills all threads on a current sequence
  * @typedef {Object} SequenceArrayElementTransit
@@ -259,6 +259,34 @@ const sequences = {
             { type: "say", messageType: 'action', key: "Yawn", sayRawKey: true },
             { type: 'wait', seconds: 1 },
             { type: "say", key: "Mmmmh... I'm tired", sayRawKey: true },
+        ]
+    },
+
+    // === Test: transit with a lightPost (should jump straight to "middle" and skip the start) ===
+    transit_lp_test: {
+        head: {
+            baitBlockId: 'arx:bait_eve',
+            canBeAppliedOn: ['arx:eve']
+        },
+        body: [
+            { type: "say", key: 'transit_lp_test: starting, will now transit to target at lightPost "middle"', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: 'transit', sequenceId: 'transit_lp_target', lightPost: 'middle' }
+        ]
+    },
+
+    transit_lp_target: {
+        head: {
+            baitBlockId: 'arx:bait_eve',
+            canBeAppliedOn: ['arx:eve']
+        },
+        body: [
+            { type: "say", key: 'YOU SHOULD NOT HEAR THIS (this is the very start of the target sequence)', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: 'lightPost', name: 'middle' },
+            { type: "say", key: 'SUCCESS: transit jumped straight to lightPost "middle"!', sayRawKey: true },
+            { type: "wait", seconds: 1 },
+            { type: "say", key: 'End of transit_lp_target', sayRawKey: true }
         ]
     },
 
@@ -507,7 +535,7 @@ const elementsRegistry = {
             return 'success'
         }
     },
-    transit: { // To-update
+    transit: {
         async run(element) {
             const seqElement = element.object
             const e = element.path.sequence.entity
@@ -516,7 +544,21 @@ const elementsRegistry = {
                 console.error(`Trying to transit to a non-existent sequence ${seqElement.sequenceId} from seq ${element.path.sequence.id}`)
                 return 'fail'
             }
-            NPCManager.runSequence(e, seqElement.sequenceId, { allowOverride: true })
+
+            // If a lightPost was requested, resolve it to a path inside the target sequence
+            // so the new sequence can start exactly there instead of from its beginning
+            let startPath
+            if (seqElement.lightPost) {
+                startPath = sequences[seqElement.sequenceId].head.lightPostMap?.get(seqElement.lightPost)
+                if (!startPath) {
+                    console.error(`Trying to transit to a non-existent lightPost "${seqElement.lightPost}" in sequence ${seqElement.sequenceId} (from seq ${element.path.sequence.id})`)
+                    return 'fail'
+                }
+            }
+
+            // Hand control to the target sequence and wait for it to finish, so the current
+            // sequence does not clear the shared (per-entity) thread table mid-run
+            await NPCManager.runSequence(e, seqElement.sequenceId, { allowOverride: true, startPath })
             // Finish this thread: the override replaces this sequence, so there is nothing more to do here
             return 'finishThread'
         }
@@ -887,7 +929,9 @@ class Thread {
                 if (response === 'fail') console.warn(`An sequence ${this.path.sequence.id} element on path ${pathToElement.pathArray} has reported a failure`)
                 else if (response === 'finishThread') {
                     NPCManager.log(`Thread ${this.path.toString()} of sequence ${this.path.sequence.id} FINISHED by flag "finishThread"`)
-                    this.path.sequence.threadTable.removePath(pathToElement.pathArray)
+                    // Best-effort: the path may already be gone from the shared per-entity hub
+                    // (e.g. a `transit` hand-off reset it), which is a legitimate teardown.
+                    this.path.sequence.threadTable.removePath(pathToElement.pathArray, true)
                     this.path.sequence.activeThreads = this.path.sequence.activeThreads.filter(thread => thread !== this)
                     return 'finishThread'
                 }
@@ -1222,6 +1266,7 @@ export class NPCManager {
      * @typedef RunSequenceOptions
      * @property {'auto' | 'clear'} [mode] - auto - start a sequence from last-saved step, clear - start from the beginning
      * @property {Boolean} [allowOverride] - allow override of an existing sequence
+     * @property {PathArray} [startPath] - optional path (e.g. a lightPost) to start the sequence from. If provided, the sequence starts exactly here instead of from the beginning / last-saved position.
      */
 
     /**
@@ -1273,6 +1318,11 @@ export class NPCManager {
         NPCManager.log(`Sequence ${seq.id} was started`)
         if (seq) {
             this.addEntity(e)
+            // If a specific start path (e.g. a lightPost) was requested, make the sequence
+            // resume exactly there, overriding the beginning / last-saved position
+            if (options.startPath) {
+                NPCManager.ThreadTable.get(e).resetTo(options.startPath)
+            }
             let responce
             try {
                 responce = await seq.start()
@@ -1491,10 +1541,10 @@ export class NPCManager {
          * Removes given step.
          * @param {PathArray} pathArray
          */
-        removePath(pathArray) {
+        removePath(pathArray, soft = false) {
             const index = this.#getIndexOfPath(pathArray)
             if (index === undefined) {
-                console.warn(`§dThreadTable§f: Cannot remove a pathArray ${pathArray}`)
+                if (!soft) console.warn(`§dThreadTable§f: Cannot remove a pathArray ${pathArray}`)
                 return
             }
             this.hub.splice(index, 1)
@@ -1509,6 +1559,17 @@ export class NPCManager {
             this.hub = NPCManager.ThreadTable.getNewThreadTable()
             NPCManager.log(`§dThreadTable§f: resetted`)
             this.#save()
+        }
+
+        /**
+         * Reset the thread table to a single starting path (e.g. a lightPost),
+         * so the next start() resumes exactly there.
+         * @param {PathArray} pathArray
+         */
+        resetTo(pathArray) {
+            this.hub = [pathArray]
+            this.#save()
+            NPCManager.log(`§dThreadTable§f: resetted to path ${pathArray}`)
         }
 
         /**
