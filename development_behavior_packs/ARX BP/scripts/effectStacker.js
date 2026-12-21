@@ -274,8 +274,8 @@ new EffectStacker(
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_caryite_beryl') return 2.5 }, localizationKey: 'ring_caryite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_caryite_beryl') return 2.5 }, localizationKey: 'ring_caryite' },
 
-        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_malafiotironite_beryl') return 3.8 }, localizationKey: 'ring_malafiotironite' },
-        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_malafiotironite_beryl') return 3.8 }, localizationKey: 'ring_malafiotironite' },
+        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_toliriite_beryl') return 3.8 }, localizationKey: 'ring_toliriite' },
+        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_toliriite_beryl') return 3.8 }, localizationKey: 'ring_toliriite' },
 
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_lamenite_beryl') return 5 }, localizationKey: 'ring_lamenite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_lamenite_beryl') return 5 }, localizationKey: 'ring_lamenite' },
@@ -323,8 +323,8 @@ new EffectStacker(
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_caryite_sapphire') return 30 }, localizationKey: 'ring_caryite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_caryite_sapphire') return 30 }, localizationKey: 'ring_caryite' },
 
-        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_malafiotironite_sapphire') return 40 }, localizationKey: 'ring_malafiotironite' },
-        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_malafiotironite_sapphire') return 40 }, localizationKey: 'ring_malafiotironite' },
+        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_toliriite_sapphire') return 40 }, localizationKey: 'ring_toliriite' },
+        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_toliriite_sapphire') return 40 }, localizationKey: 'ring_toliriite' },
 
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_lamenite_sapphire') return 50 }, localizationKey: 'ring_lamenite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_lamenite_sapphire') return 50 }, localizationKey: 'ring_lamenite' },
@@ -375,8 +375,8 @@ new EffectStacker(
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_caryite_aquamarine') return 4 }, localizationKey: 'ring_caryite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_caryite_aquamarine') return 4 }, localizationKey: 'ring_caryite' },
 
-        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_malafiotironite_aquamarine') return 5 }, localizationKey: 'ring_malafiotironite' },
-        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_malafiotironite_aquamarine') return 5 }, localizationKey: 'ring_malafiotironite' },
+        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_toliriite_aquamarine') return 5 }, localizationKey: 'ring_toliriite' },
+        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_toliriite_aquamarine') return 5 }, localizationKey: 'ring_toliriite' },
 
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_lamenite_aquamarine') return 6 }, localizationKey: 'ring_lamenite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_lamenite_aquamarine') return 6 }, localizationKey: 'ring_lamenite' },
@@ -517,8 +517,8 @@ new EffectStacker(
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_caryite_zircon') return 0.3 }, localizationKey: 'ring_caryite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_caryite_zircon') return 0.3 }, localizationKey: 'ring_caryite' },
 
-        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_malafiotironite_zircon') return 0.4 }, localizationKey: 'ring_malafiotironite' },
-        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_malafiotironite_zircon') return 0.4 }, localizationKey: 'ring_malafiotironite' },
+        { count: (data) => { if (data.ringL?.typeId === 'arx:ring_toliriite_zircon') return 0.4 }, localizationKey: 'ring_toliriite' },
+        { count: (data) => { if (data.ringR?.typeId === 'arx:ring_toliriite_zircon') return 0.4 }, localizationKey: 'ring_toliriite' },
 
         { count: (data) => { if (data.ringL?.typeId === 'arx:ring_lamenite_zircon') return 0.5 }, localizationKey: 'ring_lamenite' },
         { count: (data) => { if (data.ringR?.typeId === 'arx:ring_lamenite_zircon') return 0.5 }, localizationKey: 'ring_lamenite' },

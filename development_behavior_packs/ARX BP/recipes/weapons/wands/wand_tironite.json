@@ -14,7 +14,7 @@
     ],
     "key": {
       "D": {
-        "item": "arx:malafiotironite_ingot"
+        "item": "arx:toliriite_ingot"
       },
       "A": {
         "item": "minecraft:feather"
@@ -28,7 +28,7 @@
     },
     "unlock": [
       {
-        "item": "arx:malafiotironite_ingot"
+        "item": "arx:toliriite_ingot"
       }
     ]
   }

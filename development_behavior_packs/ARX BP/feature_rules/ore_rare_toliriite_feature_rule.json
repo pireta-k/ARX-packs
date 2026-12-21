@@ -22,7 +22,7 @@
 		"distribution": {
 			"scatter_chance": {
 				"numerator": 1,
-				"denominator": 12
+				"denominator": 6
 			},
 			"iterations": 1,
 			"x": {

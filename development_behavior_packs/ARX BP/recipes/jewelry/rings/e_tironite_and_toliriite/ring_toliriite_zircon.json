@@ -1,28 +1,31 @@
-{
+﻿{
   "format_version": "1.20.30",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "arx:ring_malafiotironite__empty"
+      "identifier": "arx:ring_toliriite_zircon"
     },
     "tags": [
       "crafting_table"
     ],
     "pattern": [
-      " I ",
-      "I I",
-      " I "
+      "I",
+      " ",
+      "R"
     ],
     "key": {
       "I": {
-        "item": "arx:malafiotironite_ingot"
+        "item": "arx:zircon_gem"
+      },
+      "R": {
+        "item": "arx:ring_toliriite__empty"
       }
     },
     "result": {
-      "item": "arx:ring_malafiotironite__empty"
+      "item": "arx:ring_toliriite_zircon"
     },
     "unlock": [
       {
-        "item": "arx:malafiotironite_ingot"
+        "item": "arx:zircon_gem"
       }
     ]
   }

@@ -268,9 +268,6 @@
 		"arx_dorionite_stone_ore": {
 			"textures": "textures/blocks/mining/ores/dorionite_stone_ore"
 		},
-		"arx_malafiotironite_nether_ore": {
-			"textures": "textures/blocks/mining/ores/malafiotironite_nether_ore"
-		},
 		"arx_naginitis_deep_ore": {
 			"textures": "textures/blocks/mining/ores/naginitis_deep_ore"
 		},
@@ -506,9 +503,6 @@
 		},
 		"arx_lamenite_block": {
 			"textures": "textures/blocks/mining/metal_blocks/lamenite_block"
-		},
-		"arx_malafiotironite_block": {
-			"textures": "textures/blocks/mining/metal_blocks/malafiotironite_block"
 		},
 		"arx_naginitis_block": {
 			"textures": "textures/blocks/mining/metal_blocks/naginitis_block"

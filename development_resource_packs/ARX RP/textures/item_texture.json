@@ -936,9 +936,6 @@
         "arx:lamenite_ingot": {
             "textures": "textures/items/mining/ingots/lamenite_ingot.png"
         },
-        "arx:malafiotironite_ingot": {
-            "textures": "textures/items/mining/ingots/malafiotironite_ingot.png"
-        },
         "arx:naginitis_ingot": {
             "textures": "textures/items/mining/ingots/naginitis_ingot.png"
         },
@@ -1143,20 +1140,17 @@
         "arx:ring_lamenite__empty": {
             "textures": "textures/items/jewelry/rings/ring_lamenite__empty.png"
         },
-        "arx:ring_malafiotironite_aquamarine": {
-            "textures": "textures/items/jewelry/rings/ring_malafiotironite_aquamarine.png"
+        "arx:ring_toliriite_aquamarine": {
+            "textures": "textures/items/jewelry/rings/ring_toliriite_aquamarine.png"
         },
-        "arx:ring_malafiotironite_beryl": {
-            "textures": "textures/items/jewelry/rings/ring_malafiotironite_beryl.png"
+        "arx:ring_toliriite_beryl": {
+            "textures": "textures/items/jewelry/rings/ring_toliriite_beryl.png"
         },
-        "arx:ring_malafiotironite_sapphire": {
-            "textures": "textures/items/jewelry/rings/ring_malafiotironite_sapphire.png"
+        "arx:ring_toliriite_sapphire": {
+            "textures": "textures/items/jewelry/rings/ring_toliriite_sapphire.png"
         },
-        "arx:ring_malafiotironite_zircon": {
-            "textures": "textures/items/jewelry/rings/ring_malafiotironite_zircon.png"
-        },
-        "arx:ring_malafiotironite__empty": {
-            "textures": "textures/items/jewelry/rings/ring_malafiotironite__empty.png"
+        "arx:ring_toliriite_zircon": {
+            "textures": "textures/items/jewelry/rings/ring_toliriite_zircon.png"
         },
         "arx:ring_naginitis_aquamarine": {
             "textures": "textures/items/jewelry/rings/ring_naginitis_aquamarine.png"

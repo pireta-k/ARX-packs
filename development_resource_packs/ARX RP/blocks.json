@@ -71,11 +71,6 @@
 		"sound": "sand"
 	},
 
-	"arx:malafiotironite_nether_ore": {
-		"textures": "arx_malafiotironite_nether_ore",
-		"sound": "netherrack"
-	},
-
 	"arx:naginitis_deep_ore": {
 		"textures": "arx_naginitis_deep_ore",
 		"sound": "deepslate"
@@ -260,10 +255,6 @@
 	},
 	"arx:lamenite_block": {
 		"textures": "arx_lamenite_block",
-		"sound": "netherite"
-	},
-	"arx:malafiotironite_block": {
-		"textures": "arx_malafiotironite_block",
 		"sound": "netherite"
 	},
 	"arx:naginitis_block": {

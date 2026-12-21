@@ -32,7 +32,7 @@ world.afterEvents.itemUse.subscribe((event) => { // Обнаружаем юза�
             // Получили runeName
             const rune = itemTag.split(':')[1]
             // Если у руны есть кд
-            if (!item?.getTags().includes('malafiotironite_rune')) {
+            if (!item?.getTags().includes('toliriite_rune')) {
                 if (manageCD(player)) {
                     cipherRuneSequence(player, rune, item?.getTags())
                 }
@@ -71,7 +71,7 @@ export function cipherRuneSequence(player, runeName, runeTags) {
     let channel
     if (runeTags?.includes('naginitis_rune')) { channel = 6 }
     else if (runeTags?.includes('special_rune')) { channel = 10 }
-    else if (runeTags?.includes('malafiotironite_rune')) { channel = 8 }
+    else if (runeTags?.includes('toliriite_rune')) { channel = 8 }
     else if (runeTags?.includes('amul_hypersynergy')) { channel = 4 }
     else if (runeTags?.includes('amul_hypersynergy_improved')) { channel = 6 }
     else if (runeTags?.includes('amul_hypersynergy_superior')) { channel = 8 }
