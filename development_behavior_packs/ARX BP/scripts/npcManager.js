@@ -248,6 +248,29 @@ const sequences = {
         ]
     },
 
+    eve_lightpost_test: {
+        head: {
+            baitBlockId: 'arx:bait_eve',
+            canBeAppliedOn: ['arx:eve']
+        },
+        body: [
+            { type: "setLocalName", localizationKey: "eve.name" },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "Started." },
+
+            { type: 'jumpToLightPost', name: 'start_post' },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "ABC." },
+            { type: 'lightPost', name: 'start_post' },
+
+            { type: "say", sayRawKey: true, messageType: 'local', key: "Thinking..." },
+
+            { type: 'jumpToLightPost', name: 'second_post' },
+            { type: "say", sayRawKey: true, messageType: 'local', key: "DEF." },
+            { type: 'lightPost', name: 'second_post' },
+
+            { type: "say", sayRawKey: true, messageType: 'local', key: "End." },
+        ]
+    },
+
     eve_test2: {
         head: {
             baitBlockId: 'arx:bait_eve',
@@ -272,20 +295,7 @@ const sequences = {
             { type: "say", sayRawKey: true, messageType: 'local', key: "Started." },
 
             { type: "say", key: 'Give me a code: 12343', sayRawKey: true },
-            {
-                type: "merge",
-                mode: "awaitOnlyAt0Position",
-                sequence: [
-                    { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
-                    {
-                        type: "cycle",
-                        sequence: [
-                            { type: "wait", seconds: 7 },
-                            { type: "say", key: 'Give me a code!', sayRawKey: true },
-                        ]
-                    }
-                ]
-            },
+            { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
             { type: "say", sayRawKey: true, messageType: 'local', key: "Finished." },
         ]
     },
@@ -299,16 +309,7 @@ const sequences = {
             { type: "wait", seconds: 1 },
             { type: "say", key: 'Blah blah', sayRawKey: true },
             { type: "wait", seconds: 1 },
-            { type: "say", key: 'Tung tung sahoor', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 }, { type: "say", key: 'Niggers', sayRawKey: true },
-            { type: "wait", seconds: 1 },
+            { type: "say", key: 'Tung tung sahoor', sayRawKey: true }
         ]
     },
 }
@@ -403,13 +404,19 @@ const elementsRegistry = {
 
             e.triggerEvent('arx:add_bait_sensor')
             const resolvedLocation = NPCManager.addOffset(e, element.object.location)
-            await new Promise((resolve, reject) => {
+
+            /**
+             * Resolves with 'reached' when the entity got to the bait block (or was teleported there on timeout),
+             * or 'invalid' when the entity stopped existing while we were waiting
+             * @type {Promise<'reached' | 'invalid'>}
+             */
+            const result = await new Promise(resolve => {
                 const b = e.dimension.getBlock(resolvedLocation)
                 if (!b) {
                     console.warn(`Cannot create a block object while processing a sequence (id: ${NPCManager.getSequenceId(e)}, path ${element.path.toString()}). The entity was teleported to desired location instead of classic navigation`)
                     e.teleport(resolvedLocation)
-                    resolve(true)
-                    return 'fail'
+                    resolve('reached')
+                    return
                 }
                 b.setType(element.path.sequence.baitBlockId)
 
@@ -417,28 +424,33 @@ const elementsRegistry = {
                 const intervalId = system.runInterval(() => {
                     if (!e.isValid) {
                         system.clearRun(intervalId)
-                        reject('Entity is not valid')
-                        return 'fail'
+                        // The entity is gone (or its chunk is unloading), so the bait block must not be left in the world
+                        try { b.setType('minecraft:air') } catch { /* Chunk may be unloaded, bait block cleanup is best-effort */ }
+                        NPCManager.log(`§cGoto element§f: Entity became invalid while waiting for bait to be reached`)
+                        resolve('invalid')
+                        return
                     }
                     if (secondsElapsed > defaultTimeout) {
                         system.clearRun(intervalId)
-                        if (b) b.setType('minecraft:air')
+                        try { b.setType('minecraft:air') } catch { /* Chunk may be unloaded, bait block cleanup is best-effort */ }
                         e.teleport(resolvedLocation) // Teleport entity to the desired location
                         NPCManager.log(`§aGoto element§f: Timeout, entity was teleported`)
-                        resolve(true)
-                        return 'success'
+                        resolve('reached')
+                        return
                     }
                     if (e.getTags().includes('bait_reached')) {
-                        // console.warn(`Successfully reached the block`)
                         e.removeTag('bait_reached')
                         b.setType('air')
                         system.clearRun(intervalId)
-                        resolve(true)
-                        return 'success'
+                        resolve('reached')
+                        return
                     }
                     secondsElapsed += 0.05 * baitListeningTickSpeed
                 }, baitListeningTickSpeed)
             })
+
+            // If the entity stopped existing, the sequence cannot continue - kill the thread
+            return result === 'invalid' ? 'finishThread' : 'success'
         }
     },
     wait: {
@@ -524,12 +536,13 @@ const elementsRegistry = {
         async run(element) {
             const seqElement = element.object
             const pathArrayToJumpTo = element.path.sequence.lightPostMap.get(seqElement.name)
-            const pathToJumpTo = new Path(element.path.sequence, pathArrayToJumpTo)
 
             if (!pathArrayToJumpTo) {
                 console.warn(`Lightpost with name ${seqElement.name}, requred by element jumpToLightPost at path ${element.path.toString()} do not exist on sequence ${element.path.sequence.id}`)
                 return 'fail'
             }
+            const pathToJumpTo = new Path(element.path.sequence, pathArrayToJumpTo)
+
             await new Thread(pathToJumpTo.getParentPath()).run(pathToJumpTo.getHeader())
             return 'finishThread'
         }
@@ -1133,7 +1146,7 @@ export class NPCManager {
      * Is the entity listed in activeEntities?
      * @param {Entity} e 
      */
-    static isEntityProcessing(e) { return this.activeEntities.includes(e.id) }
+    static isEntityProcessing(e) { return e ? this.activeEntities.includes(e.id) : false }
 
     // Any direct interactions with DPs are PROHIBITED! Use only functions below.
     /** 
@@ -1246,6 +1259,11 @@ export class NPCManager {
                 console.error(`NPCManager - ${error.stack}${error}`)
             } finally {
                 if (responce !== 'doNotClearSequenceData') {
+                    // Wait for all active threads to finish before clearing sequence data
+                    const activeThreads = [...seq.activeThreads];
+                    if (activeThreads.length > 0) {
+                        await Promise.all(activeThreads.map(thread => thread.run()));
+                    }
                     NPCManager.clearSequence(e)
                 }
             }
@@ -1506,7 +1524,7 @@ world.beforeEvents.entityRemove.subscribe(async event => {
     NPCManager.unregisterChatListener(e)
 
     // Remove freeze
-    NPCManager.Freeze.unfreeze()
+    NPCManager.Freeze.unfreeze(e)
 
     NPCManager.log(`Entity ${e.typeId} was removed, all DNPCM data was unregistered`)
 })
@@ -1525,6 +1543,37 @@ system.run(() => {
 })
 
 /**
+ * Recursively validates a sequence body (including nested sequence elements).
+ * @param {SequenceArrayElement[]} body - The array of elements to validate
+ * @param {string} pathDescription - A human-readable description of the current path
+ * @param {string} sequenceId - The id of the sequence being validated
+ * @returns {boolean} true if all elements are valid
+ */
+function validateSequenceBody(body, pathDescription, sequenceId) {
+    if (!Array.isArray(body)) {
+        console.warn(`[SequenceCheckWarning]: Body at ${pathDescription} in sequence ${sequenceId} is not an array`)
+        return false
+    }
+    for (let i = 0; i < body.length; i++) {
+        const element = body[i]
+        const elementPath = `${pathDescription}[${i}]`
+        if (typeof element !== 'object' || element === null) {
+            console.warn(`[SequenceCheckWarning]: Invalid element at ${elementPath} in sequence ${sequenceId}`)
+            return false
+        }
+        if (!(element.type in elementsRegistry)) {
+            console.warn(`[SequenceCheckWarning]: Element type '${element.type}' at ${elementPath} in sequence ${sequenceId} is not registered in elementsRegistry`)
+            return false
+        }
+        // Recurse into nested sequence elements (subsequence, cycle, merge)
+        if (element.sequence !== undefined) {
+            if (!validateSequenceBody(element.sequence, elementPath + '.sequence', sequenceId)) return false
+        }
+    }
+    return true
+}
+
+/**
  * Checks, are the sequences OK.
  * Also adds some data to sequences
  */
@@ -1534,9 +1583,9 @@ function checkSequences() {
         console.warn(seqWarnPrefix + ': ' + text)
     }
 
-    for (const key in sequences) {
-        const seq = sequences[key]
-        // Basic
+    const sequencesEntries = Object.entries(sequences);
+    for (const [key, seq] of sequencesEntries) {
+        // Basic checks
         if (!('head' in seq)) {
             warn(`No head in ${key} sequence`)
             delete sequences[key]
@@ -1547,15 +1596,30 @@ function checkSequences() {
             delete sequences[key]
             continue
         }
+        
         // Add ID
         seq.head.id = key
+        
         // Head details
         if (!seq.head.baitBlockId && seq.body.filter(step => step.type === 'goto').length > 0) {
             warn(`Goto exist in ${key}, but there is no baitBlockId given`)
         }
+        
         // Body details
-        if (!Array.isArray(seq.body)) warn(`Body is not an array in ${key}`)
-        seq.head.lightPostMap = createLightPostMap(seq)
+        if (!Array.isArray(seq.body)) {
+            warn(`Body is not an array in ${key}`)
+            delete sequences[key]
+            continue
+        }
+
+        // Recursively validate all elements of the body (including nested ones)
+        if (!validateSequenceBody(seq.body, 'body', key)) {
+            delete sequences[key]
+            continue
+        }
+
+        // Create lightPostMap for this sequence
+        seq.head.lightPostMap = createLightPostMap(seq);
     }
 }
 /** @typedef {Map<String, PathArray>} LightPostMap */
