@@ -31,8 +31,10 @@ const dPPrefix = 'NPCManager:'
  * SequenceArrayElementLightPost | 
  * SequenceArrayElementJumpToLightPost | 
  * SequenceArrayElementTransit | 
+ * SequenceArrayElementStop |
  * SequenceArrayElementFork | 
  * SequenceArrayElementIf |
+ * SequenceArrayElementChatChoice |
  * SequenceArrayElementSay | 
  * SequenceArrayElementExpectChatMessage | 
  * SequenceArrayElementSetLocalName |
@@ -155,7 +157,8 @@ const dPPrefix = 'NPCManager:'
  * @typedef {Object} SequenceArrayElementExpectChatMessage
  * @property {"expectChatMessage"} type
  * @property {String} [text] - Listen for a certain text
- * @property {ExpectChatMessageMode} [mode] - Does the desired text have to match with a heard text exactly? 'includes' by default
+ * @property {ChatPreset} [chatPreset] - Shared bilingual phrases instead of text. Cannot be combined with text.
+ * @property {ExpectChatMessageMode} [mode] - Raw text defaults to includes; a preset defaults to normalized whole-reply equal.
  * @property {ExpectChatMessageMess} [isMessed] - Is messed
  * @property {MessageType[]} [messageType] - Type of a message. If defined, messageTypeExclude will be ignored
  * @property {MessageType[]} [messageTypeExclude] - Type of a message that are not OK. ['global' by default]
@@ -164,6 +167,61 @@ const dPPrefix = 'NPCManager:'
 /** @typedef { 'equal' | 'includes' | 'notEqual' | 'notIncludes' | 'any'} ExpectChatMessageMode*/ // Any means that text does not matter at all
 /** @typedef {'any' | 'clear' | 'messed'} ExpectChatMessageMess*/
 /** @typedef {'local' | 'global' | 'shout' | 'whisper' | 'action'} MessageType*/
+/** @typedef {'yes' | 'no' | 'maybe' | 'repeat'} ChatPreset */
+
+/**
+ * ChatChoice
+ * Uses one listener to check each heard message against ordered expectChatMessage-like branches; first match wins.
+ * An optional final { else: [...] } is a fallback, not a competing listener.
+ * Without else, unmatched messages are ignored and the element keeps listening.
+ * The selected body is awaited; messages received during a body are not queued or accepted by this element.
+ * A selected then starts after delaySeconds (default one second); else has no additional delay.
+ * Messages during this thinking delay are ignored. Remaining loaded-world delay ticks survive reload/rejoin.
+ * Selection and body progress survive reload/rejoin, including an unfinished fallback before retry.
+ * Filters use the text actually heard by the NPC, not the speaker's unmodified original text.
+ * Raw text comparison is case-sensitive and does not trim whitespace, like expectChatMessage.
+ * Presets use shared bilingual phrases, normalized case/spacing/punctuation and whole-reply matching by default.
+ * Clarity is configured in when.isMessed (or branch.isMessed for compatibility/else).
+ * Channel filters and retry belong to each branch, including else; retry defaults to false.
+ * Any audible speaker can answer; there is no speaker binding or silence timeout.
+ * @typedef {Object} SequenceArrayElementChatChoice
+ * @property {"chatChoice"} type
+ * @property {number} [delaySeconds=1] - Finite nonnegative delay before each selected then, in game seconds; zero disables it.
+ * @property {(ChatChoiceBranch | ChatChoiceElseBranch)[]} elements - At least one when/then; else may appear only last.
+ */
+
+/**
+ * An ordered answer branch, using the existing comparison modes without changing expectChatMessage.
+ * @typedef {Object} ChatChoiceBranch
+ * @property {ChatChoiceWhen} when
+ * @property {ExpectChatMessageMess} [isMessed='any'] - Compatibility fallback when when.isMessed is not specified.
+ * @property {MessageType[]} [messageType] - Explicit message type allowlist for this branch.
+ * @property {MessageType[]} [messageTypeExclude=['global']] - Excluded message types when messageType is absent.
+ * @property {boolean} [retry=false] - After a successful body, listen for another answer instead of continuing the parent.
+ * @property {SequenceArrayElement[]} then
+ */
+
+/**
+ * Fallback answer branch. It has no text matcher and is considered only after all conditional branches fail.
+ * Its filters still apply to the heard message.
+ * @typedef {Object} ChatChoiceElseBranch
+ * @property {SequenceArrayElement[]} else
+ * @property {ExpectChatMessageMess} [isMessed='any']
+ * @property {MessageType[]} [messageType]
+ * @property {MessageType[]} [messageTypeExclude=['global']]
+ * @property {boolean} [retry=false]
+ */
+
+/**
+ * Text alternatives for one heard message. This follows expectChatMessage matching;
+ * the default mode is includes. Positive modes match any alternative;
+ * notEqual/notIncludes require every alternative to be absent. Any ignores text.
+ * @typedef {Object} ChatChoiceWhen
+ * @property {string | string[]} [text] - Optional like expectChatMessage; absent or empty text accepts any content. Arrays test alternatives.
+ * @property {ChatPreset} [chatPreset] - Shared phrases instead of text. Cannot be combined with text.
+ * @property {ExpectChatMessageMode} [mode] - Raw text defaults to includes; presets default to equal. Preset includes modes match whole phrases, never word fragments.
+ * @property {ExpectChatMessageMess} [isMessed='any'] - Required clarity, like expectChatMessage. Overrides branch.isMessed when specified.
+ */
 
 /**
  * SetLocalName. Takes a localization key
@@ -213,6 +271,15 @@ const dPPrefix = 'NPCManager:'
  * @property {String} name
  */
 
+/**
+ * Stop
+ * Permanently ends the current sequence on this NPC, including every parallel and detached thread.
+ * Cancels chat/navigation waits and clears saved progress; reload/rejoin will not resume this sequence.
+ * Does not stop sequences running on other entities. Takes no additional properties.
+ * @typedef {Object} SequenceArrayElementStop
+ * @property {"stop"} type
+ */
+
 /** A head and a body
  * @typedef {Object} SequenceObject
  * @property {SequenceHead} head
@@ -242,30 +309,66 @@ const sequences = {
             { type: 'wait', seconds: 1 },
             { type: 'say', key: 'Do you want to hug me?', sayRawKey: true },
             {
-                type: 'fork',
-                elements: [
+                type: 'merge',
+                mode: 'awaitOnlyAt0Position',
+                sequence: [
                     {
-                        trigger: [
+                        type: 'chatChoice',
+                        elements: [
                             {
-                                type: 'expectChatMessage', text: 'Yes'
+                                when: {
+                                    isMessed: 'messed'
+                                },
+                                then: [
+                                    { type: 'say', key: 'Don\'t hear ya', sayRawKey: true, messageType: 'shout' },
+                                ],
+                                retry: true
+                            },
+                            {
+                                when: {
+                                    chatPreset: 'yes'
+                                },
+                                then: [
+                                    { type: 'say', key: 'Then let\'s goo!', sayRawKey: true },
+                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 1) } }
+                                ]
+                            },
+                            {
+                                when: {
+                                    chatPreset: 'no'
+                                },
+                                then: [
+                                    { type: 'say', key: 'Hmph~!', sayRawKey: true },
+                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
+                                ]
+                            },
+                            {
+                                when: {
+                                    chatPreset: 'repeat'
+                                },
+                                then: [
+                                    { type: 'say', key: 'I say, do you want me to hug you or no?', sayRawKey: true },
+                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
+                                ]
+                            },
+                            {
+                                else: [
+                                    { type: 'say', key: 'What?', sayRawKey: true },
+                                ],
+                                retry: true
                             }
-                        ],
-                        then: [
-                            { type: 'say', key: 'Cool! Then let\'s go!', sayRawKey: true },
                         ]
                     },
                     {
-                        trigger: [
-                            {
-                                type: 'expectChatMessage', text: 'No'
-                            }
-                        ],
-                        then: [
-                            { type: 'say', key: 'No...? Im really sad. How dare you?', sayRawKey: true },
+                        type: 'cycle',
+                        sequence: [
+                            { type: 'wait', seconds: 15 },
+                            { type: 'say', key: 'Do you want to hug me or no?', sayRawKey: true },
                         ]
                     }
                 ]
-            }
+            },
+
         ]
     },
 
@@ -289,11 +392,24 @@ const sequences = {
  * @property {function(Element): Promise<SequenceElementResponce>} run
  * @property {Boolean} [isContainer=false]
  * @property {'always' | 'never' | 'auto'} [isAsync='auto']
+ * @property {(when: ChatChoiceWhen, text: string) => boolean} [matchesText] - Optional chatChoice matcher.
+ * @property {(branch: Object, requiredKeys: string[], messageTypes: string[]) => boolean} [validateBranchOptions] - Optional chatChoice branch validation.
  */
 /**
  * @type {Record<String, ElementDeclaration>}
  */
 const elementsRegistry = {
+    stop: {
+        /** Cancels and clears only the owning run, never a replacement sequence on the same entity.
+         * @param {Element} element - The stop element being executed.
+         * @returns {SequenceElementResponce}
+         */
+        run(element) {
+            const seq = element.path.sequence
+            if (NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)) NPCManager.clearSequence(seq.entity)
+            return 'finishThread'
+        }
+    },
     subsequence: {
         /** Runs or restores a child sequence and propagates its outcome inside fork branches. */
         run: async (element) => {
@@ -451,6 +567,180 @@ const elementsRegistry = {
         },
         isContainer: true
     },
+    chatChoice: {
+        /**
+         * Validates options shared by conditional and fallback chatChoice branches.
+         * @param {Object} branch - Branch definition.
+         * @param {string[]} requiredKeys - Structural keys permitted for this branch.
+         * @param {string[]} messageTypes - Supported message types.
+         * @returns {boolean}
+         */
+        validateBranchOptions(branch, requiredKeys, messageTypes) {
+            const allowedKeys = new Set([...requiredKeys, 'isMessed', 'messageType', 'messageTypeExclude', 'retry'])
+            if (Object.keys(branch).some(key => !allowedKeys.has(key))) return false
+            if (branch.retry !== undefined && typeof branch.retry !== 'boolean') return false
+            if (branch.isMessed !== undefined && !['any', 'clear', 'messed'].includes(branch.isMessed)) return false
+            for (const key of ['messageType', 'messageTypeExclude']) {
+                if (branch[key] !== undefined && (!Array.isArray(branch[key])
+                    || branch[key].some(value => !messageTypes.includes(value)))) return false
+            }
+            return true
+        },
+        /**
+         * Compares one heard text with a branch's alternatives without affecting legacy chat listeners.
+         * @param {ChatChoiceWhen} when - The branch matcher.
+         * @param {string} text - The text actually heard by the NPC.
+         * @returns {boolean}
+         */
+        matchesText(when, text) {
+            if (when.chatPreset !== undefined) return NPCManager.matchesChatPreset(when, text)
+            const mode = when.mode ?? 'includes'
+            if (mode === 'any' || !when.text) return true
+            const heardText = text
+            const alternatives = Array.isArray(when.text) ? when.text : [when.text]
+            switch (mode) {
+                case 'equal': return alternatives.some(value => heardText === value)
+                case 'includes': return alternatives.some(value => heardText.includes(value))
+                case 'notEqual': return alternatives.every(value => heardText !== value)
+                case 'notIncludes': return alternatives.every(value => !heardText.includes(value))
+                default: return false
+            }
+        },
+        /**
+         * Selects one ordered response with branch-level filters and resumes saved bodies or branch retries.
+         * @param {Element} element - The owning chatChoice element.
+         * @returns {Promise<SequenceElementResponce>}
+         */
+        run: async (element) => {
+            const seq = element.path.sequence
+            const entity = seq.entity
+            const choicePath = element.path.pathArray
+            const options = element.object
+            const branches = options.elements
+            const delaySeconds = options.delaySeconds === undefined ? 1 : options.delaySeconds
+            const delayTicks = Math.round(delaySeconds * 20)
+            if (typeof delaySeconds !== 'number' || !Number.isFinite(delaySeconds) || delaySeconds < 0
+                || !Number.isSafeInteger(delayTicks)) {
+                console.error(`NPCManager: Invalid chatChoice delaySeconds at path ${choicePath} in sequence ${seq.id}`)
+                return 'fail'
+            }
+            const stateKey = `${dPPrefix}chatChoice_${choicePath.join('_')}`
+            let currentResolve
+            let cancelDelay
+            /** Checks ownership before listening, launching children or mutating saved state. */
+            const isActive = () => NPCManager.isSequenceRunCurrent(entity, seq.runToken)
+                && !element.ownerThread?.isAborted
+            /** Cancels only this container's descendants, optionally preserving saved checkpoints. */
+            const stopBranches = async preserveProgress => {
+                const threads = seq.activeThreads.filter(thread => {
+                    const path = thread.currentPath ?? thread.path.pathArray
+                    return path.length > choicePath.length
+                        && choicePath.every((value, index) => path[index] === value)
+                })
+                for (const thread of threads) thread.abort(preserveProgress)
+                await Promise.all(threads.map(thread => thread.currentExecution))
+            }
+            /** Removes this listener synchronously so cancelled runs cannot consume replacement replies. */
+            element.onCancel = () => {
+                cancelDelay?.()
+                if (!currentResolve) return
+                const resolve = currentResolve
+                NPCManager.unregisterChatListener(entity, resolve)
+                currentResolve = undefined
+                resolve({ cancelled: true })
+            }
+            if (!isActive()) return 'doNotClearSequenceData'
+            let state = gDP(entity, stateKey)
+            if (state !== undefined && (!state || !['waiting', 'delay', 'body', 'complete'].includes(state.phase)
+                || (state.phase === 'waiting' ? state.chosenBranch !== null
+                    : !Number.isInteger(state.chosenBranch) || state.chosenBranch < 0 || state.chosenBranch >= branches.length)
+                || state.phase === 'complete' && !['success', 'fail', 'finishThread'].includes(state.result)
+                || state.phase === 'delay' && (!Number.isSafeInteger(state.remainingDelayTicks) || state.remainingDelayTicks < 0
+                    || Object.prototype.hasOwnProperty.call(branches[state.chosenBranch], 'else')))) {
+                console.error(`NPCManager: Invalid chatChoice checkpoint at path ${choicePath} in sequence ${seq.id}`)
+                return 'doNotClearSequenceData'
+            }
+            if (state === undefined) {
+                state = { phase: 'waiting', chosenBranch: null }
+                sDP(entity, stateKey, state)
+            }
+            try {
+                while (isActive()) {
+                    if (state.phase === 'waiting') {
+                        const message = await new Promise((resolve, reject) => {
+                            /** Persists the first matching decision before resolving or launching its body. */
+                            currentResolve = result => {
+                                if (result?.cancelled) { resolve(result); return }
+                                if (!isActive() || state.phase !== 'waiting') return false
+                                try {
+                                    const index = branches.findIndex(branch => {
+                                        if (!NPCManager.chatChoiceMessageAllows(branch, result)) return false
+                                        return Object.prototype.hasOwnProperty.call(branch, 'else')
+                                            || elementsRegistry.chatChoice.matchesText(branch.when, result.heardText)
+                                    })
+                                    if (index < 0) return false
+                                    state = !Object.prototype.hasOwnProperty.call(branches[index], 'else') && delayTicks > 0
+                                        ? { phase: 'delay', chosenBranch: index, remainingDelayTicks: delayTicks }
+                                        : { phase: 'body', chosenBranch: index }
+                                    sDP(entity, stateKey, state)
+                                    NPCManager.unregisterChatListener(entity, currentResolve)
+                                    currentResolve = undefined
+                                    resolve(result)
+                                } catch (error) { reject(error) }
+                            }
+                            NPCManager.registerChatListener(entity, {
+                                mode: 'any',
+                                isMessed: 'any',
+                                // Branch-level filters are applied after this broad listener receives the message.
+                                messageTypeExclude: []
+                            }, currentResolve, choicePath)
+                        })
+                        if (!isActive()) return 'doNotClearSequenceData'
+                        if (message?.cancelled) return 'finishThread'
+                    }
+                    if (state.phase === 'delay') {
+                        const cancelled = new Promise(resolve => { cancelDelay = () => resolve(false) })
+                        while (state.remainingDelayTicks > 0) {
+                            const elapsed = await Promise.race([sleep(1).then(() => true), cancelled])
+                            if (!isActive()) return 'doNotClearSequenceData'
+                            if (!elapsed) return 'finishThread'
+                            state.remainingDelayTicks--
+                            sDP(entity, stateKey, state)
+                        }
+                        cancelDelay = undefined
+                        state = { phase: 'body', chosenBranch: state.chosenBranch }
+                        sDP(entity, stateKey, state)
+                    }
+                    if (state.phase === 'body') {
+                        const rootPath = [...choicePath, state.chosenBranch]
+                        const savedPaths = seq.threadTable.getChildPathsFor(rootPath)
+                        const fromStep = savedPaths.length > 0 ? savedPaths[0][rootPath.length] : 0
+                        const thread = new Thread(new Path(seq, rootPath))
+                        element.childThread = thread
+                        const response = await thread.run(fromStep)
+                        if (!isActive() || response === 'doNotClearSequenceData') return 'doNotClearSequenceData'
+                        state.phase = 'complete'
+                        state.result = response
+                        sDP(entity, stateKey, state)
+                    }
+                    await stopBranches(false)
+                    if (!isActive()) return 'doNotClearSequenceData'
+                    const retry = branches[state.chosenBranch].retry === true && state.result === 'success'
+                    NPCManager.clearPathProgress(seq, choicePath)
+                    if (!retry) return state.result
+                    state = { phase: 'waiting', chosenBranch: null }
+                    sDP(entity, stateKey, state)
+                }
+                return 'doNotClearSequenceData'
+            } finally {
+                cancelDelay = undefined
+                if (currentResolve) NPCManager.unregisterChatListener(entity, currentResolve)
+                currentResolve = undefined
+                await stopBranches(!isActive())
+            }
+        },
+        isContainer: true
+    },
     fork: {
         /** Races resumable trigger threads, settles losers, then runs the saved winner's body. */
         run: async (element) => {
@@ -501,6 +791,7 @@ const elementsRegistry = {
                 if (state.phase === 'trigger') {
                     const pendingTriggers = new Map()
                     for (let index = 0; index < options.length; index++) {
+                        if (!isActive()) break
                         if (state.triggerStates[index] === 'failed') continue
                         state.triggerStates[index] = 'running'
                         sDP(entity, stateKey, state)
@@ -583,7 +874,9 @@ const elementsRegistry = {
             let mergeIsActive = true
 
             // Fire each unfinished branch once. ThreadTable saves the current leaf step too.
-            const branchThreads = activeBranchIndexes.map(i => {
+            const branchThreads = []
+            for (const i of activeBranchIndexes) {
+                if (!isActive()) break
                 branchStates[i] = 'running'
                 threadTable.addPath([...parentPathArray, i])
                 sDP(seq.entity, stateKey, branchStates)
@@ -601,8 +894,8 @@ const elementsRegistry = {
                     }
                     return response
                 })
-                return { i, thread, execution }
-            })
+                branchThreads.push({ i, thread, execution })
+            }
 
             const awaitBranches = () => {
                 const executions = branchThreads.map(b => b.execution)
@@ -768,10 +1061,15 @@ const elementsRegistry = {
         }
     },
     expectChatMessage: {
+        /** Registers a raw-text or preset listener and releases it on completion or cancellation. */
         async run(element) {
 
             const seqElement = element.object
             const e = element.path.sequence.entity
+            if (seqElement.chatPreset !== undefined && !NPCManager.isValidChatPresetMatcher(seqElement)) {
+                console.error(`NPCManager: Invalid chatPreset matcher at path ${element.path.pathArray}`)
+                return 'fail'
+            }
             let currentResolve
             let isCancelled = false
 
@@ -784,7 +1082,8 @@ const elementsRegistry = {
                     /** @type {ChatListenerOptions} */
                     const options = {
                         text: seqElement.text,
-                        mode: seqElement.mode ?? 'includes',
+                        chatPreset: seqElement.chatPreset,
+                        mode: seqElement.mode ?? (seqElement.chatPreset === undefined ? 'includes' : 'equal'),
                         isMessed: seqElement.isMessed ?? 'any',
                         messageType: seqElement.messageType,
                         messageTypeExclude: seqElement.messageTypeExclude ?? ['global']
@@ -1026,7 +1325,7 @@ class Element {
 
     #isSubsequence() {
         if (!this.object) return false
-        const subsequenceTypes = ['subsequence', 'cycle', 'merge', 'fork', 'if']
+        const subsequenceTypes = ['subsequence', 'cycle', 'merge', 'fork', 'if', 'chatChoice']
         return subsequenceTypes.includes(this.object.type)
     }
 
@@ -1405,6 +1704,72 @@ class NPCSequence {
 
 export class NPCManager {
 
+    // Presets are input vocabularies, not localized player-facing output.
+    static CHAT_PRESETS = Object.freeze({
+        yes: Object.freeze(['yes', 'yeah', 'yep', 'yup', 'sure', 'of course', 'absolutely', 'yes please',
+            'да', 'ага', 'угу', 'конечно', 'да конечно', 'согласен', 'согласна', 'хорошо', 'ладно']),
+        no: Object.freeze(['no', 'nope', 'nah', 'no thanks', 'no thank you', 'not at all',
+            'нет', 'неа', 'не-а', 'нет спасибо', 'ни за что', 'не согласен', 'не согласна']),
+        maybe: Object.freeze(['maybe', 'perhaps', 'possibly', 'not sure', 'i do not know', "i don't know",
+            'возможно', 'может быть', 'наверное', 'пожалуй', 'не знаю', 'не уверен', 'не уверена']),
+        repeat: Object.freeze(['repeat', 'repeat please', 'please repeat', 'repeat that', 'please repeat that',
+            'say that again', 'say it again', 'could you repeat that', 'can you repeat that',
+            'can you say that again', 'could you say that again', 'what did you say', 'what was that',
+            "i didn't hear you", 'i did not hear you', "i didn't catch that", 'i did not catch that',
+            'повтори', 'повтори пожалуйста', 'повторите', 'повторите пожалуйста',
+            'можешь повторить', 'можете повторить', 'повтори еще раз', 'еще раз',
+            'скажи еще раз', 'что ты сказал', 'что ты сказала', 'что вы сказали',
+            'не расслышал', 'не расслышала', 'я не расслышал', 'я не расслышала',
+            'не услышал', 'не услышала', 'я не услышал', 'я не услышала'])
+    })
+
+    /**
+     * Validates a preset reference without accepting inherited registry names or conflicting text.
+     * @param {{chatPreset?: ChatPreset, text?: string | string[], mode?: ExpectChatMessageMode}} matcher - Matcher definition.
+     * @returns {boolean}
+     */
+    static isValidChatPresetMatcher(matcher) {
+        return typeof matcher.chatPreset === 'string'
+            && Object.prototype.hasOwnProperty.call(this.CHAT_PRESETS, matcher.chatPreset)
+            && matcher.text === undefined
+            && (matcher.mode === undefined || ['equal', 'includes', 'notEqual', 'notIncludes', 'any'].includes(matcher.mode))
+    }
+
+    /**
+     * Normalizes input vocabulary only, leaving literal-text listeners unchanged.
+     * @param {string} text - Heard reply or preset phrase.
+     * @returns {string}
+     */
+    static normalizeChatPresetText(text) {
+        return text.toLowerCase().replace(/ё/g, 'е')
+            .replace(/[.,!?…:;"«»“”()[\]{}]/g, ' ')
+            .replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+    }
+
+    /**
+     * Matches one shared preset with normalized whole replies or explicitly requested whole-phrase inclusion.
+     * This is a fixed vocabulary, not natural-language intent detection or negation analysis.
+     * @param {{chatPreset: ChatPreset, text?: string | string[], mode?: ExpectChatMessageMode}} matcher - Preset and optional comparison mode.
+     * @param {string} inputText - Text actually heard by the NPC.
+     * @returns {boolean}
+     */
+    static matchesChatPreset(matcher, inputText) {
+        if (!this.isValidChatPresetMatcher(matcher) || typeof inputText !== 'string') return false
+        const text = this.normalizeChatPresetText(inputText)
+        const phrases = this.CHAT_PRESETS[matcher.chatPreset]
+        const mode = matcher.mode ?? 'equal'
+        /** Tests phrase boundaries after normalization rather than matching fragments of words. */
+        const includesPhrase = phrase => ` ${text} `.includes(` ${this.normalizeChatPresetText(phrase)} `)
+        switch (mode) {
+            case 'equal': return phrases.some(phrase => text === this.normalizeChatPresetText(phrase))
+            case 'notEqual': return phrases.every(phrase => text !== this.normalizeChatPresetText(phrase))
+            case 'includes': return phrases.some(includesPhrase)
+            case 'notIncludes': return phrases.every(phrase => !includesPhrase(phrase))
+            case 'any': return true
+            default: return false
+        }
+    }
+
     // === Chat listeners ===
 
     /**
@@ -1420,6 +1785,7 @@ export class NPCManager {
     /**
      * @typedef ChatListenerOptions
      * @property {String} text
+     * @property {ChatPreset} [chatPreset] - Preset alternative to literal text.
      * @property {ExpectChatMessageMode} mode
      * @property {ExpectChatMessageMess} isMessed
      * @property {MessageType[]} [messageType] - An array of message types that are OK
@@ -1499,6 +1865,20 @@ export class NPCManager {
     }
 
     /**
+     * Checks branch-level chat filters against one already accepted chat message.
+     * @param {ChatChoiceBranch | ChatChoiceElseBranch} branch - Candidate branch.
+     * @param {{heardText: string, messageType: MessageType, isClear: boolean}} message - Heard message data.
+     * @returns {boolean}
+     */
+    static chatChoiceMessageAllows(branch, message) {
+        const isMessed = branch.when?.isMessed ?? branch.isMessed ?? 'any'
+        if (isMessed === 'clear' && !message.isClear) return false
+        if (isMessed === 'messed' && message.isClear) return false
+        if (Array.isArray(branch.messageType)) return branch.messageType.includes(message.messageType)
+        return !(branch.messageTypeExclude ?? ['global']).includes(message.messageType)
+    }
+
+    /**
      * Handles an Arx chat message and resolves matching listeners.
      * @param {Entity} listenerEntity
      * @param {Chat.Message} message
@@ -1519,7 +1899,8 @@ export class NPCManager {
             // Check content
             let allowByContent = false
             {
-                if (!listener.options.text) allowByContent = true
+                if (listener.options.chatPreset !== undefined) allowByContent = this.matchesChatPreset(listener.options, inputText)
+                else if (!listener.options.text) allowByContent = true
                 else {
                     switch (listener.options.mode) {
                         case 'equal':
@@ -1583,11 +1964,13 @@ export class NPCManager {
             }
 
             if (allowByContent && allowByMess && allowByType) {
-                listener.resolve({
+                const handled = listener.resolve({
                     heardText: inputText,
                     sourceName: message.sourceName,
+                    messageType: message.type,
+                    isClear
                 })
-                matched = true
+                if (handled !== false) matched = true
             }
         }
         return matched
@@ -1652,7 +2035,7 @@ export class NPCManager {
         for (const path of sequence.threadTable.getChildPathsFor(pathPrefix)) sequence.threadTable.removePath(path, true)
         const suffix = pathPrefix.join('_')
         for (const key of sequence.entity.getDynamicPropertyIds()) {
-            for (const kind of ['fork_', 'merge_', 'cycleCounter_', 'if_']) {
+            for (const kind of ['fork_', 'merge_', 'cycleCounter_', 'if_', 'chatChoice_']) {
                 const prefix = `${dPPrefix}${kind}${suffix}`
                 if (key === prefix || key.startsWith(prefix + '_')) sDP(sequence.entity, key, undefined)
             }
@@ -1694,9 +2077,11 @@ export class NPCManager {
             const mergeStatePrefix = dPPrefix + 'merge_'
             const forkStatePrefix = dPPrefix + 'fork_'
             const ifStatePrefix = dPPrefix + 'if_'
+            const chatChoiceStatePrefix = dPPrefix + 'chatChoice_'
             e.getDynamicPropertyIds().forEach(element => {
                 if (element.startsWith(cycleCounterPrefix) || element.startsWith(mergeStatePrefix)
-                    || element.startsWith(forkStatePrefix) || element.startsWith(ifStatePrefix)) e.sDP(element, undefined)
+                    || element.startsWith(forkStatePrefix) || element.startsWith(ifStatePrefix)
+                    || element.startsWith(chatChoiceStatePrefix)) e.sDP(element, undefined)
             });
         }
         this.removeEntity(e)
@@ -2140,6 +2525,65 @@ function validateSequenceBody(body, pathDescription, sequenceId) {
             console.warn(`[SequenceCheckWarning]: Invalid cycle repeatTimes at ${elementPath} in ${sequenceId}`)
             return false
         }
+        if (element.type === 'expectChatMessage' && element.chatPreset !== undefined
+            && !NPCManager.isValidChatPresetMatcher(element)) {
+            console.warn(`[SequenceCheckWarning]: Invalid chatPreset matcher at ${elementPath} in sequence ${sequenceId}`)
+            return false
+        }
+        if (element.type === 'chatChoice') {
+            const messageTypes = ['local', 'global', 'shout', 'whisper', 'action']
+            if (!Array.isArray(element.elements) || element.elements.length === 0
+                || element.delaySeconds !== undefined && (typeof element.delaySeconds !== 'number'
+                    || !Number.isFinite(element.delaySeconds) || element.delaySeconds < 0
+                    || !Number.isSafeInteger(Math.round(element.delaySeconds * 20)))
+                || ['retryOnElse', 'retry', 'isMessed', 'is_messed', 'messageType', 'messageTypeExclude', 'ignoreCase', 'trim']
+                    .some(key => Object.prototype.hasOwnProperty.call(element, key))) {
+                console.warn(`[SequenceCheckWarning]: Invalid chatChoice options at ${elementPath} in sequence ${sequenceId}`)
+                return false
+            }
+            for (let branchIndex = 0; branchIndex < element.elements.length; branchIndex++) {
+                const branch = element.elements[branchIndex]
+                const branchPath = `${elementPath}.elements[${branchIndex}]`
+                if (!branch || typeof branch !== 'object' || Array.isArray(branch)) {
+                    console.warn(`[SequenceCheckWarning]: Invalid chatChoice branch at ${branchPath} in sequence ${sequenceId}`)
+                    return false
+                }
+                const isElse = Object.prototype.hasOwnProperty.call(branch, 'else')
+                if (isElse) {
+                    if (branchIndex === 0 || branchIndex !== element.elements.length - 1
+                        || !elementsRegistry.chatChoice.validateBranchOptions(branch, ['else'], messageTypes)
+                        || !Array.isArray(branch.else)) {
+                        console.warn(`[SequenceCheckWarning]: Expected final { else } after a when/then branch at ${branchPath} in sequence ${sequenceId}`)
+                        return false
+                    }
+                } else {
+                    if (!Object.prototype.hasOwnProperty.call(branch, 'when')
+                        || !Object.prototype.hasOwnProperty.call(branch, 'then') || !Array.isArray(branch.then)
+                        || !branch.when || typeof branch.when !== 'object' || Array.isArray(branch.when)) {
+                        console.warn(`[SequenceCheckWarning]: Expected { when, then } at ${branchPath} in sequence ${sequenceId}`)
+                        return false
+                    }
+                    if (!elementsRegistry.chatChoice.validateBranchOptions(branch, ['when', 'then'], messageTypes)) {
+                        console.warn(`[SequenceCheckWarning]: Invalid chatChoice branch options at ${branchPath} in sequence ${sequenceId}`)
+                        return false
+                    }
+                    const when = branch.when
+                    const mode = when.mode ?? 'includes'
+                    const alternatives = Array.isArray(when.text) ? when.text : [when.text]
+                    if (Object.keys(when).some(key => !['text', 'mode', 'chatPreset', 'isMessed'].includes(key))
+                        || when.isMessed !== undefined && !['any', 'clear', 'messed'].includes(when.isMessed)
+                        || when.chatPreset !== undefined && !NPCManager.isValidChatPresetMatcher(when)
+                        || !['equal', 'includes', 'notEqual', 'notIncludes', 'any'].includes(mode)
+                        || when.text !== undefined && (alternatives.length === 0
+                            || alternatives.some(value => typeof value !== 'string'))) {
+                        console.warn(`[SequenceCheckWarning]: Invalid chatChoice matcher at ${branchPath} in sequence ${sequenceId}`)
+                        return false
+                    }
+                }
+                if (!validateSequenceBody(isElse ? branch.else : branch.then,
+                    `${branchPath}.${isElse ? 'else' : 'then'}`, sequenceId)) return false
+            }
+        }
         if (element.type === 'if') {
             if (!Array.isArray(element.elements) || element.elements.length === 0) {
                 console.warn(`[SequenceCheckWarning]: If at ${elementPath} in sequence ${sequenceId} must contain an if branch`)
@@ -2312,7 +2756,7 @@ function* walkSequence(body, currentPath = []) {
 
         yield { path, element }
 
-        if (element.type === 'if') {
+        if (element.type === 'if' || element.type === 'chatChoice') {
             // Branch bodies share the same numeric layout, including the final else body.
             const branches = element.elements.map(branch => ({
                 type: 'subsequence',
