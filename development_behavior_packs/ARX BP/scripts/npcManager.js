@@ -60,12 +60,19 @@ const dPPrefix = 'NPCManager:'
  * @property {String} animationId
  */
 
-/** TO-DO Merge
- * Makes all inner steps to fire immediately. End depends on mode.
+/**
+ * Merge
+ * Makes all inner steps fire immediately (in parallel), not one after another.
+ * End depends on mode: 'awaitAll' waits for the slowest branch, 'race' ends when the
+ * very first branch finishes (the rest are aborted and will not continue), 'awaitOnlyAt0Position'
+ * waits only for branch #0 (the first element of `sequence`).
+ * Branches that are not finished by the time merge ends are aborted — they stop and never continue.
+ * Branches' own paths live in the shared per-entity thread table (survive /reload); reload re-launches
+ * a branch from its saved path (deep resume inside containers is each container's own restore job).
  * @typedef {Object} SequenceArrayElementMerge
  * @property {"merge"} type
- * @property {'awaitAll' | 'awaitFirst' | 'awaitOnlyAt0Position'} mode
- * @property {SequenceArrayElement[]} sequence
+ * @property {'awaitAll' | 'race' | 'awaitOnlyAt0Position'} [mode='awaitAll'] - how merge decides it is over and which unfinished branches to kill
+ * @property {SequenceArrayElement[]} sequence - branch elements, all launched simultaneously
  */
 
 /** 
@@ -296,25 +303,46 @@ const sequences = {
             canBeAppliedOn: ['arx:eve']
         },
         body: [
-            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [1] start" },
-            // Synchronous execute — runs inline between the two says (no pause, no async).
+            { type: "say", sayRawKey: true, messageType: 'local', key: "Start" },
+
+            // awaitAll: both branches start together; the merge waits the SLOWEST (branch0's 1s wait)
             {
-                type: "execute",
-                run: (e) => {
-                    new Chat.Message(e, 'execute-test: [2] sync execute ran inline', { type: 'local' }).send()
-                }
+                type: "merge", mode: 'awaitOnlyAt0Position', sequence: [
+
+                    {
+                        type: "subsequence",
+                        sequence: [
+                            { type: 'expectChatMessage', text: 'abc', isMessed: 'clear', mode: 'equal' },
+                            { type: "say", sayRawKey: true, messageType: 'local', key: "Finally. Thanks" },
+                        ]
+                    },
+                    {
+                        type: "subsequence",
+                        sequence: [
+                            {
+                                type: 'cycle',
+                                sequence: [
+                                    { type: 'expectChatMessage', isMessed: 'clear', text: 'abc', mode: 'notEqual' },
+                                    { type: "say", sayRawKey: true, key: "No" },
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        type: "subsequence",
+                        sequence: [
+                            {
+                                type: 'cycle',
+                                sequence: [
+                                    { type: 'expectChatMessage', isMessed: 'messed' },
+                                    { type: "say", sayRawKey: true, messageType: 'shout', key: "Don't hear ya" },
+                                ]
+                            }
+                        ]
+                    }
+                ]
             },
-            // Proves execute ran inline: printed right after [2], no delay.
-            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [3] after execute (no pause, ran inline)" },
-            // Side effect on the entity (observable, but transient — persistent state would go to DPs).
-            {
-                type: "execute",
-                run: (e) => {
-                    e.addTag('arx:execute_ran')
-                    console.log(`[execute-test] entity ${e.typeId} tagged arx:execute_ran`)
-                }
-            },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "execute-test: [4] end" }
+            { type: "say", sayRawKey: true, messageType: 'local', key: "End" },
         ]
     },
 
@@ -400,9 +428,9 @@ const elementsRegistry = {
                 const threadResponse = await thread.run(fromStep)
 
                 // If a thread was interrrupted
-                if (threadResponse === 'finishThread') {
-                    e.sDP(cycleKey, undefined) // Clear counter
-                    return 'finishThread' // Finish this thread
+                if (threadResponse === 'finishThread' || threadResponse === 'doNotClearSequenceData') {
+                    if (threadResponse === 'finishThread' && !thread.preserveProgress) e.sDP(cycleKey, undefined) // Clear counter
+                    return threadResponse
                 }
 
                 // Increment counter
@@ -413,6 +441,118 @@ const elementsRegistry = {
             // End
             e.sDP(cycleKey, undefined)
             return 'success'
+        },
+        isContainer: true
+    },
+    merge: {
+        run: async (element) => {
+            const seq = element.path.sequence
+            const threadTable = seq.threadTable
+            const parentPathArray = element.path.pathArray
+            const seqElement = element.object
+            const branches = seqElement.sequence
+            const mode = seqElement.mode ?? 'awaitAll'
+            const stateKey = `${dPPrefix}merge_${parentPathArray.join('_')}`
+
+            // Persist branch status as well as child paths so leaf steps can be resumed after reload.
+            const savedBranchStates = gDP(seq.entity, stateKey)
+            const restoredChildPaths = threadTable.getChildPathsFor(parentPathArray)
+            let branchStates = savedBranchStates
+            if (!Array.isArray(branchStates) || branchStates.length !== branches.length) {
+                branchStates = branches.map((_, i) => restoredChildPaths.some(path => path[parentPathArray.length] === i) ? 'running' : 'pending')
+                sDP(seq.entity, stateKey, branchStates)
+            }
+            const hasCompletedBranch = mode === 'race'
+                ? branchStates.some(state => state === 'complete')
+                : mode === 'awaitOnlyAt0Position' && branchStates[0] === 'complete'
+            const activeBranchIndexes = hasCompletedBranch
+                ? []
+                : branches.map((_, i) => i).filter(i => branchStates[i] !== 'complete')
+            let mergeIsActive = true
+
+            // Fire each unfinished branch once. ThreadTable saves the current leaf step too.
+            const branchThreads = activeBranchIndexes.map(i => {
+                branchStates[i] = 'running'
+                threadTable.addPath([...parentPathArray, i])
+                sDP(seq.entity, stateKey, branchStates)
+                const thread = new Thread(new Path(seq, parentPathArray))
+                const execution = thread.run(i, true).then(response => {
+                    if (mergeIsActive && response !== 'doNotClearSequenceData'
+                        && NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)) {
+                        branchStates[i] = 'complete'
+                        sDP(seq.entity, stateKey, branchStates)
+                    }
+                    if (response !== 'doNotClearSequenceData' && mergeIsActive
+                        && NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)) {
+                        threadTable.removePath([...parentPathArray, i], true)
+                    }
+                    return response
+                })
+                return { i, thread, execution }
+            })
+
+            const awaitBranches = () => {
+                const executions = branchThreads.map(b => b.execution)
+                if (executions.length === 0) return Promise.resolve()
+                switch (mode) {
+                    case 'awaitAll': {
+                        return Promise.all(executions)
+                    }
+                    case 'race': {
+                        // End as soon as the very first branch finishes.
+                        return hasCompletedBranch ? Promise.resolve() : Promise.race(executions)
+                    }
+                    case 'awaitOnlyAt0Position': {
+                        const first = branchThreads.find(b => b.i === 0)
+                        return first ? first.execution : Promise.resolve()
+                    }
+                    default: {
+                        console.warn(`Element merge at path ${element.path.toString()} in sequence ${seq.id}: unknown mode "${mode}", falling back to awaitAll.`)
+                        return Promise.all(executions)
+                    }
+                }
+            }
+
+            try {
+                await awaitBranches()
+            } catch (error) {
+                mergeIsActive = false
+                for (const { thread } of branchThreads) thread.abort()
+                throw error
+            } finally {
+                mergeIsActive = false
+                const isRunCurrent = NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)
+                const isRunActive = NPCManager.isEntityProcessing(seq.entity)
+                if (isRunActive) {
+                    const winnerIndex = mode === 'race'
+                        ? branchStates.findIndex(state => state === 'complete')
+                        : 0
+                    for (const branch of branchThreads) {
+                        const shouldAbort = mode === 'race' && branch.i !== winnerIndex
+                            || mode === 'awaitOnlyAt0Position' && branch.i !== 0
+                        if (shouldAbort) branch.thread.abort()
+                    }
+                    for (const thread of [...seq.activeThreads]) {
+                        const path = thread.currentPath ?? thread.path.pathArray
+                        const branchIndex = path[parentPathArray.length]
+                        const belongsToMerge = parentPathArray.every((value, index) => path[index] === value)
+                        const shouldKeepBranch = mode === 'awaitOnlyAt0Position' && branchIndex === 0
+                        if (belongsToMerge && path.length > parentPathArray.length && !shouldKeepBranch) thread.abort()
+                    }
+                    for (const childPath of threadTable.getChildPathsFor(parentPathArray)) {
+                        const branchIndex = childPath[parentPathArray.length]
+                        const preserveBranchPath = mode === 'awaitOnlyAt0Position' && branchIndex !== 0
+                        if (!preserveBranchPath) threadTable.removePath(childPath, true)
+                    }
+                    if (isRunActive && (branchStates.every(state => state === 'complete')
+                        || mode === 'race' && branchStates.some(state => state === 'complete'))) {
+                        sDP(seq.entity, stateKey, undefined)
+                    }
+                    else if (isRunActive) sDP(seq.entity, stateKey, branchStates)
+                }
+            }
+
+            return NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken) ? 'success' : 'doNotClearSequenceData'
         },
         isContainer: true
     },
@@ -439,8 +579,10 @@ const elementsRegistry = {
                 b.setType(element.path.sequence.baitBlockId)
 
                 let secondsElapsed = 0
+                let isCancelled = false
+                element.cancelPromise?.then(() => { isCancelled = true })
                 const intervalId = system.runInterval(() => {
-                    if (!e.isValid) {
+                    if (isCancelled || !NPCManager.isEntityProcessing(e) || !e.isValid) {
                         system.clearRun(intervalId)
                         // The entity is gone (or its chunk is unloading), so the bait block must not be left in the world
                         try { b.setType('minecraft:air') } catch { /* Chunk may be unloaded, bait block cleanup is best-effort */ }
@@ -468,6 +610,7 @@ const elementsRegistry = {
             })
 
             // If the entity stopped existing, the sequence cannot continue - kill the thread
+            if (result === 'invalid' && (isCancelled || !NPCManager.isEntityProcessing(e))) return 'doNotClearSequenceData'
             return result === 'invalid' ? 'finishThread' : 'success'
         }
     },
@@ -513,10 +656,14 @@ const elementsRegistry = {
             const seqElement = element.object
             const e = element.path.sequence.entity
             let currentResolve
+            let isCancelled = false
 
             try {
                 await new Promise((resolve, reject) => {
-                    currentResolve = resolve
+                    currentResolve = result => {
+                        if (result?.cancelled) isCancelled = true
+                        resolve(result)
+                    }
                     /** @type {ChatListenerOptions} */
                     const options = {
                         text: seqElement.text,
@@ -525,14 +672,14 @@ const elementsRegistry = {
                         messageType: seqElement.messageType,
                         messageTypeExclude: seqElement.messageTypeExclude ?? ['global']
                     }
-                    NPCManager.registerChatListener(e, options, resolve) // Register chat listener and wait for it to be resolved
+                    NPCManager.registerChatListener(e, options, currentResolve, element.path.pathArray) // Register chat listener and wait for it to be resolved
                 })
             } catch (error) {
                 console.error(`An error occoured in expectChatMessage: ${error.stack}${error}`)
             } finally {
                 if (currentResolve) NPCManager.unregisterChatListener(e, currentResolve)
             }
-            return 'success'
+            return isCancelled ? 'finishThread' : 'success'
         }
     },
     say: {
@@ -858,6 +1005,8 @@ class Thread {
         // Initialize
         this.isAborted = false
         this.path = path
+        this.currentPath = undefined
+        this.cancelPromise = new Promise(resolve => { this.cancel = resolve })
 
         NPCManager.log(`A thread created for path ${path.toString()}, seq ${path.sequence.id}`)
     }
@@ -866,33 +1015,45 @@ class Thread {
      * Forcefully stops the thread. 
      * It will finish its current step, but won't execute the next ones.
      */
-    abort() {
+    abort(preserveProgress = false) {
         if (this.isAborted) return
         this.isAborted = true
+        this.preserveProgress = preserveProgress
+        this.cancel()
 
-        // Remove from ThreadTable so it doesn't block restoration or independent path checks
-        this.path.sequence.threadTable.removePath(this.path.pathArray)
+        if (this.currentPath) {
+            if (!preserveProgress) {
+                for (const childPath of this.path.sequence.threadTable.getChildPathsFor(this.currentPath)) {
+                    this.path.sequence.threadTable.removePath(childPath, true)
+                }
+                this.path.sequence.threadTable.removePath(this.currentPath, true)
+            }
+            NPCManager.cancelChatListeners(this.path.sequence.entity, this.currentPath)
+        }
+        this.currentElement?.childThread?.abort(preserveProgress)
         NPCManager.log(`Thread <${this.path.pathArray}> was aborted`)
     }
 
     /**
      * Run the thread and wait for its end
      * @param {number} [fromStep=0]
+     * @param {boolean} [stopAfterCurrentStep=false]
      * @returns {Promise<ThreadResponce>}
      */
-    run(fromStep = 0) {
+    run(fromStep = 0, stopAfterCurrentStep = false) {
         // Keep a reference to the current execution, so it can be awaited later
         // (e.g. by runSequence before clearing the sequence data)
-        this.currentExecution = this.#run(fromStep)
+        this.currentExecution = this.#run(fromStep, stopAfterCurrentStep)
         return this.currentExecution
     }
 
     /**
      * Thread execution body
      * @param {number} [fromStep=0]
+     * @param {boolean} [stopAfterCurrentStep=false]
      * @returns {Promise<ThreadResponce>}
      */
-    async #run(fromStep = 0) {
+    async #run(fromStep = 0, stopAfterCurrentStep = false) {
         NPCManager.log(`A thread RUNNED for sequence ${this.path.sequence.id}, path ${this.path.toString()}, from step ${fromStep}`)
         const e = this.path.sequence.entity
 
@@ -915,7 +1076,7 @@ class Thread {
             return 'doNotClearSequenceData'
         }
         // Check, if the entity is in loading list
-        if (!NPCManager.isEntityProcessing(e)) {
+        if (!NPCManager.isEntityProcessing(e) && !this.isAborted) {
             console.warn(`Thread ${this.path.sequence.id} on path ${this.path.toString()} started, but the entity is not in the active Entities list.`)
             return 'doNotClearSequenceData'
         }
@@ -924,6 +1085,10 @@ class Thread {
 
         /** @type {Path} */
         let pathToElement = new Path(this.path.sequence, [...this.path.pathArray, fromStep])
+        this.currentPath = pathToElement.pathArray
+        // A restored merge branch is started directly at its saved branch path. Keep it
+        // bounded to that one element just like a branch launched by merge.run.
+        stopAfterCurrentStep = stopAfterCurrentStep || this.path.getElement().object?.type === 'merge'
         /** @type {Element} */
         let element
         /** @type {Promise<SequenceElementResponce>} */
@@ -941,9 +1106,29 @@ class Thread {
 
                 // Get element
                 element = new Element(pathToElement)
+                element.cancelPromise = this.cancelPromise
+                this.currentElement = element
 
                 // Run element
-                response = await element.execute()
+                const execution = element.execute().then(value => ({ value }))
+                const result = await Promise.race([
+                    execution,
+                    this.cancelPromise.then(() => ({ cancelled: true }))
+                ])
+                if (result.cancelled) {
+                    if (!this.preserveProgress && this.currentPath) {
+                        for (const childPath of this.path.sequence.threadTable.getChildPathsFor(this.currentPath)) {
+                            this.path.sequence.threadTable.removePath(childPath, true)
+                        }
+                        this.path.sequence.threadTable.removePath(this.currentPath, true)
+                    }
+                    return this.preserveProgress ? 'doNotClearSequenceData' : 'finishThread'
+                }
+                response = result.value
+                if (this.isAborted) return 'finishThread'
+                if (!NPCManager.isSequenceRunCurrent(e, this.path.sequence.runToken)) {
+                    return 'doNotClearSequenceData'
+                }
 
                 // Process responce
                 if (response === 'fail') console.warn(`An sequence ${this.path.sequence.id} element on path ${pathToElement.pathArray} has reported a failure`)
@@ -963,9 +1148,14 @@ class Thread {
                     return 'success'
                 }
                 else { // Not last
+                    if (stopAfterCurrentStep) {
+                        this.path.sequence.threadTable.removePath(pathToElement.pathArray, true)
+                        return 'success'
+                    }
                     const nextPath = pathToElement.getNextPathOnTheSameLevel()
                     this.path.sequence.threadTable.replacePathWith(pathToElement.pathArray, nextPath.pathArray)
                     pathToElement = nextPath
+                    this.currentPath = pathToElement.pathArray
                 }
             }
         }
@@ -1050,9 +1240,12 @@ export class NPCManager {
      * @typedef ChatListener
      * @property {ChatListenerOptions} options
      * @property {Function} resolve
+     * @property {PathArray} [pathArray]
      */
     /** @type {Map<Entity.id, ChatListener[]>} */
     static chatListeners = new Map()
+    static runSessions = new Map()
+    static nextRunToken = 1
     /**
      * @typedef ChatListenerOptions
      * @property {String} text
@@ -1068,7 +1261,7 @@ export class NPCManager {
      * @param {ChatListenerOptions} options
      * @param {Function} resolve 
      */
-    static registerChatListener(e, options, resolve) {
+    static registerChatListener(e, options, resolve, pathArray) {
         // console.warn(`Chat listener has beed added for ${e.typeId}`)
         // Create an empty listeners array if it don't exist
         if (!this.chatListeners.has(e.id)) {
@@ -1079,7 +1272,8 @@ export class NPCManager {
         const existingListeners = this.chatListeners.get(e.id)
         existingListeners.push({
             options: options,
-            resolve: resolve
+            resolve: resolve,
+            pathArray
         })
     }
     /**
@@ -1098,7 +1292,11 @@ export class NPCManager {
                 listeners.splice(index, 1)
             }
         } else {
+            for (const listener of listeners) {
+                try { listener.resolve({ cancelled: true }) } catch { /* listener may already be settled */ }
+            }
             this.chatListeners.delete(e.id)
+            return
         }
 
         // No listeners left
@@ -1107,12 +1305,35 @@ export class NPCManager {
         }
     }
     /**
-     * Triggers externally when a dynamicNPC recieves an arx message 
-     * @param {Entity} listenerEntity 
-     * @param {Chat.Message} message 
-     * @param {String} text - Heard text
-     * @param {Boolean} isClear - Is the message clear 
-     * @returns 
+     * Cancels listeners at or below a sequence path without affecting unrelated branches.
+     * @param {Entity} e
+     * @param {PathArray} pathPrefix
+     */
+    static cancelChatListeners(e, pathPrefix) {
+        const listeners = this.chatListeners.get(e.id)
+        if (!listeners) return
+        const remainingListeners = []
+        for (const listener of listeners) {
+            const matchesPath = listener.pathArray
+                && pathPrefix.length <= listener.pathArray.length
+                && pathPrefix.every((value, index) => value === listener.pathArray[index])
+            if (!matchesPath) {
+                remainingListeners.push(listener)
+                continue
+            }
+            try { listener.resolve({ cancelled: true }) } catch { /* listener may already be settled */ }
+        }
+        if (remainingListeners.length === 0) this.chatListeners.delete(e.id)
+        else this.chatListeners.set(e.id, remainingListeners)
+    }
+
+    /**
+     * Handles an Arx chat message and resolves matching listeners.
+     * @param {Entity} listenerEntity
+     * @param {Chat.Message} message
+     * @param {string} inputText
+     * @param {boolean} isClear
+     * @returns {boolean}
      */
     static processChatTrigger(listenerEntity, message, inputText, isClear) {
         // console.warn(`Chat was processed for ${listenerEntity.typeId}`)
@@ -1231,6 +1452,26 @@ export class NPCManager {
      */
     static isEntityProcessing(e) { return e ? this.activeEntities.includes(e.id) : false }
 
+    /** Checks that an asynchronous task still belongs to the current sequence run. */
+    static isSequenceRunCurrent(e, runToken) {
+        if (!e || !e.isValid || runToken === undefined) return false
+        const session = this.runSessions.get(e.id)
+        return session?.token === runToken && session.active && this.isEntityProcessing(e)
+    }
+
+    /** Suspends temporary sequence work while leaving its dynamic-property checkpoints intact. */
+    static suspendSequenceRun(e) {
+        if (!e) return
+        const session = this.runSessions.get(e.id)
+        this.removeEntity(e)
+        this.unregisterChatListener(e)
+        if (session?.sequence) {
+            for (const thread of [...session.sequence.activeThreads]) thread.abort(true)
+            session.sequence.activeThreads.length = 0
+        }
+        this.runSessions.delete(e.id)
+    }
+
     // Any direct interactions with DPs are PROHIBITED! Use only functions below.
     /** 
      * Sets sequence Id to an entity
@@ -1245,6 +1486,14 @@ export class NPCManager {
      */
     static clearSequence(e) {
         let hasCurrentSeq
+        if (e) {
+            const session = this.runSessions.get(e.id)
+            if (session) {
+                session.active = false
+                for (const thread of [...session.sequence.activeThreads]) thread.abort()
+            }
+            this.runSessions.delete(e.id)
+        }
         if (e && e.isValid) {
             // Current seq
             hasCurrentSeq = this.hasSequence(e)
@@ -1255,8 +1504,9 @@ export class NPCManager {
 
             // Clear cycle data
             const cycleCounterPrefix = dPPrefix + 'cycleCounter'
+            const mergeStatePrefix = dPPrefix + 'merge_'
             e.getDynamicPropertyIds().forEach(element => {
-                if (element.startsWith(cycleCounterPrefix)) e.sDP(element, undefined)
+                if (element.startsWith(cycleCounterPrefix) || element.startsWith(mergeStatePrefix)) e.sDP(element, undefined)
             });
         }
         this.removeEntity(e)
@@ -1312,16 +1562,20 @@ export class NPCManager {
             console.error(`runSequence: Trying to run a non-existent sequence ${seqId}`)
             return
         }
+        if (!options || typeof options !== 'object') options = { mode: 'auto', allowOverride: false }
         // Override check
-        const hasAnotherSeq = this.getSequenceId(e) && this.getSequenceId(e) !== seqId
-        if (hasAnotherSeq) {
-            if (!options.allowOverride) {
-                console.error(`runSequence: Trying to override existing sequence with ${seqId} on ${e.typeId}. Declined.`)
+        const currentSeqId = this.getSequenceId(e)
+        if (currentSeqId) {
+            if (currentSeqId === seqId) {
+                if (!options.allowOverride && this.isEntityProcessing(e)) {
+                    console.error(`runSequence: Sequence ${seqId} is already running on ${e.typeId}. Declined.`)
+                    return
+                }
+                if (options.allowOverride) this.clearSequence(e)
+            } else if (!options.allowOverride) {
+                console.error(`runSequence: Trying to override existing sequence ${currentSeqId} with ${seqId} on ${e.typeId}. Declined.`)
                 return
-            } else {
-                // Override occures
-                NPCManager.clearSequence(e)
-            }
+            } else this.clearSequence(e)
         }
 
         // Entity filter check (before assigning the id, so a failed check leaves no data behind)
@@ -1337,6 +1591,9 @@ export class NPCManager {
         const seq = this.getSequence(e)
         NPCManager.log(`Sequence ${seq.id} was started`)
         if (seq) {
+            const runToken = this.nextRunToken++
+            seq.runToken = runToken
+            this.runSessions.set(e.id, { token: runToken, active: true, sequence: seq })
             this.addEntity(e)
             // If a specific start path (e.g. a lightPost) was requested, make the sequence
             // resume exactly there, overriding the beginning / last-saved position
@@ -1349,7 +1606,8 @@ export class NPCManager {
             } catch (error) {
                 console.error(`NPCManager - ${error.stack}${error}`)
             } finally {
-                if (responce !== 'doNotClearSequenceData') {
+                const session = this.runSessions.get(e.id)
+                if (responce !== 'doNotClearSequenceData' && session?.token === runToken && session?.active) {
                     // Wait for ALL still-active threads to settle before clearing sequence data.
                     // await:false sub-threads keep running after the root threads finish, and a running
                     // thread can spawn more of them, so keep waiting until none are left.
@@ -1358,8 +1616,9 @@ export class NPCManager {
                     while (seq.activeThreads.length > 0) {
                         await Promise.all(seq.activeThreads.map(thread => thread.currentExecution))
                     }
-                    NPCManager.clearSequence(e)
+                    if (this.isSequenceRunCurrent(e, runToken)) this.clearSequence(e)
                 }
+                else if (session?.token === runToken && !session.active) this.runSessions.delete(e.id)
             }
         }
         else console.error(`Cannot start sequence: Unexpected error occured`)
@@ -1413,8 +1672,7 @@ export class NPCManager {
             if (this.getFreezeStatus(e)) return // Already freezed
 
             NPCManager.log(`Entity ${e.typeId} freezed`)
-            NPCManager.removeEntity(e)
-            NPCManager.unregisterChatListener(e)
+            NPCManager.suspendSequenceRun(e)
             const currentEntities = world.gDP(this.freezedEntitiesDp, [])
             currentEntities.push(e.id)
             world.sDP(this.freezedEntitiesDp, currentEntities)
@@ -1423,9 +1681,9 @@ export class NPCManager {
             if (!this.getFreezeStatus(e)) return // Isn't freezed
 
             NPCManager.log(`Entity ${e.typeId} unfreezed`)
-            NPCManager.restoreSequence(e)
             const currentEntities = world.gDP(this.freezedEntitiesDp, [])
             world.sDP(this.freezedEntitiesDp, currentEntities.filter(id => id !== e.id))
+            NPCManager.restoreSequence(e)
         }
         static getFreezeStatus(e) {
             if (!e) return false
@@ -1615,7 +1873,8 @@ export class NPCManager {
 // An entity was loaded. Check for sequences
 world.afterEvents.entityLoad.subscribe(async event => {
     const e = event.entity
-    if (NPCManager.hasSequence(e) && !NPCManager.isEntityProcessing(e)) {
+    if (NPCManager.Freeze.getFreezeStatus(e)) NPCManager.Freeze.unfreeze(e)
+    else if (NPCManager.hasSequence(e) && !NPCManager.isEntityProcessing(e)) {
         NPCManager.log(`§bafterEvents.entityLoad§f: An entity ${e.typeId} was loaded and it\'s sequence was restored`)
         NPCManager.restoreSequence(e)
     }
@@ -1625,20 +1884,16 @@ world.afterEvents.entityLoad.subscribe(async event => {
 world.beforeEvents.entityRemove.subscribe(async event => {
     const e = event.removedEntity
     // console.warn(`Unloaded ${e.typeId}`)
-    NPCManager.removeEntity(e)
-    NPCManager.unregisterChatListener(e)
+    NPCManager.suspendSequenceRun(e)
 
-    // Remove freeze
-    NPCManager.Freeze.unfreeze(e)
-
-    NPCManager.log(`Entity ${e.typeId} was removed, all DNPCM data was unregistered`)
+    NPCManager.log(`Entity ${e.typeId} was removed; its active sequence was suspended`)
 })
 
 // A code was initialized (fix sequence death on /reload)
 system.run(() => {
     for (const d of world.getAllDimensions()) {
         for (const e of d.getEntities()) {
-            if (NPCManager.hasSequence(e) && !NPCManager.isEntityProcessing(e)) {
+            if (NPCManager.hasSequence(e) && !NPCManager.isEntityProcessing(e) && !NPCManager.Freeze.getFreezeStatus(e)) {
                 NPCManager.restoreSequence(e)
 
                 NPCManager.log(`§vReload restoration§f: Entity's ${e.typeId} sequence was restored, apparently after /reload command`)
@@ -1701,15 +1956,15 @@ function checkSequences() {
             delete sequences[key]
             continue
         }
-        
+
         // Add ID
         seq.head.id = key
-        
+
         // Head details
         if (!seq.head.baitBlockId && seq.body.filter(step => step.type === 'goto').length > 0) {
             warn(`Goto exist in ${key}, but there is no baitBlockId given`)
         }
-        
+
         // Body details
         if (!Array.isArray(seq.body)) {
             warn(`Body is not an array in ${key}`)

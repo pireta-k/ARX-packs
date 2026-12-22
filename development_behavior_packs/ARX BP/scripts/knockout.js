@@ -1,6 +1,7 @@
 import { Player, system, world, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { fl, sl } from "./lang/fetchLocalization";
 import { sDP, iDP, DPManager } from "./arxLib/dp";
+import { registerPlayerVars } from "./registerPlayerVars";
 import { XP } from "./skills"
 import { random } from "./arxLib/random";
 import { ActionFormData } from "@minecraft/server-ui";
@@ -117,7 +118,7 @@ export class Knockout {
 
         // Сносим переменные DP
         DPManager.clearOnRPDeath(p)
-        registerpVars(p)
+        registerPlayerVars(p)
 
         sDP(p, 'verify', true)
     }

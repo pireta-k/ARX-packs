@@ -63,7 +63,7 @@ export function infoScreen(player) {
 
                 // Tastes
                 const foodTypes = Object.keys(foodRegistry)
-                const allAre0 = foodTypes.some(type => gDP(player, `playerTaste_${type}`, 0) !== 0)
+                const allAre0 = foodTypes.every(type => gDP(player, `playerTaste_${type}`, 0) === 0)
 
                 if (allAre0) {
                     form.label(fl(player, 'info.character.tastes.all_are_neutral'))

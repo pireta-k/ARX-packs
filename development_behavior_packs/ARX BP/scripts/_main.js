@@ -307,7 +307,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
             // Soul stealer wskill
             if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'soulStealer')) {
-                if (e.getComponent(EntityComponentTypes.TypeFamily).hasTypeFamily('mob')) {
+                if (e.getComponent(EntityComponentTypes.TypeFamily)?.hasTypeFamily('mob')) {
                     system.run(() => {
                         damager.addEffect('regeneration', WeaponSkillsSystem.api.getArgValues(damagerItem, 'soulStealer').regenSec * TicksPerSecond)
                     })
@@ -316,11 +316,12 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
             // Armor piercer wskill
             if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'armorPiercer')) {
+                const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'armorPiercer')
+                const ignoresArmorPercent = args.ignoresArmorPercent / 100
+                const pierceDmg = dmg * ignoresArmorPercent
+                dmg *= (1 - ignoresArmorPercent)
                 system.run(() => {
-                    const args = WeaponSkillsSystem.api.getArgValues(damagerItem, 'armorPiercer')
-                    dmg *= (1 - (args.ignoresArmorPercent / 100))
-                    const pierceDmg = dmg *= (args.ignoresArmorPercent / 100)
-                    e.applyDamage(pierceDmg, { cause: EntityDamageCause.magic })
+                    e.applyDamage(pierceDmg, { cause: EntityDamageCause.override })
                 })
             }
 
@@ -374,9 +375,9 @@ world.beforeEvents.entityHurt.subscribe((event) => {
     // getComponent('minecraft:health')?.currentValue returns hp AFTER the entity has taken damage despite the fact that this is BEFORE event (wtf mojang?)
     /** @type {EntityHealthComponent} */
     const healthComponent = e.getComponent(EntityComponentTypes.Health)
-    const healthBefore = healthComponent.currentValue + event.damage
+    const healthBefore = (healthComponent?.currentValue ?? 0) + event.damage
     const healthAfter = healthBefore - dmg
-    const fatal = healthAfter <= 0
+    const fatal = healthComponent ? healthAfter <= 0 : false
 
     // === Custom logic ===
 
@@ -404,7 +405,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 
         // Carnivore
         if (WeaponSkillsSystem.api.hasSkill(damagerItem, 'carnivore')) {
-            if (e.getComponent(EntityComponentTypes.TypeFamily).hasTypeFamily('mob')) {
+            if (e.getComponent(EntityComponentTypes.TypeFamily)?.hasTypeFamily('mob')) {
                 system.run(async () => {
                     new Promise(async (resolve) => {
                         for (let i = 0; i < 3; i++) {
