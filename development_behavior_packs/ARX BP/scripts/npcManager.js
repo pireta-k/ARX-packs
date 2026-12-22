@@ -1,4 +1,4 @@
-import { Entity, system, world } from "@minecraft/server"
+import { Entity, system, TicksPerSecond, world } from "@minecraft/server"
 import { sleep } from "./arxLib/time"
 import { vector } from "./arxLib/3d"
 import { Chat } from "./chat"
@@ -183,11 +183,24 @@ const dPPrefix = 'NPCManager:'
  * Presets use shared bilingual phrases, normalized case/spacing/punctuation and whole-reply matching by default.
  * Clarity is configured in when.isMessed (or branch.isMessed for compatibility/else).
  * Channel filters and retry belong to each branch, including else; retry defaults to false.
- * Any audible speaker can answer; there is no speaker binding or silence timeout.
+ * Any audible speaker can answer; there is no speaker binding.
+ * An optional inactivity timer counts only waiting ticks; unmatched messages do not reset it.
+ * Matching then/else resets the timer; thinking/body execution pauses it. Timer bodies are awaited without thinking delay.
  * @typedef {Object} SequenceArrayElementChatChoice
  * @property {"chatChoice"} type
  * @property {number} [delaySeconds=1] - Finite nonnegative delay before each selected then, in game seconds; zero disables it.
+ * @property {ChatChoiceTimer} [timer] - Optional persisted inactivity timer.
  * @property {(ChatChoiceBranch | ChatChoiceElseBranch)[]} elements - At least one when/then; else may appear only last.
+ */
+
+/**
+ * Inactivity response for chatChoice. After its body, choice resumes listening, not the parent sequence.
+ * Its first firing is durable across reload/rejoin. A nonrepeating timer remains disabled even after branch retries.
+ * Messages during the timer body are not queued; unloaded time is not counted.
+ * @typedef {Object} ChatChoiceTimer
+ * @property {number} delay - Positive safe integer number of waiting ticks before firing.
+ * @property {boolean} [repeat=false] - Start another full inactivity interval after a successful timer body.
+ * @property {SequenceArrayElement[]} elements - Sequential body to execute when inactivity reaches delay.
  */
 
 /**
@@ -309,65 +322,66 @@ const sequences = {
             { type: 'wait', seconds: 1 },
             { type: 'say', key: 'Do you want to hug me?', sayRawKey: true },
             {
-                type: 'merge',
-                mode: 'awaitOnlyAt0Position',
-                sequence: [
+                type: 'chatChoice',
+                timer: {
+                    delay: TicksPerSecond * 15,
+                    repeat: true,
+                    elements: [
+                        { type: 'say', key: 'Can I hug you?', sayRawKey: true },
+                    ]
+                },
+                elements: [
                     {
-                        type: 'chatChoice',
-                        elements: [
-                            {
-                                when: {
-                                    isMessed: 'messed'
-                                },
-                                then: [
-                                    { type: 'say', key: 'Don\'t hear ya', sayRawKey: true, messageType: 'shout' },
-                                ],
-                                retry: true
-                            },
-                            {
-                                when: {
-                                    chatPreset: 'yes'
-                                },
-                                then: [
-                                    { type: 'say', key: 'Then let\'s goo!', sayRawKey: true },
-                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 1) } }
-                                ]
-                            },
-                            {
-                                when: {
-                                    chatPreset: 'no'
-                                },
-                                then: [
-                                    { type: 'say', key: 'Hmph~!', sayRawKey: true },
-                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
-                                ]
-                            },
-                            {
-                                when: {
-                                    chatPreset: 'repeat'
-                                },
-                                then: [
-                                    { type: 'say', key: 'I say, do you want me to hug you or no?', sayRawKey: true },
-                                    { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
-                                ]
-                            },
-                            {
-                                else: [
-                                    { type: 'say', key: 'What?', sayRawKey: true },
-                                ],
-                                retry: true
-                            }
+                        when: {
+                            isMessed: 'messed'
+                        },
+                        then: [
+                            { type: 'say', key: 'Don\'t hear ya', sayRawKey: true, messageType: 'shout' },
+                        ],
+                        retry: true
+                    },
+                    {
+                        when: {
+                            chatPreset: 'yes'
+                        },
+                        then: [
+                            { type: 'say', key: 'Then let\'s goo!', sayRawKey: true },
+                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 1) } }
                         ]
                     },
                     {
-                        type: 'cycle',
-                        sequence: [
-                            { type: 'wait', seconds: 15 },
-                            { type: 'say', key: 'Do you want to hug me or no?', sayRawKey: true },
+                        when: {
+                            chatPreset: 'no'
+                        },
+                        then: [
+                            { type: 'say', key: 'Hmph~!', sayRawKey: true },
+                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
                         ]
+                    },
+                    {
+                        when: {
+                            chatPreset: 'repeat'
+                        },
+                        then: [
+                            { type: 'say', key: 'I say, do you want me to hug you or no?', sayRawKey: true },
+                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
+                        ]
+                    },
+                    {
+                        else: [
+                            { type: 'say', key: 'What?', sayRawKey: true },
+                        ],
+                        retry: true
                     }
                 ]
             },
+            {
+                type: 'cycle',
+                sequence: [
+                    { type: 'wait', seconds: 15 },
+                    { type: 'say', key: 'Do you want to hug me or no?', sayRawKey: true },
+                ]
+            }
 
         ]
     },
@@ -617,6 +631,8 @@ const elementsRegistry = {
             const choicePath = element.path.pathArray
             const options = element.object
             const branches = options.elements
+            const timer = options.timer
+            const timerIndex = branches.length
             const delaySeconds = options.delaySeconds === undefined ? 1 : options.delaySeconds
             const delayTicks = Math.round(delaySeconds * 20)
             if (typeof delaySeconds !== 'number' || !Number.isFinite(delaySeconds) || delaySeconds < 0
@@ -627,6 +643,7 @@ const elementsRegistry = {
             const stateKey = `${dPPrefix}chatChoice_${choicePath.join('_')}`
             let currentResolve
             let cancelDelay
+            let cancelTimerWait
             /** Checks ownership before listening, launching children or mutating saved state. */
             const isActive = () => NPCManager.isSequenceRunCurrent(entity, seq.runToken)
                 && !element.ownerThread?.isAborted
@@ -643,6 +660,7 @@ const elementsRegistry = {
             /** Removes this listener synchronously so cancelled runs cannot consume replacement replies. */
             element.onCancel = () => {
                 cancelDelay?.()
+                cancelTimerWait?.()
                 if (!currentResolve) return
                 const resolve = currentResolve
                 NPCManager.unregisterChatListener(entity, resolve)
@@ -653,10 +671,15 @@ const elementsRegistry = {
             let state = gDP(entity, stateKey)
             if (state !== undefined && (!state || !['waiting', 'delay', 'body', 'complete'].includes(state.phase)
                 || (state.phase === 'waiting' ? state.chosenBranch !== null
-                    : !Number.isInteger(state.chosenBranch) || state.chosenBranch < 0 || state.chosenBranch >= branches.length)
+                    : !Number.isInteger(state.chosenBranch) || state.chosenBranch < 0
+                    || state.chosenBranch >= branches.length + (timer ? 1 : 0))
                 || state.phase === 'complete' && !['success', 'fail', 'finishThread'].includes(state.result)
                 || state.phase === 'delay' && (!Number.isSafeInteger(state.remainingDelayTicks) || state.remainingDelayTicks < 0
-                    || Object.prototype.hasOwnProperty.call(branches[state.chosenBranch], 'else')))) {
+                    || state.chosenBranch === timerIndex
+                    || Object.prototype.hasOwnProperty.call(branches[state.chosenBranch], 'else'))
+                || timer && (state.timerFired !== undefined && typeof state.timerFired !== 'boolean'
+                    || state.remainingTimerTicks !== undefined && (!Number.isSafeInteger(state.remainingTimerTicks)
+                        || state.remainingTimerTicks < 0 || state.remainingTimerTicks > timer.delay)))) {
                 console.error(`NPCManager: Invalid chatChoice checkpoint at path ${choicePath} in sequence ${seq.id}`)
                 return 'doNotClearSequenceData'
             }
@@ -664,14 +687,36 @@ const elementsRegistry = {
                 state = { phase: 'waiting', chosenBranch: null }
                 sDP(entity, stateKey, state)
             }
+            const timerProgress = timer ? {
+                timerFired: state.timerFired ?? false,
+                remainingTimerTicks: state.remainingTimerTicks ?? timer.delay
+            } : {}
+            /** Saves the current phase together with durable inactivity progress, when configured. */
+            const saveState = () => {
+                state = { ...state, ...timerProgress }
+                sDP(entity, stateKey, state)
+            }
+            saveState()
             try {
                 while (isActive()) {
                     if (state.phase === 'waiting') {
                         const message = await new Promise((resolve, reject) => {
+                            let waiting = true
+                            const cancelled = new Promise(cancel => { cancelTimerWait = () => cancel(false) })
+                            /** Ends this waiting round synchronously, preventing stale timer ticks from selecting another body. */
+                            const finishWaiting = result => {
+                                if (!waiting) return
+                                waiting = false
+                                cancelTimerWait?.()
+                                cancelTimerWait = undefined
+                                if (currentResolve) NPCManager.unregisterChatListener(entity, currentResolve)
+                                currentResolve = undefined
+                                resolve(result)
+                            }
                             /** Persists the first matching decision before resolving or launching its body. */
                             currentResolve = result => {
-                                if (result?.cancelled) { resolve(result); return }
-                                if (!isActive() || state.phase !== 'waiting') return false
+                                if (result?.cancelled) { finishWaiting(result); return }
+                                if (!waiting || !isActive() || state.phase !== 'waiting') return false
                                 try {
                                     const index = branches.findIndex(branch => {
                                         if (!NPCManager.chatChoiceMessageAllows(branch, result)) return false
@@ -679,13 +724,12 @@ const elementsRegistry = {
                                             || elementsRegistry.chatChoice.matchesText(branch.when, result.heardText)
                                     })
                                     if (index < 0) return false
+                                    if (timer) timerProgress.remainingTimerTicks = timer.delay
                                     state = !Object.prototype.hasOwnProperty.call(branches[index], 'else') && delayTicks > 0
                                         ? { phase: 'delay', chosenBranch: index, remainingDelayTicks: delayTicks }
                                         : { phase: 'body', chosenBranch: index }
-                                    sDP(entity, stateKey, state)
-                                    NPCManager.unregisterChatListener(entity, currentResolve)
-                                    currentResolve = undefined
-                                    resolve(result)
+                                    saveState()
+                                    finishWaiting(result)
                                 } catch (error) { reject(error) }
                             }
                             NPCManager.registerChatListener(entity, {
@@ -694,6 +738,27 @@ const elementsRegistry = {
                                 // Branch-level filters are applied after this broad listener receives the message.
                                 messageTypeExclude: []
                             }, currentResolve, choicePath)
+                            if (timer && (!timerProgress.timerFired || timer.repeat === true)) {
+                                /** Counts only this active waiting round; messages rejected by every branch leave it untouched. */
+                                const countInactivity = async () => {
+                                    while (waiting && isActive() && state.phase === 'waiting') {
+                                        if (timerProgress.remainingTimerTicks > 0) {
+                                            const elapsed = await Promise.race([sleep(1).then(() => true), cancelled])
+                                            if (!elapsed || !waiting || !isActive() || state.phase !== 'waiting') return
+                                            timerProgress.remainingTimerTicks--
+                                        }
+                                        if (timerProgress.remainingTimerTicks === 0) {
+                                            timerProgress.timerFired = true
+                                            state = { phase: 'body', chosenBranch: timerIndex }
+                                            saveState()
+                                            finishWaiting({ timer: true })
+                                            return
+                                        }
+                                        saveState()
+                                    }
+                                }
+                                countInactivity().catch(reject)
+                            }
                         })
                         if (!isActive()) return 'doNotClearSequenceData'
                         if (message?.cancelled) return 'finishThread'
@@ -705,11 +770,11 @@ const elementsRegistry = {
                             if (!isActive()) return 'doNotClearSequenceData'
                             if (!elapsed) return 'finishThread'
                             state.remainingDelayTicks--
-                            sDP(entity, stateKey, state)
+                            saveState()
                         }
                         cancelDelay = undefined
                         state = { phase: 'body', chosenBranch: state.chosenBranch }
-                        sDP(entity, stateKey, state)
+                        saveState()
                     }
                     if (state.phase === 'body') {
                         const rootPath = [...choicePath, state.chosenBranch]
@@ -721,19 +786,23 @@ const elementsRegistry = {
                         if (!isActive() || response === 'doNotClearSequenceData') return 'doNotClearSequenceData'
                         state.phase = 'complete'
                         state.result = response
-                        sDP(entity, stateKey, state)
+                        saveState()
                     }
                     await stopBranches(false)
                     if (!isActive()) return 'doNotClearSequenceData'
-                    const retry = branches[state.chosenBranch].retry === true && state.result === 'success'
+                    const isTimerBody = !!timer && state.chosenBranch === timerIndex
+                    const retry = state.result === 'success' && (isTimerBody || branches[state.chosenBranch].retry === true)
                     NPCManager.clearPathProgress(seq, choicePath)
                     if (!retry) return state.result
+                    if (timer) timerProgress.remainingTimerTicks = timer.delay
                     state = { phase: 'waiting', chosenBranch: null }
-                    sDP(entity, stateKey, state)
+                    saveState()
                 }
                 return 'doNotClearSequenceData'
             } finally {
                 cancelDelay = undefined
+                cancelTimerWait?.()
+                cancelTimerWait = undefined
                 if (currentResolve) NPCManager.unregisterChatListener(entity, currentResolve)
                 currentResolve = undefined
                 await stopBranches(!isActive())
@@ -2541,6 +2610,18 @@ function validateSequenceBody(body, pathDescription, sequenceId) {
                 console.warn(`[SequenceCheckWarning]: Invalid chatChoice options at ${elementPath} in sequence ${sequenceId}`)
                 return false
             }
+            if (element.timer !== undefined) {
+                const timer = element.timer
+                if (!timer || typeof timer !== 'object' || Array.isArray(timer)
+                    || !Number.isSafeInteger(timer.delay) || timer.delay <= 0
+                    || timer.repeat !== undefined && typeof timer.repeat !== 'boolean'
+                    || !Array.isArray(timer.elements)
+                    || Object.keys(timer).some(key => !['delay', 'repeat', 'elements'].includes(key))) {
+                    console.warn(`[SequenceCheckWarning]: Invalid chatChoice timer at ${elementPath} in sequence ${sequenceId}`)
+                    return false
+                }
+                if (!validateSequenceBody(timer.elements, `${elementPath}.timer.elements`, sequenceId)) return false
+            }
             for (let branchIndex = 0; branchIndex < element.elements.length; branchIndex++) {
                 const branch = element.elements[branchIndex]
                 const branchPath = `${elementPath}.elements[${branchIndex}]`
@@ -2762,6 +2843,10 @@ function* walkSequence(body, currentPath = []) {
                 type: 'subsequence',
                 sequence: Object.prototype.hasOwnProperty.call(branch, 'else') ? branch.else : branch.then
             }))
+            if (element.type === 'chatChoice' && element.timer) {
+                // Appending the timer preserves all existing response branch paths.
+                branches.push({ type: 'subsequence', sequence: element.timer.elements })
+            }
             yield* walkSequence(branches, path)
         }
 
