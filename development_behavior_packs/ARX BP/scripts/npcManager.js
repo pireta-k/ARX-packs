@@ -32,9 +32,11 @@ const dPPrefix = 'NPCManager:'
  * SequenceArrayElementJumpToLightPost | 
  * SequenceArrayElementTransit | 
  * SequenceArrayElementFork | 
+ * SequenceArrayElementIf |
  * SequenceArrayElementSay | 
  * SequenceArrayElementExpectChatMessage | 
  * SequenceArrayElementSetLocalName |
+ * SequenceArrayElementExecute |
  * SequenceArrayElementSubsequence} SequenceArrayElement
  */
 
@@ -78,6 +80,7 @@ const dPPrefix = 'NPCManager:'
 /** 
  * Cycle
  * Make inner steps to run in cycle. Intended to use with merge (a NPC goes in circles and waits when you'll give her food)
+ * Yields one tick between iterations so instantaneous bodies cannot starve the script scheduler.
  * @typedef {Object} SequenceArrayElementCycle
  * @property {"cycle"} type
  * @property {SequenceArrayElement[]} sequence
@@ -85,21 +88,55 @@ const dPPrefix = 'NPCManager:'
  */
 
 /**
- * TO-DO Fork
- * Decision. Two doors. Or three? Don't mind.
- * Allows you to choose between given ForkElement. 
- * After one was chosen, all other cannot be chosen.
+ * Fork
+ * Runs every trigger concurrently. The first whole trigger to finish successfully wins.
+ * Other triggers are cancelled and settled before the winner's `then` runs.
+ * If all triggers are unsuccessful, returns fail and the parent continues.
+ * Winner, phase and unfinished leaf paths survive reload. Empty arrays succeed immediately.
  * @typedef {Object} SequenceArrayElementFork
  * @property {"fork"} type
- * @property {ForkElement[]} elements
+ * @property {ForkElement[]} elements - At least one trigger/then option.
  */
 
 /**
- * TO-DO Fork element
- * Element that uses in SequenceArrayElementFork
+ * One option of a fork element.
  * @typedef {Object} ForkElement
- * @property {SequenceArrayElement[]} trigger - If trigger sequence finishes, counts as the chosen option.
- * @property {SequenceArrayElement[]} then - Then, will occur something. Maybe even SequenceArrayElementTransit
+ * @property {SequenceArrayElement[]} trigger - Concurrent sequence; successful completion selects this option.
+ * @property {SequenceArrayElement[]} then - Sequence run after this option wins.
+ */
+
+/**
+ * If
+ * Checks synchronous boolean predicates in declaration order and awaits only the first matching body.
+ * The first entry is { if, then }, followed by zero or more { elseIf, then } entries
+ * and an optional final { else: [...] } entry without a then property.
+ * If every predicate is false and else is absent, succeeds without running a body and the parent continues.
+ * Throws, Promises and non-boolean predicate results fail the element; they do not select else.
+ * The selected branch and its progress survive reload/rejoin without evaluating predicates again.
+ * A new visit, including the next cycle iteration, evaluates predicates again after normal cleanup.
+ * @typedef {Object} SequenceArrayElementIf
+ * @property {"if"} type
+ * @property {(IfElementBranch | ElseIfElementBranch | ElseElementBranch)[]} elements
+ */
+
+/**
+ * First conditional branch. Predicates should inspect state without changing it.
+ * @typedef {Object} IfElementBranch
+ * @property {(e: Entity, element: Element) => boolean} if - Synchronous predicate receiving the owning if element.
+ * @property {SequenceArrayElement[]} then - Body to execute when the predicate returns true.
+ */
+
+/**
+ * Additional conditional branch, evaluated only when all earlier predicates returned false.
+ * @typedef {Object} ElseIfElementBranch
+ * @property {(e: Entity, element: Element) => boolean} elseIf - Synchronous boolean predicate.
+ * @property {SequenceArrayElement[]} then
+ */
+
+/**
+ * Unconditional fallback, allowed only as the final entry after the first if branch.
+ * @typedef {Object} ElseElementBranch
+ * @property {SequenceArrayElement[]} else - Body to execute when every predicate returned false.
  */
 
 /**
@@ -169,7 +206,8 @@ const dPPrefix = 'NPCManager:'
  */
 
 /** JumpToLightPost
- * Jumps to a certain lightPost of a current sequence
+ * Jumps to a sibling lightPost in the same sequential body. Crossing container boundaries
+ * is rejected; transit with a lightPost can replace the whole sequence instead.
  * @typedef {Object} SequenceArrayElementJumpToLightPost
  * @property {"jumpToLightPost"} type
  * @property {String} name
@@ -199,59 +237,35 @@ const sequences = {
             canBeAppliedOn: ['arx:eve']
         },
         body: [
+            { type: 'setLocalName', localizationKey: 'eve.name' },
+            { type: 'say', key: 'chat.eve.hello' },
+            { type: 'wait', seconds: 1 },
+            { type: 'say', key: 'Do you want to hug me?', sayRawKey: true },
             {
-                type: 'subsequence', // Initialize
-                sequence: [
-                    { type: "setLocalName", localizationKey: 'eve.name' },
-                    { type: "say", key: 'chat.eve.hello' },
-                ]
-            },
-            { type: 'lightPost', name: 'start' },
-            { type: "goto", location: { x: 0, y: -60, z: 0 } },
-            {
-                type: 'subsequence',
-                await: false,
-                sequence: [
-                    { type: "wait", seconds: 1 },
-                    { type: "say", key: 'What are we doing, exactly?', sayRawKey: true },
-                    { type: "wait", seconds: 1.5 },
-                    { type: "say", key: 'Am I a laboratory rat?', sayRawKey: true },
-                ]
-            },
-            {
-                type: "subsequence",
-                sequence: [
-                    { type: "goto", location: { x: 5, y: -60, z: 5 } },
-                    { type: "playAnimation", animationId: "animation.killing_time.b" },
-                    { type: "wait", ticks: 80 },
+                type: 'fork',
+                elements: [
                     {
-                        type: "subsequence",
-                        sequence: [
-                            { type: "say", key: 'Give me a code: 12343', sayRawKey: true },
-                            { type: "expectChatMessage", mode: "includes", text: '12343', isMessed: "any" },
-                            { type: "wait", seconds: 1 },
-                            { type: "say", key: 'Thanks', sayRawKey: true },
+                        trigger: [
+                            {
+                                type: 'expectChatMessage', text: 'Yes'
+                            }
+                        ],
+                        then: [
+                            { type: 'say', key: 'Cool! Then let\'s go!', sayRawKey: true },
                         ]
                     },
+                    {
+                        trigger: [
+                            {
+                                type: 'expectChatMessage', text: 'No'
+                            }
+                        ],
+                        then: [
+                            { type: 'say', key: 'No...? Im really sad. How dare you?', sayRawKey: true },
+                        ]
+                    }
                 ]
-            },
-            { type: "goto", location: { x: -5, y: -60, z: 5 } },
-            { type: "goto", location: { x: -5, y: -60, z: -5 } },
-            { type: "goto", location: { x: 5, y: -60, z: -5 } },
-            { type: 'lightPost', name: 'finish' },
-            { type: "goto", location: { x: 0, y: -60, z: 0 } },
-            { type: "playAnimation", animationId: "animation.killing_time.c" },
-            // { type: 'transit', sequenceId: 'eve_test2' },
-            {
-                type: 'cycle',
-                repeatTimes: 3,
-                sequence: [
-                    { type: "wait", seconds: 2 },
-                    { type: "say", key: 'Hmmm...', sayRawKey: true },
-                ]
-            },
-            // { type: 'jumpToLightPost', name: 'start' },
-            { type: "say", key: 'That\'s all', sayRawKey: true }
+            }
         ]
     },
 
@@ -268,96 +282,6 @@ const sequences = {
             { type: "say", key: "Mmmmh... I'm tired", sayRawKey: true },
         ]
     },
-
-    // === Test: transit with a lightPost (should jump straight to "middle" and skip the start) ===
-    transit_lp_test: {
-        head: {
-            baitBlockId: 'arx:bait_eve',
-            canBeAppliedOn: ['arx:eve']
-        },
-        body: [
-            { type: "say", key: 'transit_lp_test: starting, will now transit to target at lightPost "middle"', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: 'transit', sequenceId: 'transit_lp_target', lightPost: 'middle' }
-        ]
-    },
-
-    transit_lp_target: {
-        head: {
-            baitBlockId: 'arx:bait_eve',
-            canBeAppliedOn: ['arx:eve']
-        },
-        body: [
-            { type: "say", key: 'YOU SHOULD NOT HEAR THIS (this is the very start of the target sequence)', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: 'lightPost', name: 'middle' },
-            { type: "say", key: 'SUCCESS: transit jumped straight to lightPost "middle"!', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: "say", key: 'End of transit_lp_target', sayRawKey: true }
-        ]
-    },
-
-    eve_crash_test: {
-        head: {
-            baitBlockId: 'arx:bait_eve',
-            canBeAppliedOn: ['arx:eve']
-        },
-        body: [
-            { type: "say", sayRawKey: true, messageType: 'local', key: "Start" },
-
-            // awaitAll: both branches start together; the merge waits the SLOWEST (branch0's 1s wait)
-            {
-                type: "merge", mode: 'awaitOnlyAt0Position', sequence: [
-
-                    {
-                        type: "subsequence",
-                        sequence: [
-                            { type: 'expectChatMessage', text: 'abc', isMessed: 'clear', mode: 'equal' },
-                            { type: "say", sayRawKey: true, messageType: 'local', key: "Finally. Thanks" },
-                        ]
-                    },
-                    {
-                        type: "subsequence",
-                        sequence: [
-                            {
-                                type: 'cycle',
-                                sequence: [
-                                    { type: 'expectChatMessage', isMessed: 'clear', text: 'abc', mode: 'notEqual' },
-                                    { type: "say", sayRawKey: true, key: "No" },
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        type: "subsequence",
-                        sequence: [
-                            {
-                                type: 'cycle',
-                                sequence: [
-                                    { type: 'expectChatMessage', isMessed: 'messed' },
-                                    { type: "say", sayRawKey: true, messageType: 'shout', key: "Don't hear ya" },
-                                ]
-                            }
-                        ]
-                    }
-                ]
-            },
-            { type: "say", sayRawKey: true, messageType: 'local', key: "End" },
-        ]
-    },
-
-    eve_speech: {
-        head: {
-            canBeAppliedOn: ['arx:eve']
-        },
-        body: [
-            { type: "say", key: 'I\'ve started eve_speech', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: "say", key: 'Blah blah', sayRawKey: true },
-            { type: "wait", seconds: 1 },
-            { type: "say", key: 'Tung tung sahoor', sayRawKey: true }
-        ]
-    },
 }
 
 /**
@@ -371,40 +295,32 @@ const sequences = {
  */
 const elementsRegistry = {
     subsequence: {
+        /** Runs or restores a child sequence and propagates its outcome inside fork branches. */
         run: async (element) => {
             const parentPathArray = element.path.pathArray
             const threadTable = element.path.sequence.threadTable
 
-            // Ищем все пути в ThreadTable, которые находятся внутри этой подпоследовательности
+            // Find saved progress within this subsequence.
             const childPaths = threadTable.getChildPathsFor(parentPathArray)
-
-            if (childPaths.length > 0) {
-                // Restore child thread
-                const fromStep = childPaths[0][parentPathArray.length]
-
-                if (element.object.await === false) {
-                    new Thread(element.path).run(fromStep)
-                } else {
-                    await new Thread(element.path).run(fromStep)
-                }
-            } else {
-                // Usual launch
-                if (element.object.await === false) {
-                    new Thread(element.path).run(0)
-                } else {
-                    await new Thread(element.path).run(0)
-                }
-            }
+            const fromStep = childPaths.length > 0 ? childPaths[0][parentPathArray.length] : 0
+            const thread = new Thread(element.path)
+            element.childThread = thread
+            const execution = thread.run(fromStep)
+            if (element.object.await === false) return
+            const response = await execution
+            if (thread.stopOnFailure || response === 'doNotClearSequenceData') return response
         },
         isSubsequence: true,
 
     },
     cycle: {
+        /** Runs resumable iterations and yields between them to prevent instantaneous infinite loops. */
         run: async (element) => {
             const e = element.path.sequence.entity
             const seqElement = element.object
             const repeatTimes = seqElement.repeatTimes
             const isInfinite = repeatTimes === undefined || repeatTimes === null
+            if (!isInfinite && (!Number.isInteger(repeatTimes) || repeatTimes < 0)) return 'fail'
 
             // Unique cycle counter DP name
             const cycleKey = `${dPPrefix}cycleCounter_${element.path.pathArray.join('_')}`
@@ -413,6 +329,8 @@ const elementsRegistry = {
             let currentIteration = e.gDP(cycleKey, 0)
 
             while (isInfinite || currentIteration < repeatTimes) {
+                if (!NPCManager.isSequenceRunCurrent(e, element.path.sequence.runToken)
+                    || element.ownerThread?.isAborted) return 'doNotClearSequenceData'
                 const parentPathArray = element.path.pathArray
                 const threadTable = element.path.sequence.threadTable
                 const childPaths = threadTable.getChildPathsFor(parentPathArray)
@@ -425,10 +343,15 @@ const elementsRegistry = {
 
                 // Run child sequence
                 const thread = new Thread(element.path)
+                element.childThread = thread
                 const threadResponse = await thread.run(fromStep)
 
+                if (!NPCManager.isSequenceRunCurrent(e, element.path.sequence.runToken)
+                    || element.ownerThread?.isAborted) return 'doNotClearSequenceData'
+
                 // If a thread was interrrupted
-                if (threadResponse === 'finishThread' || threadResponse === 'doNotClearSequenceData') {
+                if (threadResponse === 'finishThread' || threadResponse === 'doNotClearSequenceData'
+                    || thread.stopOnFailure && threadResponse === 'fail') {
                     if (threadResponse === 'finishThread' && !thread.preserveProgress) e.sDP(cycleKey, undefined) // Clear counter
                     return threadResponse
                 }
@@ -436,6 +359,7 @@ const elementsRegistry = {
                 // Increment counter
                 currentIteration++
                 e.sDP(cycleKey, currentIteration)
+                if (isInfinite || currentIteration < repeatTimes) await sleep(1)
             }
 
             // End
@@ -444,7 +368,187 @@ const elementsRegistry = {
         },
         isContainer: true
     },
+    if: {
+        /** Selects an ordered branch once, restores its leaf progress, and settles descendants before cleanup. */
+        run: async (element) => {
+            const seq = element.path.sequence
+            const entity = seq.entity
+            const ifPath = element.path.pathArray
+            const branches = element.object.elements
+            const stateKey = `${dPPrefix}if_${ifPath.join('_')}`
+            /** Checks ownership before predicates, child execution and checkpoint mutation. */
+            const isActive = () => NPCManager.isSequenceRunCurrent(entity, seq.runToken)
+                && !element.ownerThread?.isAborted
+            /** Settles descendants, including detached subsequences, without affecting sibling containers. */
+            const stopBranches = async (preserveProgress) => {
+                const threads = seq.activeThreads.filter(thread => {
+                    const path = thread.currentPath ?? thread.path.pathArray
+                    return path.length > ifPath.length
+                        && ifPath.every((value, index) => path[index] === value)
+                })
+                for (const thread of threads) thread.abort(preserveProgress)
+                await Promise.all(threads.map(thread => thread.currentExecution))
+            }
+            if (!isActive()) return 'doNotClearSequenceData'
+            let state = gDP(entity, stateKey)
+            if (state !== undefined && (!state || !Object.prototype.hasOwnProperty.call(state, 'chosenBranch')
+                || (state.chosenBranch !== null && (!Number.isInteger(state.chosenBranch)
+                    || state.chosenBranch < 0 || state.chosenBranch >= branches.length))
+                || !['then', 'complete'].includes(state.phase)
+                || state.phase === 'then' && state.chosenBranch === null
+                || state.phase === 'complete' && !['success', 'fail', 'finishThread'].includes(state.result))) {
+                console.error(`NPCManager: Invalid if checkpoint at path ${ifPath} in sequence ${seq.id}`)
+                return 'doNotClearSequenceData'
+            }
+
+            try {
+                if (state === undefined) {
+                    let chosenBranch = null
+                    for (let index = 0; index < branches.length; index++) {
+                        if (!isActive()) return 'doNotClearSequenceData'
+                        const branch = branches[index]
+                        if (Object.prototype.hasOwnProperty.call(branch, 'else')) {
+                            chosenBranch = index
+                            break
+                        }
+                        const predicate = index === 0 ? branch.if : branch.elseIf
+                        const matches = predicate(entity, element)
+                        if (typeof matches !== 'boolean') {
+                            // Observe rejected Promises without awaiting or accepting asynchronous predicates.
+                            if (matches && typeof matches.then === 'function') Promise.resolve(matches).catch(() => { })
+                            throw new TypeError(`NPCManager: if predicate ${index} at path ${ifPath} must return a synchronous boolean`)
+                        }
+                        if (matches) {
+                            chosenBranch = index
+                            break
+                        }
+                    }
+                    if (!isActive()) return 'doNotClearSequenceData'
+                    state = chosenBranch === null
+                        ? { chosenBranch: null, phase: 'complete', result: 'success' }
+                        : { chosenBranch, phase: 'then' }
+                    sDP(entity, stateKey, state)
+                }
+                if (state.phase === 'then') {
+                    const rootPath = [...ifPath, state.chosenBranch]
+                    const savedPaths = seq.threadTable.getChildPathsFor(rootPath)
+                    const fromStep = savedPaths.length > 0 ? savedPaths[0][rootPath.length] : 0
+                    const thread = new Thread(new Path(seq, rootPath))
+                    element.childThread = thread
+                    const response = await thread.run(fromStep)
+                    if (!isActive() || response === 'doNotClearSequenceData') return 'doNotClearSequenceData'
+                    state.phase = 'complete'
+                    state.result = response
+                    sDP(entity, stateKey, state)
+                }
+                await stopBranches(false)
+                if (!isActive()) return 'doNotClearSequenceData'
+                NPCManager.clearPathProgress(seq, ifPath)
+                return state.result
+            } finally {
+                await stopBranches(!isActive())
+            }
+        },
+        isContainer: true
+    },
+    fork: {
+        /** Races resumable trigger threads, settles losers, then runs the saved winner's body. */
+        run: async (element) => {
+            const seq = element.path.sequence
+            const entity = seq.entity
+            const threadTable = seq.threadTable
+            const forkPath = element.path.pathArray
+            const options = element.object.elements
+            const stateKey = `${dPPrefix}fork_${forkPath.join('_')}`
+            /** Checks ownership before any asynchronous continuation changes saved state. */
+            const isActive = () => NPCManager.isSequenceRunCurrent(entity, seq.runToken)
+                && !element.ownerThread?.isAborted
+            /** Runs a virtual branch from its saved immediate step; nested containers restore themselves. */
+            const runBranch = (index, phase) => {
+                const rootPath = [...forkPath, index, phase === 'trigger' ? 0 : 1]
+                const savedPaths = threadTable.getChildPathsFor(rootPath)
+                const fromStep = savedPaths.length > 0 ? savedPaths[0][rootPath.length] : 0
+                return new Thread(new Path(seq, rootPath)).run(fromStep)
+            }
+            /** Cancels and settles only this fork's descendants, optionally retaining checkpoints. */
+            const stopBranches = async (preserveProgress) => {
+                const threads = seq.activeThreads.filter(thread => {
+                    const path = thread.currentPath ?? thread.path.pathArray
+                    return path.length > forkPath.length
+                        && forkPath.every((value, index) => path[index] === value)
+                })
+                for (const thread of threads) thread.abort(preserveProgress)
+                await Promise.all(threads.map(thread => thread.currentExecution))
+            }
+            /** Clears descendant paths and container checkpoints after a normal fork exit. */
+            const clearProgress = () => {
+                NPCManager.clearPathProgress(seq, forkPath)
+            }
+            if (!isActive()) return 'doNotClearSequenceData'
+            let state = gDP(entity, stateKey)
+            if (!state || !Object.prototype.hasOwnProperty.call(state, 'winner') || (state.winner !== null
+                && (!Number.isInteger(state.winner) || state.winner < 0 || state.winner >= options.length))
+                || !['trigger', 'then', 'complete'].includes(state.phase)
+                || !Array.isArray(state.triggerStates)
+                || state.triggerStates.length !== options.length
+                || state.triggerStates.some(value => !['pending', 'running', 'failed', 'complete'].includes(value))
+                || (state.phase === 'trigger') !== (state.winner === null)) {
+                state = { winner: null, phase: 'trigger', triggerStates: options.map(() => 'pending') }
+                sDP(entity, stateKey, state)
+            }
+
+            try {
+                if (state.phase === 'trigger') {
+                    const pendingTriggers = new Map()
+                    for (let index = 0; index < options.length; index++) {
+                        if (state.triggerStates[index] === 'failed') continue
+                        state.triggerStates[index] = 'running'
+                        sDP(entity, stateKey, state)
+                        const execution = runBranch(index, 'trigger').then(response => {
+                            if (isActive() && state.phase === 'trigger' && response !== 'doNotClearSequenceData') {
+                                state.triggerStates[index] = response === 'success' ? 'complete' : 'failed'
+                                if (response === 'success') {
+                                    state.winner = index
+                                    state.phase = 'then'
+                                }
+                                sDP(entity, stateKey, state)
+                            }
+                            return { index, response }
+                        })
+                        pendingTriggers.set(index, execution)
+                    }
+                    while (pendingTriggers.size > 0 && state.winner === null) {
+                        const outcome = await Promise.race(pendingTriggers.values())
+                        pendingTriggers.delete(outcome.index)
+                        if (!isActive() || outcome.response === 'doNotClearSequenceData') return 'doNotClearSequenceData'
+                    }
+                    await stopBranches(!isActive())
+                    await Promise.all(pendingTriggers.values())
+                    if (!isActive()) return 'doNotClearSequenceData'
+                    if (state.winner === null) {
+                        clearProgress()
+                        return 'fail'
+                    }
+                }
+                if (state.phase === 'then') {
+                    const thenResponse = await runBranch(state.winner, 'then')
+                    if (!isActive() || thenResponse === 'doNotClearSequenceData') return 'doNotClearSequenceData'
+                    state.phase = 'complete'
+                    state.result = thenResponse === 'success' ? 'success' : 'fail'
+                    sDP(entity, stateKey, state)
+                }
+                await stopBranches(false)
+                if (!isActive()) return 'doNotClearSequenceData'
+                clearProgress()
+                return state.result ?? 'success'
+            } finally {
+                await stopBranches(!isActive())
+            }
+        },
+        isContainer: true
+    },
     merge: {
+        /** Restores parallel branches and settles every descendant before clearing merge checkpoints. */
         run: async (element) => {
             const seq = element.path.sequence
             const threadTable = seq.threadTable
@@ -453,21 +557,29 @@ const elementsRegistry = {
             const branches = seqElement.sequence
             const mode = seqElement.mode ?? 'awaitAll'
             const stateKey = `${dPPrefix}merge_${parentPathArray.join('_')}`
+            const stopOnFailure = !!getForkBodyForPath(seq.body, parentPathArray)
 
             // Persist branch status as well as child paths so leaf steps can be resumed after reload.
             const savedBranchStates = gDP(seq.entity, stateKey)
             const restoredChildPaths = threadTable.getChildPathsFor(parentPathArray)
             let branchStates = savedBranchStates
-            if (!Array.isArray(branchStates) || branchStates.length !== branches.length) {
+            if (!Array.isArray(branchStates) || branchStates.length !== branches.length
+                || branchStates.some(value => !['pending', 'running', 'complete', 'failed'].includes(value))) {
                 branchStates = branches.map((_, i) => restoredChildPaths.some(path => path[parentPathArray.length] === i) ? 'running' : 'pending')
                 sDP(seq.entity, stateKey, branchStates)
             }
+            /** Checks that this merge still owns its paths after any await. */
+            const isActive = () => NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)
+                && !element.ownerThread?.isAborted
+            /** Checks whether a branch has a durable terminal outcome. */
+            const isComplete = state => state === 'complete' || state === 'failed'
             const hasCompletedBranch = mode === 'race'
-                ? branchStates.some(state => state === 'complete')
-                : mode === 'awaitOnlyAt0Position' && branchStates[0] === 'complete'
+                ? branchStates.some(isComplete)
+                : mode === 'awaitOnlyAt0Position' && isComplete(branchStates[0])
             const activeBranchIndexes = hasCompletedBranch
                 ? []
-                : branches.map((_, i) => i).filter(i => branchStates[i] !== 'complete')
+                : branches.map((_, i) => i).filter(i => branchStates[i] !== 'complete'
+                    && !(stopOnFailure && branchStates[i] === 'failed'))
             let mergeIsActive = true
 
             // Fire each unfinished branch once. ThreadTable saves the current leaf step too.
@@ -477,13 +589,14 @@ const elementsRegistry = {
                 sDP(seq.entity, stateKey, branchStates)
                 const thread = new Thread(new Path(seq, parentPathArray))
                 const execution = thread.run(i, true).then(response => {
+                    if (response === 'doNotClearSequenceData' && isActive()) NPCManager.suspendSequenceRun(seq.entity)
                     if (mergeIsActive && response !== 'doNotClearSequenceData'
-                        && NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)) {
-                        branchStates[i] = 'complete'
+                        && isActive()) {
+                        branchStates[i] = stopOnFailure && response !== 'success' ? 'failed' : 'complete'
                         sDP(seq.entity, stateKey, branchStates)
                     }
                     if (response !== 'doNotClearSequenceData' && mergeIsActive
-                        && NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)) {
+                        && isActive()) {
                         threadTable.removePath([...parentPathArray, i], true)
                     }
                     return response
@@ -514,114 +627,118 @@ const elementsRegistry = {
             }
 
             try {
-                await awaitBranches()
-            } catch (error) {
-                mergeIsActive = false
-                for (const { thread } of branchThreads) thread.abort()
-                throw error
+                const response = await awaitBranches()
+                if (!isActive() || response === 'doNotClearSequenceData'
+                    || Array.isArray(response) && response.includes('doNotClearSequenceData')) {
+                    return 'doNotClearSequenceData'
+                }
             } finally {
                 mergeIsActive = false
-                const isRunCurrent = NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken)
-                const isRunActive = NPCManager.isEntityProcessing(seq.entity)
-                if (isRunActive) {
-                    const winnerIndex = mode === 'race'
-                        ? branchStates.findIndex(state => state === 'complete')
-                        : 0
-                    for (const branch of branchThreads) {
-                        const shouldAbort = mode === 'race' && branch.i !== winnerIndex
-                            || mode === 'awaitOnlyAt0Position' && branch.i !== 0
-                        if (shouldAbort) branch.thread.abort()
-                    }
-                    for (const thread of [...seq.activeThreads]) {
-                        const path = thread.currentPath ?? thread.path.pathArray
-                        const branchIndex = path[parentPathArray.length]
-                        const belongsToMerge = parentPathArray.every((value, index) => path[index] === value)
-                        const shouldKeepBranch = mode === 'awaitOnlyAt0Position' && branchIndex === 0
-                        if (belongsToMerge && path.length > parentPathArray.length && !shouldKeepBranch) thread.abort()
-                    }
-                    for (const childPath of threadTable.getChildPathsFor(parentPathArray)) {
-                        const branchIndex = childPath[parentPathArray.length]
-                        const preserveBranchPath = mode === 'awaitOnlyAt0Position' && branchIndex !== 0
-                        if (!preserveBranchPath) threadTable.removePath(childPath, true)
-                    }
-                    if (isRunActive && (branchStates.every(state => state === 'complete')
-                        || mode === 'race' && branchStates.some(state => state === 'complete'))) {
-                        sDP(seq.entity, stateKey, undefined)
-                    }
-                    else if (isRunActive) sDP(seq.entity, stateKey, branchStates)
+                const threads = seq.activeThreads.filter(thread => {
+                    const path = thread.currentPath ?? thread.path.pathArray
+                    return path.length > parentPathArray.length
+                        && parentPathArray.every((value, index) => path[index] === value)
+                })
+                const preserveProgress = !isActive()
+                for (const thread of threads) thread.abort(preserveProgress)
+                await Promise.all(threads.map(thread => thread.currentExecution))
+                await Promise.all(branchThreads.map(branch => branch.execution))
+                if (isActive()) {
+                    NPCManager.clearPathProgress(seq, parentPathArray)
                 }
             }
 
-            return NPCManager.isSequenceRunCurrent(seq.entity, seq.runToken) ? 'success' : 'doNotClearSequenceData'
+            if (!isActive()) return 'doNotClearSequenceData'
+            const relevantStates = mode === 'awaitOnlyAt0Position' ? branchStates.slice(0, 1) : branchStates
+            if (stopOnFailure && relevantStates.some(state => state === 'failed')) return 'fail'
+            return 'success'
         },
         isContainer: true
     },
     goto: {
+        /** Navigates to bait and always settles and cleans its interval on cancellation or API errors. */
         run: async (element) => {
             const e = element.path.sequence.entity
-
-            e.triggerEvent('arx:add_bait_sensor')
+            const seq = element.path.sequence
+            const baitBlockId = seq.baitBlockId
+            if (!baitBlockId) return 'fail'
+            e.removeTag('bait_reached')
             const resolvedLocation = NPCManager.addOffset(e, element.object.location)
-
-            /**
-             * Resolves with 'reached' when the entity got to the bait block (or was teleported there on timeout),
-             * or 'invalid' when the entity stopped existing while we were waiting
-             * @type {Promise<'reached' | 'invalid'>}
-             */
+            let isCancelled = false
             const result = await new Promise(resolve => {
-                const b = e.dimension.getBlock(resolvedLocation)
-                if (!b) {
-                    console.warn(`Cannot create a block object while processing a sequence (id: ${NPCManager.getSequenceId(e)}, path ${element.path.toString()}). The entity was teleported to desired location instead of classic navigation`)
-                    e.teleport(resolvedLocation)
-                    resolve('reached')
-                    return
+                let block
+                let intervalId
+                let settled = false
+                let ticksElapsed = 0
+                /** Removes only bait still owned by this navigation and resolves exactly once. */
+                const finish = response => {
+                    if (settled) return
+                    settled = true
+                    if (intervalId !== undefined) system.clearRun(intervalId)
+                    try {
+                        if (block?.typeId === baitBlockId) block.setType('minecraft:air')
+                    } catch { /* Cleanup is best-effort in unloaded chunks. */ }
+                    resolve(response)
                 }
-                b.setType(element.path.sequence.baitBlockId)
-
-                let secondsElapsed = 0
-                let isCancelled = false
-                element.cancelPromise?.then(() => { isCancelled = true })
-                const intervalId = system.runInterval(() => {
-                    if (isCancelled || !NPCManager.isEntityProcessing(e) || !e.isValid) {
-                        system.clearRun(intervalId)
-                        // The entity is gone (or its chunk is unloading), so the bait block must not be left in the world
-                        try { b.setType('minecraft:air') } catch { /* Chunk may be unloaded, bait block cleanup is best-effort */ }
-                        NPCManager.log(`§cGoto element§f: Entity became invalid while waiting for bait to be reached`)
-                        resolve('invalid')
+                /** Releases navigation synchronously before a replacement run can place new bait. */
+                const cancel = () => {
+                    isCancelled = true
+                    finish('invalid')
+                }
+                element.onCancel = cancel
+                element.cancelPromise?.then(cancel)
+                try {
+                    block = e.dimension.getBlock(resolvedLocation)
+                    if (!block) {
+                        e.teleport(resolvedLocation)
+                        finish('reached')
                         return
                     }
-                    if (secondsElapsed > defaultTimeout) {
-                        system.clearRun(intervalId)
-                        try { b.setType('minecraft:air') } catch { /* Chunk may be unloaded, bait block cleanup is best-effort */ }
-                        e.teleport(resolvedLocation) // Teleport entity to the desired location
-                        NPCManager.log(`§aGoto element§f: Timeout, entity was teleported`)
-                        resolve('reached')
-                        return
-                    }
-                    if (e.getTags().includes('bait_reached')) {
-                        e.removeTag('bait_reached')
-                        b.setType('air')
-                        system.clearRun(intervalId)
-                        resolve('reached')
-                        return
-                    }
-                    secondsElapsed += 0.05 * baitListeningTickSpeed
-                }, baitListeningTickSpeed)
+                    block.setType(baitBlockId)
+                    e.triggerEvent('arx:add_bait_sensor')
+                    intervalId = system.runInterval(() => {
+                        try {
+                            if (isCancelled || !NPCManager.isSequenceRunCurrent(e, seq.runToken)) {
+                                finish('invalid')
+                                return
+                            }
+                            if (!e.dimension.isChunkLoaded(e.location)) {
+                                NPCManager.Freeze.freeze(e)
+                                finish('invalid')
+                                return
+                            }
+                            ticksElapsed += baitListeningTickSpeed
+                            if (e.getTags().includes('bait_reached')) {
+                                e.removeTag('bait_reached')
+                                finish('reached')
+                            } else if (ticksElapsed >= defaultTimeout * 20) {
+                                e.teleport(resolvedLocation)
+                                finish('reached')
+                            }
+                        } catch (error) {
+                            console.error(`NPCManager navigation failed: ${error}`)
+                            finish('fail')
+                        }
+                    }, baitListeningTickSpeed)
+                } catch (error) {
+                    console.error(`NPCManager navigation failed: ${error}`)
+                    finish('fail')
+                }
             })
-
-            // If the entity stopped existing, the sequence cannot continue - kill the thread
-            if (result === 'invalid' && (isCancelled || !NPCManager.isEntityProcessing(e))) return 'doNotClearSequenceData'
-            return result === 'invalid' ? 'finishThread' : 'success'
+            if (!NPCManager.isSequenceRunCurrent(e, seq.runToken)) return 'doNotClearSequenceData'
+            if (isCancelled) return 'finishThread'
+            return result === 'reached' ? 'success' : 'fail'
         }
     },
     wait: {
+        /** Waits a finite nonnegative duration; invalid durations cannot succeed as fork triggers. */
         run: async (element) => {
             const ticks = Math.round(element.object.ticks ?? element.object.seconds * 20)
-            if (!ticks || typeof ticks !== 'number' || ticks < 0) {
+            if (!Number.isFinite(ticks) || ticks < 0) {
                 console.error(`NPCSequence: Wait element ${element.path.toString()} on seq ${element.path.sequence.id}: invalid (ticks | seconds) value provided`)
-            } else {
-                await sleep(ticks)
+                return 'fail'
             }
+            if (ticks > 0) await sleep(ticks)
             return 'success'
         }
     },
@@ -727,13 +844,14 @@ const elementsRegistry = {
             // sequence does not clear the shared (per-entity) thread table mid-run
             await NPCManager.runSequence(e, seqElement.sequenceId, { allowOverride: true, startPath })
             // Finish this thread: the override replaces this sequence, so there is nothing more to do here
-            return 'finishThread'
+            return NPCManager.isSequenceRunCurrent(e, element.path.sequence.runToken) ? 'fail' : 'finishThread'
         }
     },
     lightPost: {
         async run() { } // Do nothing
     },
-    jumpToLightPost: { // Bad realization!!!
+    jumpToLightPost: {
+        /** Moves the owning thread to a sibling marker without recursively launching duplicate threads. */
         async run(element) {
             const seqElement = element.object
             const pathArrayToJumpTo = element.path.sequence.lightPostMap.get(seqElement.name)
@@ -743,9 +861,12 @@ const elementsRegistry = {
                 return 'fail'
             }
             const pathToJumpTo = new Path(element.path.sequence, pathArrayToJumpTo)
-
-            await new Thread(pathToJumpTo.getParentPath()).run(pathToJumpTo.getHeader())
-            return 'finishThread'
+            if (!arePathArraysEqual(element.path.getParentPath().pathArray, pathToJumpTo.getParentPath().pathArray)) {
+                console.warn(`NPCManager: jumpToLightPost cannot cross container boundaries; use transit with a lightPost instead`)
+                return 'fail'
+            }
+            element.jumpToPath = pathToJumpTo
+            return 'success'
         }
     }
 }
@@ -774,11 +895,9 @@ class Path {
 
     /** @returns {Boolean} */
     #isValid() {
-        let result = true
-        if (!Array.isArray(this.pathArray)) result = false
-        if (!this.#exists()) result = false
-
-        return result
+        return Array.isArray(this.pathArray)
+            && this.pathArray.every(index => Number.isInteger(index) && index >= 0)
+            && this.#exists()
     }
 
     /**
@@ -866,7 +985,7 @@ class Path {
     }
 }
 
-/** @typedef {'finishThread' | 'success' | 'fail' } SequenceElementResponce */
+/** @typedef {'finishThread' | 'success' | 'fail' | 'doNotClearSequenceData'} SequenceElementResponce */
 
 /**
  * Single element of a sequence
@@ -907,7 +1026,7 @@ class Element {
 
     #isSubsequence() {
         if (!this.object) return false
-        const subsequenceTypes = ['subsequence', 'cycle', 'merge']
+        const subsequenceTypes = ['subsequence', 'cycle', 'merge', 'fork', 'if']
         return subsequenceTypes.includes(this.object.type)
     }
 
@@ -925,8 +1044,6 @@ class Element {
                 sequence: this.path.sequence.body
             }
         }
-
-        // Walk sequence
         else {
             for (const { path, element } of walkSequence(this.path.sequence.body)) {
                 if (arePathArraysEqual(path, this.path.pathArray)) {
@@ -951,7 +1068,8 @@ class Element {
      * @returns {boolean}
      */
     #isObjectValid(sequenceObject) {
-        return (typeof sequenceObject === 'object' && sequenceObject.type in elementsRegistry)
+        return (sequenceObject !== null && typeof sequenceObject === 'object'
+            && Object.prototype.hasOwnProperty.call(elementsRegistry, sequenceObject.type))
     }
 
     /**
@@ -959,6 +1077,7 @@ class Element {
      * @returns {SequenceElementResponce}
      */
     async execute() {
+        if (!this.isValid || !this.object) return 'fail'
         /** @type {SequenceElementResponce} */
         NPCManager.log(`§eElement§f: EXECUTING ${this.object.type} on path ${this.path.toString()}`)
         let response = 'fail'
@@ -973,17 +1092,10 @@ class Element {
     }
 }
 
-/** @typedef {Record<PathArray, ThreadResponceData>} ThreadResponce */
-/**
- * @typedef {Object} ThreadResponceData
- * @property {'success' | 'fail'} status
- * @property {Boolean} [clearSequenceData=true]
- */
+/** @typedef {SequenceElementResponce} ThreadResponce */
 
 /**
- * A thread. 
- * Has only one step.
- * Creates from path
+ * A sequential body runner created from a container path; merge branches are bounded to one step.
  */
 class Thread {
 
@@ -992,10 +1104,11 @@ class Thread {
      */
     constructor(path) {
         this.isValid = true
+        this.path = path
 
         // Check
         {
-            if (!path.isValid) {
+            if (!path?.isValid) {
                 console.warn('Trying to create a thread instance with an invalid Path')
                 this.isValid = false
                 return
@@ -1006,20 +1119,33 @@ class Thread {
         this.isAborted = false
         this.path = path
         this.currentPath = undefined
+        this.stopOnFailure = !!getForkBodyForPath(path.sequence.body, path.pathArray)
         this.cancelPromise = new Promise(resolve => { this.cancel = resolve })
 
         NPCManager.log(`A thread created for path ${path.toString()}, seq ${path.sequence.id}`)
     }
 
     /**
-     * Forcefully stops the thread. 
-     * It will finish its current step, but won't execute the next ones.
+     * Cancels this runner and its active descendants, releasing chat/navigation waits.
+     * Preserving progress leaves saved paths intact for unload/reload restoration.
      */
     abort(preserveProgress = false) {
-        if (this.isAborted) return
+        if (!this.isValid || this.isAborted) return
         this.isAborted = true
         this.preserveProgress = preserveProgress
+        this.currentElement?.onCancel?.()
         this.cancel()
+
+        // Descendants may be waiting in containers or detached subsequences.
+        if (this.currentPath) {
+            for (const thread of [...this.path.sequence.activeThreads]) {
+                const path = thread.currentPath ?? thread.path.pathArray
+                if (thread !== this && path.length > this.currentPath.length
+                    && this.currentPath.every((value, index) => path[index] === value)) {
+                    thread.abort(preserveProgress)
+                }
+            }
+        }
 
         if (this.currentPath) {
             if (!preserveProgress) {
@@ -1041,9 +1167,17 @@ class Thread {
      * @returns {Promise<ThreadResponce>}
      */
     run(fromStep = 0, stopAfterCurrentStep = false) {
+        if (this.currentExecution) return this.currentExecution
         // Keep a reference to the current execution, so it can be awaited later
         // (e.g. by runSequence before clearing the sequence data)
-        this.currentExecution = this.#run(fromStep, stopAfterCurrentStep)
+        this.currentExecution = this.#run(fromStep, stopAfterCurrentStep).then(response => {
+            if (response === 'doNotClearSequenceData'
+                && NPCManager.isSequenceRunCurrent(this.path?.sequence?.entity, this.path?.sequence?.runToken)) {
+                this.path.sequence.preserveProgress = true
+                NPCManager.suspendSequenceRun(this.path.sequence.entity)
+            }
+            return response
+        })
         return this.currentExecution
     }
 
@@ -1054,14 +1188,14 @@ class Thread {
      * @returns {Promise<ThreadResponce>}
      */
     async #run(fromStep = 0, stopAfterCurrentStep = false) {
-        NPCManager.log(`A thread RUNNED for sequence ${this.path.sequence.id}, path ${this.path.toString()}, from step ${fromStep}`)
-        const e = this.path.sequence.entity
-
         // Thread is not valid
         if (!this.isValid) {
             console.warn(`Cannot RUN an invalid thread`)
-            return
+            return 'fail'
         }
+        if (this.isAborted) return this.preserveProgress ? 'doNotClearSequenceData' : 'finishThread'
+        NPCManager.log(`A thread RUNNED for sequence ${this.path.sequence.id}, path ${this.path.toString()}, from step ${fromStep}`)
+        const e = this.path.sequence.entity
 
         // Check, if an entity is valid
         if (!e || !e.isValid) {
@@ -1070,6 +1204,7 @@ class Thread {
             NPCManager.unregisterChatListener(e)
             return 'doNotClearSequenceData'
         }
+        if (!NPCManager.isSequenceRunCurrent(e, this.path.sequence.runToken)) return 'doNotClearSequenceData'
         // Check, if an entity is in an unloaded chunk
         if (!e.dimension.isChunkLoaded(e.location)) {
             NPCManager.Freeze.freeze(e)
@@ -1082,6 +1217,11 @@ class Thread {
         }
 
         this.path.sequence.activeThreads.push(this)
+
+        if (this.path.getElement().object?.sequence?.length === 0) {
+            this.path.sequence.activeThreads = this.path.sequence.activeThreads.filter(thread => thread !== this)
+            return 'success'
+        }
 
         /** @type {Path} */
         let pathToElement = new Path(this.path.sequence, [...this.path.pathArray, fromStep])
@@ -1101,12 +1241,18 @@ class Thread {
                 // Stop execution if the thread was aborted externally (e.g., by merge)
                 if (this.isAborted) {
                     NPCManager.log(`Thread ${this.path.pathArray} execution stopped due to abort`)
-                    break
+                    return this.preserveProgress ? 'doNotClearSequenceData' : 'finishThread'
+                }
+                if (!NPCManager.isSequenceRunCurrent(e, this.path.sequence.runToken)) return 'doNotClearSequenceData'
+                if (!e.dimension.isChunkLoaded(e.location)) {
+                    NPCManager.Freeze.freeze(e)
+                    return 'doNotClearSequenceData'
                 }
 
                 // Get element
                 element = new Element(pathToElement)
                 element.cancelPromise = this.cancelPromise
+                element.ownerThread = this
                 this.currentElement = element
 
                 // Run element
@@ -1116,7 +1262,8 @@ class Thread {
                     this.cancelPromise.then(() => ({ cancelled: true }))
                 ])
                 if (result.cancelled) {
-                    if (!this.preserveProgress && this.currentPath) {
+                    if (!this.preserveProgress && this.currentPath
+                        && NPCManager.isSequenceRunCurrent(e, this.path.sequence.runToken)) {
                         for (const childPath of this.path.sequence.threadTable.getChildPathsFor(this.currentPath)) {
                             this.path.sequence.threadTable.removePath(childPath, true)
                         }
@@ -1125,12 +1272,21 @@ class Thread {
                     return this.preserveProgress ? 'doNotClearSequenceData' : 'finishThread'
                 }
                 response = result.value
-                if (this.isAborted) return 'finishThread'
+                if (this.isAborted) return this.preserveProgress ? 'doNotClearSequenceData' : 'finishThread'
                 if (!NPCManager.isSequenceRunCurrent(e, this.path.sequence.runToken)) {
+                    return 'doNotClearSequenceData'
+                }
+                if (!e.dimension.isChunkLoaded(e.location)) {
+                    NPCManager.Freeze.freeze(e)
                     return 'doNotClearSequenceData'
                 }
 
                 // Process responce
+                if (response === 'doNotClearSequenceData') return response
+                if (response === 'fail' && this.stopOnFailure) {
+                    this.path.sequence.threadTable.removePath(pathToElement.pathArray, true)
+                    return 'fail'
+                }
                 if (response === 'fail') console.warn(`An sequence ${this.path.sequence.id} element on path ${pathToElement.pathArray} has reported a failure`)
                 else if (response === 'finishThread') {
                     NPCManager.log(`Thread ${this.path.toString()} of sequence ${this.path.sequence.id} FINISHED by flag "finishThread"`)
@@ -1141,6 +1297,14 @@ class Thread {
                     return 'finishThread'
                 }
 
+                if (element.jumpToPath) {
+                    const target = element.jumpToPath
+                    this.path.sequence.threadTable.replacePathWith(pathToElement.pathArray, target.pathArray)
+                    pathToElement = target
+                    this.currentPath = target.pathArray
+                    await Promise.race([sleep(1), this.cancelPromise])
+                    continue
+                }
                 if (pathToElement.isLast()) { // Last element
                     NPCManager.log(`Thread ${this.path.toString()} of sequence ${this.path.sequence.id} FINISHED by last element`)
                     this.path.sequence.threadTable.removePath(pathToElement.pathArray)
@@ -1161,6 +1325,7 @@ class Thread {
         }
         catch (err) {
             console.error(`An error occured while processing the main cycle of a thread: ${err}${err.stack}`)
+            return 'fail'
         }
         finally {
             this.path.sequence.activeThreads = this.path.sequence.activeThreads.filter(thread => thread !== this)
@@ -1206,8 +1371,14 @@ class NPCSequence {
     async start() {
         const e = this.entity
         const threadTable = NPCManager.ThreadTable.get(e)
+        if (this.body.length === 0) return 'success'
 
         // Get only root threads
+        if (!Array.isArray(threadTable.hub) || threadTable.hub.some(path =>
+            !Array.isArray(path) || path.length === 0 || !new Path(this, path).isValid)) {
+            console.error(`NPCManager: Invalid saved paths for sequence ${this.id}; checkpoints were preserved`)
+            return 'doNotClearSequenceData'
+        }
         const independentPathArrays = threadTable.getIndependentPathArrays()
 
         // == Threads launch ===
@@ -1340,6 +1511,7 @@ export class NPCManager {
         /** @type { ChatListener[] } */
         const listeners = this.chatListeners.get(listenerEntity.id)
         if (!listeners) return false // Entity doesn't have chat listeners
+        let matched = false
 
         for (let i = listeners.length - 1; i >= 0; i--) {
             const listener = listeners[i]
@@ -1403,10 +1575,10 @@ export class NPCManager {
             // Check type
             let allowByType = false
             {
-                if ((listener.options.messageType?.length ?? 0) > 0) { // Analyze only messageType
+                if (Array.isArray(listener.options.messageType)) { // Explicit allowlist, including an empty one.
                     if (listener.options.messageType.includes(message.type)) allowByType = true
                 } else { // Analyze only messageTypeExclude
-                    if (!listener.options.messageTypeExclude.includes(message.type)) allowByType = true
+                    if (!(listener.options.messageTypeExclude ?? ['global']).includes(message.type)) allowByType = true
                 }
             }
 
@@ -1415,8 +1587,10 @@ export class NPCManager {
                     heardText: inputText,
                     sourceName: message.sourceName,
                 })
+                matched = true
             }
         }
+        return matched
     }
 
 
@@ -1472,6 +1646,19 @@ export class NPCManager {
         this.runSessions.delete(e.id)
     }
 
+    /** Clears finished container descendants without touching its parent or unrelated sibling state. */
+    static clearPathProgress(sequence, pathPrefix) {
+        if (!this.isSequenceRunCurrent(sequence.entity, sequence.runToken)) return
+        for (const path of sequence.threadTable.getChildPathsFor(pathPrefix)) sequence.threadTable.removePath(path, true)
+        const suffix = pathPrefix.join('_')
+        for (const key of sequence.entity.getDynamicPropertyIds()) {
+            for (const kind of ['fork_', 'merge_', 'cycleCounter_', 'if_']) {
+                const prefix = `${dPPrefix}${kind}${suffix}`
+                if (key === prefix || key.startsWith(prefix + '_')) sDP(sequence.entity, key, undefined)
+            }
+        }
+    }
+
     // Any direct interactions with DPs are PROHIBITED! Use only functions below.
     /** 
      * Sets sequence Id to an entity
@@ -1505,8 +1692,11 @@ export class NPCManager {
             // Clear cycle data
             const cycleCounterPrefix = dPPrefix + 'cycleCounter'
             const mergeStatePrefix = dPPrefix + 'merge_'
+            const forkStatePrefix = dPPrefix + 'fork_'
+            const ifStatePrefix = dPPrefix + 'if_'
             e.getDynamicPropertyIds().forEach(element => {
-                if (element.startsWith(cycleCounterPrefix) || element.startsWith(mergeStatePrefix)) e.sDP(element, undefined)
+                if (element.startsWith(cycleCounterPrefix) || element.startsWith(mergeStatePrefix)
+                    || element.startsWith(forkStatePrefix) || element.startsWith(ifStatePrefix)) e.sDP(element, undefined)
             });
         }
         this.removeEntity(e)
@@ -1527,7 +1717,7 @@ export class NPCManager {
      */
     static getSequence(e) {
         const id = this.getSequenceId(e)
-        if (id) {
+        if (id && Object.prototype.hasOwnProperty.call(sequences, id)) {
             return new NPCSequence(sequences[id], e)
         }
         else return undefined
@@ -1549,7 +1739,7 @@ export class NPCManager {
      */
     static async runSequence(e, seqId, options = { mode: 'auto', allowOverride: false }) {
         // Basic check
-        if (!e || !(e instanceof Entity)) {
+        if (!e || !(e instanceof Entity) || !e.isValid) {
             console.error(`runSequence: Invalid entity provided`)
             return
         }
@@ -1558,11 +1748,23 @@ export class NPCManager {
             return
         }
         // Do the provided sequence exists?
-        if (!(seqId in sequences)) {
+        if (!Object.prototype.hasOwnProperty.call(sequences, seqId)) {
             console.error(`runSequence: Trying to run a non-existent sequence ${seqId}`)
             return
         }
         if (!options || typeof options !== 'object') options = { mode: 'auto', allowOverride: false }
+        const definition = sequences[seqId]
+        if (!definition?.head || !validateSequenceBody(definition.body, 'body', seqId)) return
+        const canBeAppliedOn = definition.head.canBeAppliedOn
+        if (canBeAppliedOn && !canBeAppliedOn.includes(e.typeId)) {
+            console.warn(`Trying to apply sequence ${seqId} to an inappropriate entity ${e.typeId}. Allowed: ${canBeAppliedOn.join(', ')}`)
+            return
+        }
+        if (options.startPath !== undefined && (!Array.isArray(options.startPath)
+            || options.startPath.length === 0 || !new Path({ body: definition.body, id: seqId }, options.startPath).isValid)) {
+            console.error(`runSequence: Invalid start path for sequence ${seqId}`)
+            return
+        }
         // Override check
         const currentSeqId = this.getSequenceId(e)
         if (currentSeqId) {
@@ -1578,13 +1780,7 @@ export class NPCManager {
             } else this.clearSequence(e)
         }
 
-        // Entity filter check (before assigning the id, so a failed check leaves no data behind)
-        // Note: getSequence(e) can't be used here — it reads the id from the entity's DPs, which is not assigned yet
-        const canBeAppliedOn = sequences[seqId].head?.canBeAppliedOn
-        if (canBeAppliedOn && !canBeAppliedOn.includes(e.typeId)) {
-            console.warn(`Trying to apply sequence ${seqId} to an inappropriate entity ${e.typeId}. Allowed: ${canBeAppliedOn.join(', ')}`)
-            return
-        }
+        if (options.mode === 'clear') this.clearSequence(e)
         // Run
         this.assingSequenceId(e, seqId)
         // Get sequence instance
@@ -1605,6 +1801,7 @@ export class NPCManager {
                 responce = await seq.start()
             } catch (error) {
                 console.error(`NPCManager - ${error.stack}${error}`)
+                responce = 'doNotClearSequenceData'
             } finally {
                 const session = this.runSessions.get(e.id)
                 if (responce !== 'doNotClearSequenceData' && session?.token === runToken && session?.active) {
@@ -1614,11 +1811,19 @@ export class NPCManager {
                     // Note: we await currentExecution; calling thread.run() again would start a
                     // SECOND execution on top of the suspended one.
                     while (seq.activeThreads.length > 0) {
-                        await Promise.all(seq.activeThreads.map(thread => thread.currentExecution))
+                        const results = await Promise.all(seq.activeThreads.map(thread => thread.currentExecution))
+                        if (results.includes('doNotClearSequenceData')) {
+                            responce = 'doNotClearSequenceData'
+                            break
+                        }
                     }
-                    if (this.isSequenceRunCurrent(e, runToken)) this.clearSequence(e)
+                    if (responce !== 'doNotClearSequenceData' && !seq.preserveProgress
+                        && this.isSequenceRunCurrent(e, runToken)) this.clearSequence(e)
                 }
                 else if (session?.token === runToken && !session.active) this.runSessions.delete(e.id)
+                if (responce === 'doNotClearSequenceData' && this.runSessions.get(e.id)?.token === runToken) {
+                    this.suspendSequenceRun(e)
+                }
             }
         }
         else console.error(`Cannot start sequence: Unexpected error occured`)
@@ -1635,8 +1840,7 @@ export class NPCManager {
             return
         }
         NPCManager.log(`§vrestoreSequence§f: Restored sequence ${currentSeqId} for entity ${e.typeId}`)
-        // We don't have to await this
-        this.runSequence(e, currentSeqId, { mode: 'auto' })
+        return this.runSequence(e, currentSeqId, { mode: 'auto' })
     }
     /**
      * Set an offset to an entity that will be included to any positional code
@@ -1737,7 +1941,9 @@ export class NPCManager {
             /** @type {Entity} */
             this.e = e
             /** @type {ThreadTable} */
-            this.hub = this.#load() || NPCManager.ThreadTable.getNewThreadTable()
+            const savedTable = this.#load()
+            this.hub = savedTable ?? NPCManager.ThreadTable.getNewThreadTable()
+            if (savedTable === undefined || savedTable === null) this.#save()
         }
 
         /**
@@ -1921,10 +2127,66 @@ function validateSequenceBody(body, pathDescription, sequenceId) {
             console.warn(`[SequenceCheckWarning]: Invalid element at ${elementPath} in sequence ${sequenceId}`)
             return false
         }
-        if (!(element.type in elementsRegistry)) {
+        if (!Object.prototype.hasOwnProperty.call(elementsRegistry, element.type)) {
             console.warn(`[SequenceCheckWarning]: Element type '${element.type}' at ${elementPath} in sequence ${sequenceId} is not registered in elementsRegistry`)
             return false
         }
+        if (['subsequence', 'merge', 'cycle'].includes(element.type) && !Array.isArray(element.sequence)) {
+            console.warn(`[SequenceCheckWarning]: Missing sequence array at ${elementPath} in ${sequenceId}`)
+            return false
+        }
+        if (element.type === 'cycle' && element.repeatTimes !== undefined && element.repeatTimes !== null
+            && (!Number.isInteger(element.repeatTimes) || element.repeatTimes < 0)) {
+            console.warn(`[SequenceCheckWarning]: Invalid cycle repeatTimes at ${elementPath} in ${sequenceId}`)
+            return false
+        }
+        if (element.type === 'if') {
+            if (!Array.isArray(element.elements) || element.elements.length === 0) {
+                console.warn(`[SequenceCheckWarning]: If at ${elementPath} in sequence ${sequenceId} must contain an if branch`)
+                return false
+            }
+            for (let branchIndex = 0; branchIndex < element.elements.length; branchIndex++) {
+                const branch = element.elements[branchIndex]
+                const branchPath = `${elementPath}.elements[${branchIndex}]`
+                if (!branch || typeof branch !== 'object' || Array.isArray(branch)) {
+                    console.warn(`[SequenceCheckWarning]: Invalid if branch at ${branchPath} in sequence ${sequenceId}`)
+                    return false
+                }
+                const branchKeys = Object.keys(branch)
+                const isElse = Object.prototype.hasOwnProperty.call(branch, 'else')
+                const predicateKey = branchIndex === 0 ? 'if' : 'elseIf'
+                const isValid = isElse
+                    ? branchIndex > 0 && branchIndex === element.elements.length - 1
+                    && branchKeys.length === 1 && Array.isArray(branch.else)
+                    : branchKeys.length === 2 && Object.prototype.hasOwnProperty.call(branch, predicateKey)
+                    && typeof branch[predicateKey] === 'function'
+                    && Object.prototype.hasOwnProperty.call(branch, 'then') && Array.isArray(branch.then)
+                if (!isValid) {
+                    console.warn(`[SequenceCheckWarning]: Expected first { if, then }, ordered { elseIf, then }, or final { else } at ${branchPath} in sequence ${sequenceId}`)
+                    return false
+                }
+                if (!validateSequenceBody(isElse ? branch.else : branch.then,
+                    `${branchPath}.${isElse ? 'else' : 'then'}`, sequenceId)) return false
+            }
+        }
+        if (element.type === 'fork') {
+            if (!Array.isArray(element.elements) || element.elements.length === 0) {
+                console.warn(`[SequenceCheckWarning]: Fork at ${elementPath} in sequence ${sequenceId} must contain at least one option`)
+                return false
+            }
+            for (let optionIndex = 0; optionIndex < element.elements.length; optionIndex++) {
+                const option = element.elements[optionIndex]
+                if (!option || !Array.isArray(option.trigger) || !Array.isArray(option.then)) {
+                    console.warn(`[SequenceCheckWarning]: Fork option ${optionIndex} at ${elementPath} in sequence ${sequenceId} must have trigger and then arrays`)
+                    return false
+                }
+                if (!validateSequenceBody(option.trigger, `${elementPath}.elements[${optionIndex}].trigger`, sequenceId)
+                    || !validateSequenceBody(option.then, `${elementPath}.elements[${optionIndex}].then`, sequenceId)) {
+                    return false
+                }
+            }
+        }
+
         // Recurse into nested sequence elements (subsequence, cycle, merge)
         if (element.sequence !== undefined) {
             if (!validateSequenceBody(element.sequence, elementPath + '.sequence', sequenceId)) return false
@@ -1945,6 +2207,11 @@ function checkSequences() {
 
     const sequencesEntries = Object.entries(sequences);
     for (const [key, seq] of sequencesEntries) {
+        if (!seq || typeof seq !== 'object' || !seq.head || typeof seq.head !== 'object') {
+            warn(`Invalid sequence or head in ${key}`)
+            delete sequences[key]
+            continue
+        }
         // Basic checks
         if (!('head' in seq)) {
             warn(`No head in ${key} sequence`)
@@ -1957,21 +2224,21 @@ function checkSequences() {
             continue
         }
 
-        // Add ID
-        seq.head.id = key
-
-        // Head details
-        if (!seq.head.baitBlockId && seq.body.filter(step => step.type === 'goto').length > 0) {
-            warn(`Goto exist in ${key}, but there is no baitBlockId given`)
-        }
-
-        // Body details
         if (!Array.isArray(seq.body)) {
             warn(`Body is not an array in ${key}`)
             delete sequences[key]
             continue
         }
 
+        // Add ID
+        seq.head.id = key
+
+        // Head details
+        if (!seq.head.baitBlockId && seq.body.some(element => element?.type === 'goto')) {
+            warn(`Goto exist in ${key}, but there is no baitBlockId given`)
+        }
+
+        // Body details
         // Recursively validate all elements of the body (including nested ones)
         if (!validateSequenceBody(seq.body, 'body', key)) {
             delete sequences[key]
@@ -2003,6 +2270,36 @@ function createLightPostMap(sequenceObject) {
 checkSequences()
 
 /**
+ * Resolves an encoded fork branch path to its virtual body array.
+ * Fork layout is [...forkPath, optionIndex, phaseIndex, ...bodyPath],
+ * where phaseIndex 0 is trigger and 1 is then.
+ * @param {SequenceArrayElement[]} body
+ * @param {PathArray} targetPath
+ * @param {PathArray} [currentPath=[]]
+ * @returns {{rootPath: PathArray, body: SequenceArrayElement[]}|undefined}
+ */
+function getForkBodyForPath(body, targetPath, currentPath = []) {
+    for (const { element, path: elementPath } of walkSequence(body, currentPath)) {
+
+        if (element.type === 'fork') {
+            for (let optionIndex = 0; optionIndex < element.elements.length; optionIndex++) {
+                for (const [phaseIndex, phase] of ['trigger', 'then'].entries()) {
+                    const branchRootPath = [...elementPath, optionIndex, phaseIndex]
+                    const pathIsWithinBranch = branchRootPath.length <= targetPath.length
+                        && branchRootPath.every((value, pathIndex) => value === targetPath[pathIndex])
+                    if (pathIsWithinBranch) {
+                        return {
+                            rootPath: branchRootPath,
+                            body: element.elements[optionIndex][phase]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * Walk the sequence
  * @param {SequenceArrayElement[]} body - the sequence body
  * @param {PathArray} currentPath - for recursive calls. Never define this argument.
@@ -2014,6 +2311,27 @@ function* walkSequence(body, currentPath = []) {
         const path = [...currentPath, i]
 
         yield { path, element }
+
+        if (element.type === 'if') {
+            // Branch bodies share the same numeric layout, including the final else body.
+            const branches = element.elements.map(branch => ({
+                type: 'subsequence',
+                sequence: Object.prototype.hasOwnProperty.call(branch, 'else') ? branch.else : branch.then
+            }))
+            yield* walkSequence(branches, path)
+        }
+
+        if (element.type === 'fork') {
+            // Virtual option and phase containers retain numeric paths used by ThreadTable.
+            const options = element.elements.map(option => ({
+                type: 'subsequence',
+                sequence: [
+                    { type: 'subsequence', sequence: option.trigger },
+                    { type: 'subsequence', sequence: option.then }
+                ]
+            }))
+            yield* walkSequence(options, path)
+        }
 
         if (element.sequence && Array.isArray(element.sequence)) {
             yield* walkSequence(element.sequence, path)
