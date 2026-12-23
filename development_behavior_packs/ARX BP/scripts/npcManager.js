@@ -6,7 +6,7 @@ import { gDP, sDP } from "./arxLib/dp"
 
 /*====================================
 Dynamic NPC Manager (DNPCM)
-Manages Dynamic NPCs behaviour. 
+Manages Dynamic NPCs behaviour.
 One of the most complex arx systems.
 ====================================*/
 
@@ -23,20 +23,20 @@ const dPPrefix = 'NPCManager:'
  */
 
 /** An element of a sequence body
- * @typedef {SequenceArrayElementGoTo | 
- * SequenceArrayElementWait | 
- * SequenceArrayElementPlayAnimation | 
- * SequenceArrayElementMerge | 
- * SequenceArrayElementCycle | 
- * SequenceArrayElementLightPost | 
- * SequenceArrayElementJumpToLightPost | 
- * SequenceArrayElementTransit | 
+ * @typedef {SequenceArrayElementGoTo |
+ * SequenceArrayElementWait |
+ * SequenceArrayElementPlayAnimation |
+ * SequenceArrayElementMerge |
+ * SequenceArrayElementCycle |
+ * SequenceArrayElementLightPost |
+ * SequenceArrayElementJumpToLightPost |
+ * SequenceArrayElementTransit |
  * SequenceArrayElementStop |
- * SequenceArrayElementFork | 
+ * SequenceArrayElementFork |
  * SequenceArrayElementIf |
  * SequenceArrayElementChatChoice |
- * SequenceArrayElementSay | 
- * SequenceArrayElementExpectChatMessage | 
+ * SequenceArrayElementSay |
+ * SequenceArrayElementExpectChatMessage |
  * SequenceArrayElementSetLocalName |
  * SequenceArrayElementExecute |
  * SequenceArrayElementSubsequence} SequenceArrayElement
@@ -79,7 +79,7 @@ const dPPrefix = 'NPCManager:'
  * @property {SequenceArrayElement[]} sequence - branch elements, all launched simultaneously
  */
 
-/** 
+/**
  * Cycle
  * Make inner steps to run in cycle. Intended to use with merge (a NPC goes in circles and waits when you'll give her food)
  * Yields one tick between iterations so instantaneous bodies cannot starve the script scheduler.
@@ -167,7 +167,7 @@ const dPPrefix = 'NPCManager:'
 /** @typedef { 'equal' | 'includes' | 'notEqual' | 'notIncludes' | 'any'} ExpectChatMessageMode*/ // Any means that text does not matter at all
 /** @typedef {'any' | 'clear' | 'messed'} ExpectChatMessageMess*/
 /** @typedef {'local' | 'global' | 'shout' | 'whisper' | 'action'} MessageType*/
-/** @typedef {'yes' | 'no' | 'maybe' | 'repeat'} ChatPreset */
+/** @typedef {keyof NPCManager.CHAT_PRESETS} ChatPreset */
 
 /**
  * ChatChoice
@@ -175,7 +175,7 @@ const dPPrefix = 'NPCManager:'
  * An optional final { else: [...] } is a fallback, not a competing listener.
  * Without else, unmatched messages are ignored and the element keeps listening.
  * The selected body is awaited; messages received during a body are not queued or accepted by this element.
- * A selected then starts after delaySeconds (default one second); else has no additional delay.
+ * A selected body starts after delayTicks (default 20 ticks); timer bodies have no additional delay.
  * Messages during this thinking delay are ignored. Remaining loaded-world delay ticks survive reload/rejoin.
  * Selection and body progress survive reload/rejoin, including an unfinished fallback before retry.
  * Filters use the text actually heard by the NPC, not the speaker's unmodified original text.
@@ -188,7 +188,7 @@ const dPPrefix = 'NPCManager:'
  * Matching then/else resets the timer; thinking/body execution pauses it. Timer bodies are awaited without thinking delay.
  * @typedef {Object} SequenceArrayElementChatChoice
  * @property {"chatChoice"} type
- * @property {number} [delaySeconds=1] - Finite nonnegative delay before each selected then, in game seconds; zero disables it.
+ * @property {number} [delayTicks=20] - Safe nonnegative integer ticks before each selected then/else body; zero disables it.
  * @property {ChatChoiceTimer} [timer] - Optional persisted inactivity timer.
  * @property {(ChatChoiceBranch | ChatChoiceElseBranch)[]} elements - At least one when/then; else may appear only last.
  */
@@ -299,11 +299,11 @@ const dPPrefix = 'NPCManager:'
  * @property {SequenceArrayElement[]} body
  */
 
-/** 
+/**
  * [] - this path points at the whole sequence body. It is the one and only root path.
  * [3] - this path points at third element at zero depth (starting from 0, not 1).
- * [2, 4, 1] - this path points at 2nd element of the main sequence, 4th in it, then 1st in it. 
- * @typedef {Number[]} PathArray 
+ * [2, 4, 1] - this path points at 2nd element of the main sequence, 4th in it, then 1st in it.
+ * @typedef {Number[]} PathArray
  */
 /** @typedef {PathArray[]} ThreadTable */
 
@@ -323,6 +323,7 @@ const sequences = {
             { type: 'say', key: 'Do you want to hug me?', sayRawKey: true },
             {
                 type: 'chatChoice',
+                delayTicks: 20,
                 timer: {
                     delay: TicksPerSecond * 15,
                     repeat: true,
@@ -332,31 +333,24 @@ const sequences = {
                 },
                 elements: [
                     {
-                        when: {
-                            isMessed: 'messed'
-                        },
+                        when: { chatPreset: 'yes' },
                         then: [
-                            { type: 'say', key: 'Don\'t hear ya', sayRawKey: true, messageType: 'shout' },
-                        ],
-                        retry: true
-                    },
-                    {
-                        when: {
-                            chatPreset: 'yes'
-                        },
-                        then: [
-                            { type: 'say', key: 'Then let\'s goo!', sayRawKey: true },
-                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 1) } }
+                            { type: 'say', key: 'Then let\'s go!', sayRawKey: true },
+                            { type: 'execute', run: e => { sDP(e, 'hug', 1) } }
                         ]
                     },
                     {
-                        when: {
-                            chatPreset: 'no'
-                        },
+                        when: { chatPreset: 'no' },
                         then: [
                             { type: 'say', key: 'Hmph~!', sayRawKey: true },
-                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
+                            { type: 'execute', run: e => { sDP(e, 'hug', 0) } }
                         ]
+                    },
+
+                    {
+                        when: { isMessed: 'messed' },
+                        then: [{ type: 'say', key: 'Don\'t hear ya', sayRawKey: true, messageType: 'shout' }],
+                        retry: true
                     },
                     {
                         when: {
@@ -364,8 +358,8 @@ const sequences = {
                         },
                         then: [
                             { type: 'say', key: 'I say, do you want me to hug you or no?', sayRawKey: true },
-                            { type: 'execute', run: (e, elem) => { sDP(e, 'hug', 0) } }
-                        ]
+                        ],
+                        retry: true
                     },
                     {
                         else: [
@@ -375,14 +369,22 @@ const sequences = {
                     }
                 ]
             },
-            {
-                type: 'cycle',
-                sequence: [
-                    { type: 'wait', seconds: 15 },
-                    { type: 'say', key: 'Do you want to hug me or no?', sayRawKey: true },
-                ]
-            }
 
+            { type: 'wait', ticks: 20 },
+
+            {
+                type: 'if',
+                elements: [
+                    {
+                        if: e => !!gDP(e, 'hug'),
+                        then: [{ type: "say", key: 'This was kinda cute', sayRawKey: true }]
+                    },
+                    {
+                        else: [{ type: "say", key: 'You\'re weird', sayRawKey: true }]
+                    }
+                ]
+            },
+            { type: 'say', key: 'That\'s all', sayRawKey: true },
         ]
     },
 
@@ -633,11 +635,9 @@ const elementsRegistry = {
             const branches = options.elements
             const timer = options.timer
             const timerIndex = branches.length
-            const delaySeconds = options.delaySeconds === undefined ? 1 : options.delaySeconds
-            const delayTicks = Math.round(delaySeconds * 20)
-            if (typeof delaySeconds !== 'number' || !Number.isFinite(delaySeconds) || delaySeconds < 0
-                || !Number.isSafeInteger(delayTicks)) {
-                console.error(`NPCManager: Invalid chatChoice delaySeconds at path ${choicePath} in sequence ${seq.id}`)
+            const delayTicks = Number.isSafeInteger(options.delayTicks) ? options.delayTicks : 20
+            if (!Number.isSafeInteger(delayTicks) || delayTicks < 0) {
+                console.error(`NPCManager: Invalid chatChoice delayTicks at path ${choicePath} in sequence ${seq.id}`)
                 return 'fail'
             }
             const stateKey = `${dPPrefix}chatChoice_${choicePath.join('_')}`
@@ -725,7 +725,7 @@ const elementsRegistry = {
                                     })
                                     if (index < 0) return false
                                     if (timer) timerProgress.remainingTimerTicks = timer.delay
-                                    state = !Object.prototype.hasOwnProperty.call(branches[index], 'else') && delayTicks > 0
+                                    state = delayTicks > 0
                                         ? { phase: 'delay', chosenBranch: index, remainingDelayTicks: delayTicks }
                                         : { phase: 'body', chosenBranch: index }
                                     saveState()
@@ -1240,7 +1240,7 @@ const elementsRegistry = {
 }
 
 /**
- * A path in a sequence. 
+ * A path in a sequence.
  */
 class Path {
     #cachedElement
@@ -1281,15 +1281,15 @@ class Path {
         return false
     }
 
-    /** 
+    /**
      * Is the element first on its level?
-     * @returns {Boolean} 
+     * @returns {Boolean}
      */
     isFirst() {
         return this.getHeader() === 0
     }
 
-    /** 
+    /**
      * Is the element last on its level?
      * @returns {Boolean}
      */
@@ -1360,7 +1360,7 @@ class Path {
  */
 class Element {
     /**
-     * @param {Path} path 
+     * @param {Path} path
      */
     constructor(path) {
         // Check
@@ -1383,7 +1383,7 @@ class Element {
     }
 
     /**
-     * Returns new Element that is inside this one. 
+     * Returns new Element that is inside this one.
      * If this one is not a container, return null
      * @returns {Element | null}
      */
@@ -1432,7 +1432,7 @@ class Element {
 
     /**
      * Is Element's object valid?
-     * @param {SequenceArrayElement} sequenceObject 
+     * @param {SequenceArrayElement} sequenceObject
      * @returns {boolean}
      */
     #isObjectValid(sequenceObject) {
@@ -1775,22 +1775,123 @@ export class NPCManager {
 
     // Presets are input vocabularies, not localized player-facing output.
     static CHAT_PRESETS = Object.freeze({
-        yes: Object.freeze(['yes', 'yeah', 'yep', 'yup', 'sure', 'of course', 'absolutely', 'yes please',
-            'да', 'ага', 'угу', 'конечно', 'да конечно', 'согласен', 'согласна', 'хорошо', 'ладно']),
-        no: Object.freeze(['no', 'nope', 'nah', 'no thanks', 'no thank you', 'not at all',
-            'нет', 'неа', 'не-а', 'нет спасибо', 'ни за что', 'не согласен', 'не согласна']),
-        maybe: Object.freeze(['maybe', 'perhaps', 'possibly', 'not sure', 'i do not know', "i don't know",
-            'возможно', 'может быть', 'наверное', 'пожалуй', 'не знаю', 'не уверен', 'не уверена']),
+        yes: Object.freeze(['yes', 'yeah', 'yep', 'yup', 'ya', 'ye', 'yeh', 'yh', 'yah', 'yas', 'sure', 'of course', 'ofc', 'definitely', 'totally',
+            'why not', 'uh huh', 'uh-huh', 'mm hmm', 'mm-hmm', 'aye', 'aye aye', 'yea', 'for sure', 'no doubt', 'facts', 'true', 'word', 'you bet', 'bet', 'on god', 'fosho', 'fo sho',
+            'ok', 'okay', 'okey', 'oki', 'k', 'kk', 'kay', 'okie dokie', 'aight', 'mhm', 'mhmm', 'y', 'sure thing', 'all right',
+            'alright', 'right on', 'go ahead', 'go for it', 'do it', "let's go", 'lets go', 'fine', 'fine by me', 'please', 'pls', 'yes please',
+            'i do', 'i want to', 'yes i do', 'i agree', 'i am in', 'count me in', 'agreed', 'exactly', 'that works', 'sounds good', 'works for me',
+            'roger', 'roger that', 'copy that', 'deal', 'you got it', 'say no more', 'say less', 'cool', 'sweet', 'indeed', 'amen',
+
+            'да', 'да да', 'да-да', 'да-да-да', 'ага', 'угу', 'ага ага', 'ага-ага', 'угу угу', 'угу-угу',
+            'агада', 'ну да ага', 'угу ага', 'конечно', 'да конечно', 'ага конечно', 'можно',
+            'ну да', 'да ну', 'дада', 'ок', 'оке', 'окей', 'ок ок', 'ок-ок', 'окей окей', 'ну ок',
+            'хорошо', 'ну хорошо', 'ладно', 'ну ладно', 'ладно ладно', 'ладно-ладно', 'лан', 'го', 'гоу', 'ну го',
+            'хочу', 'да, хочу', 'не откажусь', 'найс', 'разумеется', 'само собой', 'естественно',
+            'ясное дело', 'понятное дело', 'точно', 'точняк', 'именно', 'именно так', 'верно',
+            'идёт', 'по рукам', 'договорились', 'замётано', 'заметано', 'как скажешь',
+            'пусть так', 'да будет так', 'быть по сему', 'так точно', 'есть', 'слушаюсь', 'будет сделано',
+            'согласен', 'согласна', 'согласны', 'я согласен', 'я согласна', 'я за', 'только за', 'не против',
+            'с радостью', 'с удовольствием', 'почему бы и нет', 'почему нет', 'пожалуйста',
+            'давай', 'ну давай', 'давай давай', 'давай-давай',
+            'без базара', 'базара нет', 'базару нет', 'сто пудов', 'сто пудов да', 'сто процентов',
+            'по любому', 'без вопросов', 'железно', 'отвечаю', 'зуб даю']),
+
+        no: Object.freeze(['no', 'nope', 'nah', 'no thanks', 'no thank you', 'n', 'no way', 'never',
+            'not really', "i don't want to", 'i dont want to', 'no i dont', 'nope thanks', 'nah thanks',
+            'no pls', 'no please',
+
+            'нет', 'неа', 'не-а', 'нет спасибо', 'ни за что', 'не хочу', 'не надо',
+            'не стоит', 'да нет', 'нет да', 'не', 'нее', 'неть', 'неет', 'нет нет', 'не сейчас', 'потом', 'без шансов', 'нету', 'не не', 'не-не', 'нетушки', 'нет и нет', 'неа не', 'нее не', 'нет не хочу', 'нетушки пока', 'не сегодня', 'отстань', 'отстаньте', 'уйди', 'уйдите', 'отойди', 'не мешай', 'не лезь',
+            'nah', 'naw', 'nuh uh', 'nah fam', 'no way jose', 'no can do', 'not happening', 'never ever', 'hell no', 'no mate', 'i said no', 'still no', 'i dont think so', 'no thanks i dont want', 'правда не хочу', 'да нет отстань']),
+
+        maybe: Object.freeze(['maybe', 'perhaps', 'possibly', 'not sure', "i don't know", 'i dont know',
+            'idk', 'dunno', 'no idea', 'i have no idea', 'who knows', 'i guess', 'i suppose',
+            'not really sure', 'unsure', 'i am not sure',
+
+            'возможно', 'может быть', 'наверное', 'пожалуй',
+            'не знаю', 'не уверен', 'не уверена', 'мб', 'хз', 'фиг знает', 'без понятия',
+            'не знаю даже', 'даже не знаю', 'не скажу', 'может', 'может и да', 'может и нет',
+            '50 на 50', 'пятьдесят на пятьдесят', 'как получится', 'посмотрим', 'не понятно', 'непонятно', 'вряд ли', 'не факт', 'не решил', 'не решила', 'подумаю', 'надо подумать', 'как знать', 'как карта ляжет', 'там видно будет', 'зависит', 'может быть потом', 'как пойдёт', 'не решил ещё', 'не решила ещё',
+            'its possible', 'cant say', 'hard to say', 'maybe later', 'prolly', 'probably', 'could be', 'might', 'might be', 'not sure yet', 'dunno maybe', 'eh maybe', 'ask me later']),
+
         repeat: Object.freeze(['repeat', 'repeat please', 'please repeat', 'repeat that', 'please repeat that',
-            'say that again', 'say it again', 'could you repeat that', 'can you repeat that',
-            'can you say that again', 'could you say that again', 'what did you say', 'what was that',
-            "i didn't hear you", 'i did not hear you', "i didn't catch that", 'i did not catch that',
-            'повтори', 'повтори пожалуйста', 'повторите', 'повторите пожалуйста',
-            'можешь повторить', 'можете повторить', 'повтори еще раз', 'еще раз',
-            'скажи еще раз', 'что ты сказал', 'что ты сказала', 'что вы сказали',
-            'не расслышал', 'не расслышала', 'я не расслышал', 'я не расслышала',
-            'не услышал', 'не услышала', 'я не услышал', 'я не услышала'])
+            'say that again', 'say it again', 'again', 'once more', 'what', 'what did you say', 'what was that',
+            'what did you just say', 'could you repeat that', 'can you repeat that', 'can you say that again',
+            'could you say that again', "i didn't hear", "i didn't hear you", 'i did not hear',
+            "i didn't catch that", 'i did not catch that', 'come again', 'pardon', 'pardon me', 'huh', 'eh',
+
+            'повтори', 'повтори пожалуйста', 'повторите', 'повторите пожалуйста', 'что', 'чё', 'шо',
+            'чего', 'ась', 'не понял', 'не поняла', 'повтор', 'повтори еще раз', 'еще раз', 'ещо',
+            'ещо раз', 'скажи еще раз', 'что ты сказал', 'что ты сказала', 'что вы сказали', 'что что',
+            'что-что', 'не расслышал', 'не расслышала', 'я не расслышал', 'я не расслышала',
+            'не услышал', 'не услышала', 'я не услышал', 'я не услышала', 'громче', 'повтори громче',
+            'не слышу', 'я не слышу', 'не разобрал', 'не разобрала', 'чего-чего', 'кто-кто', 'чё ты сказал', 'что там сказал', 'опять не услышал', 'повтори-ка', 'повторите-ка', 'повтори ка', 'повторите ка',
+            'again please', 'one more time', 'one more time please', 'say it once more', 'what was that again', 'i missed that', 'speak up', 'louder please', 'say it louder', 'ещё', 'ещё раз', 'ещё разок', 'ещё раз пожалуйста', 'повтори ещё разок', 'повторите ещё раз', 'можно ещё раз', 'ну повтори', 'повтори ещё', 'и ещё раз', 'говори громче', 'погромче']),
+
+        insult: Object.freeze(['fuck you', 'fuck off', 'go fuck yourself', 'piss off', 'damn you',
+            'shut up', 'shut the fuck up', 'shut your mouth', 'shut it', 'zip it', 'can it',
+            'dummy', 'idiot', 'moron', 'imbecile', 'fool', 'stupid', 'dumb', 'dumbest', 'dumbass', 'dumb ass',
+            'jackass', 'retard', 'retarded', 'dork', 'loser', 'scum', 'trash', 'garbage', 'punk', 'creep',
+            'weirdo', 'freak', 'psycho', 'twat', 'wanker', 'arsehole', 'asshole', 'bitch', 'son of a bitch',
+            'bitch ass', 'cunt', 'go to hell',
+            'never talk to me again', 'i hate you', 'hate you', 'you suck', 'suck', 'you stink',
+            'what a loser', 'no one likes you', 'die', 'go die', 'your mom', 'yo mama', 'braindead',
+            'smooth brain', 'пошёл нахуй', 'пошел нахуй', 'иди нахуй',
+
+            'отъебись', 'отъебитесь', 'заебал', 'заебала', 'заебали', 'мудак', 'мудила', 'мудень',
+            'долбоёб', 'долбоеб', 'уёбок', 'уебок', 'чмо', 'чмошник', 'лох', 'лохушка', 'придурок',
+            'придурочная', 'идиот', 'идиотка', 'дурак', 'дура', 'дебил', 'дебилка', 'тупой', 'тупая',
+            'тупица', 'кретин', 'имбецил', 'дегенерат', 'дно', 'днище', 'позор', 'позорище', 'урод',
+            'уродина', 'бесишь', 'бесишь меня', 'задолбал', 'задолбала', 'достал', 'достала',
+            'вали', 'вали отсюда', 'катись', 'катись отсюда', 'заткнись', 'завали', 'рот закрой',
+            'не твоё дело', 'не твое дело', 'мне плевать', 'мне похуй', 'сволочь', 'гад', 'гадина', 'скотина', 'козёл', 'олух', 'балбес', 'оболдуй', 'дятел', 'баклан', 'негодяй', 'негодяйка', 'пентюх', 'фофан', 'ротозей', 'заморыш', 'хлюпик', 'пугало', 'чучело', 'тупорылый', 'быдло',
+            'clown', 'bozo', 'goof', 'putz', 'schmuck', 'prick', 'halfwit', 'numbnuts', 'knob', 'tosser', 'git', 'dillweed', 'dumb cluck']),
+
+        hi: Object.freeze(['hi', 'hello', 'hey', 'heya', 'yo', 'sup', 'whats up', 'wassup', 'what is up', 'morning',
+            'afternoon', 'evening', 'howdy', 'hiya', 'greetings', 'hi there', 'hello there', 'yoohoo',
+
+            'привет', 'прив', 'здаров', 'здорово', 'здрасте', 'здравствуйте', 'хай', 'хей', 'даров', 'приветик', 'салют',
+            'здарова', 'ку', 'чао', 'бонжур', 'доброе утро', 'добрый день', 'добрый вечер', 'как дела',
+            'здоровеньки', 'привет-привет', 'приветики', 'приветствую', 'салютик', 'эгей', 'yo yo', 'hey there', 'hi ya', 'hi hi', 'hello hello', 'hello again']),
+
+        bye: Object.freeze(['bye', 'goodbye', 'bye bye', 'see ya', 'see you', 'see you later', 'later', 'cya',
+            'peace', 'gotta go', 'im out', 'i am out', 'leaving', 'gonna go', 'take care', 'night', 'goodnight',
+            'sleep well', 'gn', 'ttyl', 'talk to you later',
+
+            'пока', 'покеда', 'до свидания', 'до свиданья',
+            'увидимся', 'свидимся', 'пока пока', 'бывай', 'чао какао', 'аривидерчи', 'до встречи', 'до скорого',
+            'спокойной ночи', 'приятных снов', 'я спать', 'пойду я', 'выхожу', 'ливаю', 'лив', 'сваливаю',
+            'ухожу', 'пока-пока', 'прощай', 'прощайте', 'мне пора', 'пора мне', 'ну я пошел', 'ну я пошла', 'я ухожу', 'до новых встреч', 'всё пока', 'всё я ушел', 'всё я ушла', 'увидимся позже',
+            'bye for now', 'see you around', 'catch you later', 'until next time', 'im leaving', 'gotta bounce', 'bounce', 'take off', 'scram', 'skedaddle', 'bye now', 'ok bye', 'k bye', 'adios', 'peace out', 'laters', 'ttfn', 'ciao']),
+
+        whoAreYou: Object.freeze(['who are you', 'who r u', 'who is you', 'what are you', 'what r u', 'who dis',
+            'who this', 'who the hell are you', 'who tf are you', 'identify yourself', 'tell me who you are',
+            'who am i talking to', 'who am i speaking to', 'what is your name', 'whats your name', 'whats ur name',
+            'your name', 'introduce yourself', 'do i know you', 'who might you be', 'and you are', 'and who are you',
+
+            'кто ты', 'кто вы', 'кто ты такой', 'кто вы такой', 'кто такая', 'кто вы такая', 'что ты такое',
+            'кто это', 'кто тут', 'представься', 'представьтесь', 'как тебя зовут', 'как вас зовут', 'ты кто',
+            'вы кто', 'ты кто вообще', 'вы кто такие', 'назовись', 'как звать', 'звать тебя как', 'имя',
+            'твое имя', 'ваше имя', 'мы знакомы', 'я тебя знаю', 'кто будешь', 'хто ты', 'и кто ты', 'а кто ты', 'кто же ты', 'ты вообще кто', 'а ты кто', 'ну и кто ты', 'как тебя звать', 'как вас звать', 'кто ты есть', 'кто бы ты ни был',
+            'who are you again', 'remind me who you are', 'whos that', 'whos there', 'who tf is this', 'who is this person', 'who are you really', 'who might that be']),
+
+        thanks: Object.freeze(['thanks', 'thank you', 'thx', 'ty', 'thank you very much', 'thanks a lot',
+            'many thanks', 'appreciate it', 'i appreciate it', 'much appreciated', 'cheers', 'ta', 'thank',
+            'thankies', 'tysm', 'thanks so much', 'thank you so much', 'youre the best', 'you are the best',
+            'good job', 'well done',
+
+            'спасибо', 'пасибо', 'пасиб', 'спс', 'благодарю', 'большое спасибо',
+            'спасибо большое', 'спасибки', 'мерси', 'сяб', 'спасибо огромное', 'благодарствую', 'очень приятно',
+            'спасибо тебе', 'спасибо вам', 'выручил', 'выручила', 'спас меня', 'ты лучший', 'ты лучшая',
+            'красава', 'красавчик', 'молодец', 'респект', 'уважение', 'ценю', 'спасибочки', 'спасибон', 'от души', 'ну спасибо', 'вот спасибо', 'благодарочка', 'ещё раз спасибо', 'спасибо тебе большое',
+            'thanks a bunch', 'thx a lot', 'cheers mate', 'thanks mate', 'appreciate ya', 'youre a star', 'youre a legend', 'legend', 'thanks friend', 'thanks bud', 'tyvm', 'thank you kindly']),
     })
+
+    /**
+     * Preset names come from the CHAT_PRESETS keys, the only place phrases are listed.
+     * @returns {string[]}
+     */
+    static getChatPresetNames() { return Object.freeze(Object.keys(this.CHAT_PRESETS)) }
 
     /**
      * Validates a preset reference without accepting inherited registry names or conflicting text.
@@ -1799,7 +1900,7 @@ export class NPCManager {
      */
     static isValidChatPresetMatcher(matcher) {
         return typeof matcher.chatPreset === 'string'
-            && Object.prototype.hasOwnProperty.call(this.CHAT_PRESETS, matcher.chatPreset)
+            && this.getChatPresetNames().includes(matcher.chatPreset)
             && matcher.text === undefined
             && (matcher.mode === undefined || ['equal', 'includes', 'notEqual', 'notIncludes', 'any'].includes(matcher.mode))
     }
@@ -1863,9 +1964,9 @@ export class NPCManager {
 
     /**
      * Add a listener to chatListeners
-     * @param {Entity} e 
+     * @param {Entity} e
      * @param {ChatListenerOptions} options
-     * @param {Function} resolve 
+     * @param {Function} resolve
      */
     static registerChatListener(e, options, resolve, pathArray) {
         // console.warn(`Chat listener has beed added for ${e.typeId}`)
@@ -1884,7 +1985,7 @@ export class NPCManager {
     }
     /**
      * Remove chat listener
-     * @param {Entity} e 
+     * @param {Entity} e
      * @param {Function} [resolve] - Unique resolve "button" for a current listener. Removes all listeners if not specified
      */
     static unregisterChatListener(e, resolve) {
@@ -2050,7 +2151,7 @@ export class NPCManager {
     static activeEntities = []
     /**
      * Add an entity to processing list
-     * @param {Entity} e 
+     * @param {Entity} e
      */
     static addEntity(e) {
         if (this.isEntityProcessing(e)) {
@@ -2061,7 +2162,7 @@ export class NPCManager {
     }
     /**
      * Remove Entites from processing list
-     * @param {Entity} e 
+     * @param {Entity} e
      * @returns {Boolean} Was the entity in the list before?
      */
     static removeEntity(e) {
@@ -2074,7 +2175,7 @@ export class NPCManager {
     }
     /**
      * Is the entity listed in activeEntities?
-     * @param {Entity} e 
+     * @param {Entity} e
      */
     static isEntityProcessing(e) { return e ? this.activeEntities.includes(e.id) : false }
 
@@ -2112,15 +2213,15 @@ export class NPCManager {
     }
 
     // Any direct interactions with DPs are PROHIBITED! Use only functions below.
-    /** 
+    /**
      * Sets sequence Id to an entity
-     * @param {Entity} e 
-     * @param {Number} step  
+     * @param {Entity} e
+     * @param {Number} step
      */
     static assingSequenceId(e, id) { return e.sDP(dPPrefix + 'sequenceId', id) }
-    /** 
+    /**
      * Clears entity's sequence and all sequence-related data
-     * @param {Entity} e 
+     * @param {Entity} e
      * @returns {boolean} - Did an entity have any sequence?
      */
     static clearSequence(e) {
@@ -2159,14 +2260,14 @@ export class NPCManager {
     }
     /** @param {Entity} e */
     static getSequenceId(e) { return e.gDP(dPPrefix + 'sequenceId') }
-    /** 
+    /**
      * Does the entity has a DNPCM sequence on it?
-     * @param {Entity} e 
+     * @param {Entity} e
      */
     static hasSequence(e) { return NPCManager.getSequenceId(e) !== undefined }
     /**
      * Get a sequence instance that is registered on an entity right now
-     * @param {Entity} e 
+     * @param {Entity} e
      * @returns {NPCSequence | undefined}
      */
     static getSequence(e) {
@@ -2186,10 +2287,10 @@ export class NPCManager {
     /**
      * MAIN INPUT for all the Arx NPC system
      * Runs ALL the sequence
-     * @param {Entity} e 
+     * @param {Entity} e
      * @param {String} seqId - id of a sequence, e.g. eve_test
      * @param {RunSequenceOptions} [options]
-     * @returns 
+     * @returns
      */
     static async runSequence(e, seqId, options = { mode: 'auto', allowOverride: false }) {
         // Basic check
@@ -2285,7 +2386,7 @@ export class NPCManager {
     }
     /**
      * Restore sequence processing (e.g. after reloading a world)
-     * @param {Entity} e 
+     * @param {Entity} e
      */
     static async restoreSequence(e) {
         const currentSeqId = this.getSequenceId(e)
@@ -2299,16 +2400,16 @@ export class NPCManager {
     /**
      * Set an offset to an entity that will be included to any positional code
      * It can be used to coordinate entity's movement in location with known coordinates (location coords will be the offset then)
-     * @param {Entity} e 
-     * @param {import("@minecraft/server").Vector3} offset 
+     * @param {Entity} e
+     * @param {import("@minecraft/server").Vector3} offset
      */
     static setNavigationOffset(e, offset) {
         e.sDP(dPPrefix + 'offset', offset)
     }
     /**
      * Add entity's offset to a vector
-     * @param {Entity} e 
-     * @param {import("@minecraft/server").Vector3} vector3 
+     * @param {Entity} e
+     * @param {import("@minecraft/server").Vector3} vector3
      * @returns {import("@minecraft/server").Vector3}
      */
     static addOffset(e, vector3) {
@@ -2317,14 +2418,14 @@ export class NPCManager {
     }
 
     /**
-     * Freezing an entity means removing it from active entities cuz it's not fully loaded. 
+     * Freezing an entity means removing it from active entities cuz it's not fully loaded.
      * As an example, an entity can be loaded and valid, but entity's chunk is not loaded;
      * Then freezing will be applied
      */
     static Freeze = class {
         /**
          * Freeze an entity. It means that it stays in the world but is not completely loaded
-         * @param {Entity} e 
+         * @param {Entity} e
          */
         static freeze(e) {
             if (this.getFreezeStatus(e)) return // Already freezed
@@ -2365,14 +2466,14 @@ export class NPCManager {
 
         /**
          * Get a threadTable for an entity
-         * @param {Entity} e 
+         * @param {Entity} e
          * @returns {InstanceType<NPCManager.ThreadTable>}
          */
         static get(e) {
             return this.#map.get(e) || this.#map.set(e, new NPCManager.ThreadTable(e)).get(e)
         }
 
-        /** 
+        /**
          * Load a threadTable from entity's DP
          * @returns {ThreadTable}
          */
@@ -2380,7 +2481,7 @@ export class NPCManager {
             return this.e.gDP(dPPrefix + 'threadTable')
         }
 
-        /** 
+        /**
          * Save a threadTable to entity's DP
          * Executes automatically in threadTable's function after changing threadTable
          * @param {ThreadTable} threadTable
@@ -2402,7 +2503,7 @@ export class NPCManager {
 
         /**
          * Get an index of the provided path in entity's Threadtable. If path is not in hub, return undefined
-         * @param {PathArray} pathArrayToCheck 
+         * @param {PathArray} pathArrayToCheck
          * @returns {number | undefined}
          */
         #getIndexOfPath(pathArrayToCheck) {
@@ -2414,8 +2515,8 @@ export class NPCManager {
 
         /**
          * Replaces a step in a hub with a new one
-         * @param {PathArray} pathArrayToReplace 
-         * @param {PathArray} pathArrayToReplaceWith 
+         * @param {PathArray} pathArrayToReplace
+         * @param {PathArray} pathArrayToReplaceWith
          * @returns {Boolean}
          */
         replacePathWith(pathArrayToReplace, pathArrayToReplaceWith) {
@@ -2448,7 +2549,7 @@ export class NPCManager {
 
         /**
          * Get saved child paths to the provided path
-         * @param {PathArray} pathArray 
+         * @param {PathArray} pathArray
          * @returns {PathArray[]}
          */
         getChildPathsFor(pathArray) {
@@ -2521,7 +2622,7 @@ export class NPCManager {
 
     /**
      * Send a message to log
-     * @param {string} msg 
+     * @param {string} msg
      */
     static log(msg) {
         const NPCManagerLogPrefix = `[§wNPCManager§f]: `
@@ -2602,10 +2703,8 @@ function validateSequenceBody(body, pathDescription, sequenceId) {
         if (element.type === 'chatChoice') {
             const messageTypes = ['local', 'global', 'shout', 'whisper', 'action']
             if (!Array.isArray(element.elements) || element.elements.length === 0
-                || element.delaySeconds !== undefined && (typeof element.delaySeconds !== 'number'
-                    || !Number.isFinite(element.delaySeconds) || element.delaySeconds < 0
-                    || !Number.isSafeInteger(Math.round(element.delaySeconds * 20)))
-                || ['retryOnElse', 'retry', 'isMessed', 'is_messed', 'messageType', 'messageTypeExclude', 'ignoreCase', 'trim']
+                || element.delayTicks !== undefined && (!Number.isSafeInteger(element.delayTicks) || element.delayTicks < 0)
+                || ['retryOnElse', 'retry', 'isMessed', 'is_messed', 'messageType', 'messageTypeExclude', 'ignoreCase', 'trim', 'delaySeconds']
                     .some(key => Object.prototype.hasOwnProperty.call(element, key))) {
                 console.warn(`[SequenceCheckWarning]: Invalid chatChoice options at ${elementPath} in sequence ${sequenceId}`)
                 return false
@@ -2776,7 +2875,7 @@ function checkSequences() {
 }
 /** @typedef {Map<String, PathArray>} LightPostMap */
 /**
- * @param {SequenceObject} sequenceObject 
+ * @param {SequenceObject} sequenceObject
  * @returns {LightPostMap}
  */
 function createLightPostMap(sequenceObject) {
@@ -2870,8 +2969,8 @@ function* walkSequence(body, currentPath = []) {
 
 /**
  * Are the pathArrays equal?
- * @param {PathArray} pathArray1 
- * @param {PathArray} pathArray2 
+ * @param {PathArray} pathArray1
+ * @param {PathArray} pathArray2
  * @returns {boolean}
  */
 function arePathArraysEqual(pathArray1, pathArray2) {
