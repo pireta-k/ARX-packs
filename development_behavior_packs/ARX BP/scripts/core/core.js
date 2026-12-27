@@ -26,7 +26,6 @@ import { Cache } from "../arxLib/cache"
 import { space } from "../arxLib/3d"
 import { Chat, msgFromGuide } from "../chat"
 import { getEntityFamilies } from "../_main"
-import { getHoster } from "../arxLib/admin"
 import { NPCManager } from "../npcManager"
 import { getItem } from "../items/getItem"
 import { EffectStacker } from "../effectStacker"
@@ -96,8 +95,10 @@ export const coreFramework = {
         tickSpeed: 1,
         condition: (data) => data.players.length > 0,
         operations: () => {
-            const hoster = getHoster()
-            if (hoster) setScore(hoster, 'watchdog', Math.floor(Math.random() * 4294967296) - 2147483648)
+            const tick = system.currentTick
+            for (const player of world.getPlayers()) {
+                setScore(player, 'watchdog', tick)
+            }
         }
     },
     // Grass generator

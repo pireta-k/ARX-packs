@@ -18,12 +18,15 @@
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "Details/Materials.md",
+                    "file": "Blocks/💙 Optional.md",
                     "mode": "source",
-                    "source": false
+                    "source": false,
+                    "backlinks": null,
+                    "propertiesDisplay": null,
+                    "inlineTitle": null
                   },
                   "icon": "lucide-file",
-                  "title": "Materials"
+                  "title": "💙 Optional"
                 }
               }
             ]
@@ -219,12 +222,12 @@
   },
   "active": "320c3bb69e289173",
   "lastOpenFiles": [
-    "Material rarities.canvas",
+    "Blocks/💚 Done.md",
+    "Blocks/💛 Moderate.md",
     "Details/Materials.md",
+    "Material rarities.canvas",
     "Blocks/❤️ Crucial.md",
     "Arx Ultima 1.x stable release planning.md",
-    "Blocks/💛 Moderate.md",
-    "Blocks/💚 Done.md",
     "Blocks/💙 Optional.md",
     "Details/Доработать зарытое сокровище.md",
     "metals/alloys.md",
