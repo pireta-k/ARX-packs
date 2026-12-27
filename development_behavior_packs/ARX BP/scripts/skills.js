@@ -101,7 +101,7 @@ export class XP {
         // Report
         const newLevel = this.getLevel(player, skill)
         player.runCommand('playsound player.skill.levelUp @s ~ ~ ~')
-        player.sendMessage(`${this.#getSkillIcon(skill, newLevel)} §e§l${fl(player, 'skills.levelup')}§r§f: ${skills[skill].nameRU}§f: §a${newLevel}\n`)
+        player.sendMessage(`${this.#getSkillIcon(skill, newLevel)} §e§l${fl(player, 'skills.levelup')}§r§f: ${skills[skill].color}${fl(player, `skills.form.${skill}.name`)}§f: §a${newLevel}\n`)
     }
 
     /** 
@@ -166,16 +166,18 @@ export class XP {
         for (const item of skillsArray) {
             form.label(XP.getLevel(p, item.skill) + " lv. " + fl(p, `skills.form.${item.skill}.name`))
             form.spacer()
-            const textureName = `mana/${Math.floor(item.progress / 5) * 5}`
-            form.image(`textures/ui/skills/${textureName}.png?`, RELEASE.uuid, {
+            const textureIndex = Math.floor(item.progress / 5) * 5
+            form.image(`textures/ui/skills/${textureIndex}.png?`, RELEASE.uuid, {
                 onClick: () => {
                     sDP(p, 'hasEverSeenSkillDescription', true)
                     hasNeverSeenSkillDescriptionO.setData(false)
                     const wereDetailsHidden = item.descriptionVisibleO.getData()
                     item.descriptionVisibleO.setData(!wereDetailsHidden)
                     item.buttonText.setData(wereDetailsHidden ? 'Details' : 'Hide details')
+                    p.playSound('random.click')
                 }
             })
+            form.spacer({ visible: item.descriptionVisibleO })
             form.label(`Progress: ${Math.floor(XP.getProgress(p, item.skill))}%`, { visible: item.descriptionVisibleO })
             form.spacer({ visible: item.descriptionVisibleO })
             form.label(`Buff per level: ${fl(p, `skills.form.${item.skill}.buff`)}`, { visible: item.descriptionVisibleO })
@@ -191,57 +193,46 @@ export class XP {
 // Зарегистрированные навыки
 export const skills = {
     'strength': {
-        nameRU: "Сила",
         iconIndex: 1,
         color: '§c',
     },
     'endurance': {
-        nameRU: "Выносливость",
         iconIndex: 2,
         color: '§6',
     },
     'running': {
-        nameRU: "§2Бег",
         iconIndex: 3,
         color: '§2',
     },
     'shooting': {
-        nameRU: "§aСтрельба",
         iconIndex: 4,
         color: '§a',
     },
     'mana': {
-        nameRU: "§bМана",
         iconIndex: 5,
         color: '§b',
     },
     'mp_regen': {
-        nameRU: "§dРегенерация маны",
         iconIndex: 6,
         color: '§d',
     },
     'mp_range': {
-        nameRU: "§bДистанция заклинаний",
         iconIndex: 11,
         color: '§b',
     },
     'hp': {
-        nameRU: "§eСтойкость",
         iconIndex: 7,
         color: '§e',
     },
     'swimming': {
-        nameRU: "§bПлавание",
         iconIndex: 8,
         color: '§b',
     },
     'fortitude': {
-        nameRU: "§9Сила духа",
         iconIndex: 9,
         color: '§9',
     },
     'blocking': {
-        nameRU: "§vБлокирование",
         iconIndex: 10,
         color: '§v',
     }

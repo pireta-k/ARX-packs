@@ -8,11 +8,15 @@
       "crafting_table"
     ],
     "pattern": [
-      "##"
+      "A#A",
+      "A#A"
     ],
     "key": {
       "#": {
-        "item": "arx:leg_bag"
+        "item": "minecraft:leather"
+      },
+      "A": {
+        "item": "minecraft:string"
       }
     },
     "result": {
@@ -20,7 +24,7 @@
     },
     "unlock": [
       {
-        "item": "arx:leg_bag"
+        "item": "minecraft:leather"
       }
     ]
   }
