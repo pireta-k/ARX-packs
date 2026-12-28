@@ -23,6 +23,9 @@ export class Knockout {
                 return
             }
 
+            // Reset fortitude anti-AFK
+            sDP(p, 'fortitudeFade', 0)
+
             if (p.level > 7) {
                 p.resetLevel()
                 p.addLevels(7)

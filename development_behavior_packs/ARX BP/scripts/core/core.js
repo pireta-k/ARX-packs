@@ -783,11 +783,20 @@ export const coreFramework = {
         tickSpeed: 20,
         operations: (data) => {
             for (const player of data.players) {
-                // Fortitude
-                if (player.wellness < 0.25) {
-                    XP.increaseSkillProgress(player, 'fortitude', 8)
-                } else if (player.wellness < 0.5) {
-                    XP.increaseSkillProgress(player, 'fortitude', 3)
+                // Fortitude (anti-AFK: XP fades to 0 over 30 s of continuous low HP; resets when healed above 0.5)
+                {
+                    const inFortitudeZone = player.wellness < 0.5
+                    const fadeKey = 'fortitudeFade'
+                    if (!inFortitudeZone) {
+                        sDP(player, fadeKey, 0)
+                    } else {
+                        const t = Math.min(30, (gDP(player, fadeKey, 0) ?? 0) + 1)
+                        sDP(player, fadeKey, t)
+                        const fade = Math.max(0, 1 - t / 30)
+                        if (fade > 0) {
+                            XP.increaseSkillProgress(player, 'fortitude', Math.round((player.wellness < 0.25 ? 8 : 3) * fade * 100) / 100)
+                        }
+                    }
                 }
                 // Прокачка навыков, связанных с движением
                 if (player.isMoving && !player.isRiding) {

@@ -470,7 +470,7 @@ export const ruLocalization = {
 
     'skills.form.fortitude.name': 'Сила духа',
     'skills.form.fortitude.buff': 'Сокращает длительность нокаута на 2 сек.',
-    'skills.form.fortitude.how_to_increase': 'Повышается, когда у вас низкий уровень здоровья.',
+    'skills.form.fortitude.how_to_increase': 'Повышается при низком здоровье, но получаемый опыт плавно угасает до нуля за 30 секунд непрерывного нахождения при низком HP.',
 
     'skills.form.blocking.name': 'Блокирование',
     'skills.form.blocking.buff': 'Уменьшает отбрасывание при блокировании атак.',

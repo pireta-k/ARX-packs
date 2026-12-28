@@ -596,7 +596,7 @@ export const enLocalization = {
 
     'skills.form.fortitude.name': 'Fortitude',
     'skills.form.fortitude.buff': 'Reduces knockout duration by 2 seconds.',
-    'skills.form.fortitude.how_to_increase': 'Increases while at low health.',
+    'skills.form.fortitude.how_to_increase': 'Increases at low health, but gained experience fades smoothly to zero over 30 continuous seconds at low HP.',
 
     'skills.form.blocking.name': 'Blocking',
     'skills.form.blocking.buff': 'Reduces knockback taken while blocking.',
