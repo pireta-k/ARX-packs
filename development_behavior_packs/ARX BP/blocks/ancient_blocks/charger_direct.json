@@ -52,17 +52,6 @@
                 }
             }
         },
-        // "events": {
-        //     "__tick__": {
-        //         "run_command": {
-        //             "command": [
-        //                 "execute if entity @a[scores={verify=2, e19_generator_enabled=1}] as @a[r=1] if score @s battery_charge < @s battery_max run playsound charging @a ~ ~ ~ ",
-        //                 "execute if entity @a[scores={verify=2, e19_generator_enabled=1}] as @a[r=1] if score @s battery_charge < @s battery_max run particle arx:charging_particles ~ ~ ~",
-        //                 "execute if entity @a[scores={verify=2, e19_generator_enabled=1}] as @a[r=1] if score @s battery_charge < @s battery_max run scoreboard players add @a[r=1] battery_charge 100"
-        //             ]
-        //         }
-        //     }
-        // },
         "permutations": [
             {
                 "components": {

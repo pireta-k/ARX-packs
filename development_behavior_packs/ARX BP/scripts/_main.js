@@ -1,4 +1,4 @@
-// ARX javascript
+﻿// ARX javascript
 
 // Imports - Minecraft
 import { system, world, EntityComponentTypes, EquipmentSlot, Player, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, TicksPerSecond, EntityHealthComponent, Dimension, BlockComponentTypes, BlockTypes, Entity, EntityDamageCause, InputButton, ButtonState } from "@minecraft/server"
@@ -156,8 +156,6 @@ world.afterEvents.playerInventoryItemChange.subscribe((event) => {
 // A player spawned
 world.afterEvents.playerSpawn.subscribe(async (event) => {
     const player = event.player
-    player.runCommand("function javascript/scores_autoreg")
-
     player.nameTag = player.RPName ?? ''
 
     // Restart music
@@ -1409,30 +1407,40 @@ function bleed(entity, damager, damage, cause) {
     if (damage < bleedThreshold) return
 
     // Check cause
-    if (['campfire', 'drowning', 'magma', 'soulCampfire', 'starve', 'suffocation', 'fire', 'fireTick', 'freezing', 'lava'].includes(cause)) return
+    if (["campfire", "drowning", "magma", "soulCampfire", "starve", "suffocation", "fire", "fireTick", "freezing", "lava"].includes(cause)) return
 
     let intencity = damage - bleedThreshold
 
-    if (damager?.typeId === 'minecraft:player') {
-        if (checkForItem(damager, 'legs', 'arx:amul_bloody_circle')) intencity *= 3
-        const mainhandItem = getItem(damager, 'mainhand')
-        if (WeaponSkillsSystem.api.hasSkill(mainhandItem, 'bloody')) intencity *= (1 + WeaponSkillsSystem.api.getArgValues(mainhandItem, 'bloody').bloodPercent / 100)
+    if (damager?.typeId === "minecraft:player") {
+        if (checkForItem(damager, "legs", "arx:amul_bloody_circle")) intencity *= 3
+        const mainhandItem = getItem(damager, "mainhand")
+        if (WeaponSkillsSystem.api.hasSkill(mainhandItem, "bloody")) intencity *= (1 + WeaponSkillsSystem.api.getArgValues(mainhandItem, "bloody").bloodPercent / 100)
     }
 
     if (intencity > 100) intencity = 100
 
     const particleLoc = entity.getHeadLocation()
-    const molang = new MolangVariableMap()
-    const hitDirection = damager?.getViewDirection() ?? { x: 0, y: 0, z: 0 }
-    molang.setVector3('variable.direction', hitDirection)
 
     if (intencity > 0) {
-        for (let i = 0; i < intencity * 5; i++)  entity.dimension.spawnParticle('arx:blood_drop_bright', particleLoc, molang)
-        for (let i = 0; i < intencity; i++)  entity.dimension.spawnParticle('arx:blood_drop_brightest', particleLoc, molang)
-        for (let i = 0; i < intencity * 2; i++)   entity.dimension.spawnParticle('arx:blood_drop_dark', particleLoc, molang)
-        if (intencity > 5) entity.dimension.spawnParticle('arx:blood_drop_darkest', particleLoc, molang)
+        // One emitter per colour (4 total); per-drop count through MolangVariableMap (variable.count).
+        // Particle JSON emitter_rate_instant num_particles = "Math.max(variable.count * 3.33, 3.33)" emits
+        // max(count, ~1) drops in a 0.3 s burst (4 emitters total instead of ~800 spawnParticle calls).
+        // Counts are ~2x less than the old loop-variant (user: blood was too much).
+        const hitDirection = damager?.getViewDirection() ?? { x: 0, y: 0, z: 0 }
+        const mkBloodMolang = (count) => {
+            const m = new MolangVariableMap()
+            m.setVector3("variable.direction", hitDirection)
+            m.setFloat("variable.count", count)
+            return m
+        }
+        entity.dimension.spawnParticle("arx:blood_drop_bright", particleLoc, mkBloodMolang(intencity * 2.5))
+        entity.dimension.spawnParticle("arx:blood_drop_brightest", particleLoc, mkBloodMolang(intencity * 0.5))
+        entity.dimension.spawnParticle("arx:blood_drop_dark", particleLoc, mkBloodMolang(intencity))
+        if (intencity > 5) entity.dimension.spawnParticle("arx:blood_drop_darkest", particleLoc, mkBloodMolang(0.5))
     }
 }
+
+
 
 const bleedingMobIds = [
     // Vanilla mobs

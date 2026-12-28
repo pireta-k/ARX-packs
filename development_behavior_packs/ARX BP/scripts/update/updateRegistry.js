@@ -66,7 +66,7 @@ async function runArxFirstLoad() {
 
     await waitUntilHosterIsLoaded(hoster)
 
-    setScore(hoster, 'verify', 2) // After world_reg and player load — needs scoreboardIdentity
+    
     sDP(hoster, 'isHoster', true)
 
     world.setDefaultSpawnLocation({ x: -10000, y: 4, z: -10000 })

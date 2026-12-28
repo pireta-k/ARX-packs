@@ -70,9 +70,7 @@ export function registerPlayerVars(player) {
     if (gDP(player, "is_whispering") === undefined) {
         sDP(player, "is_whispering", false)
     }
-    if (gDP(player, "verify") === undefined) {
-        sDP(player, "verify", false)
-    }
+    
     if (gDP(player, "statistics:distance") === undefined) {
         sDP(player, "statistics:distance", 0)
     }

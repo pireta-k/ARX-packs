@@ -123,7 +123,7 @@ export class Knockout {
         DPManager.clearOnRPDeath(p)
         registerPlayerVars(p)
 
-        sDP(p, 'verify', true)
+        
     }
 
     /**

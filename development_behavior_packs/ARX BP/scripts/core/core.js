@@ -664,7 +664,6 @@ export const coreFramework = {
                 player.runCommand(`fog @s remove "nightbright"`)
                 player.runCommand(`fog @s remove "true_demon"`)
                 player.runCommand(`fog @s remove "mines"`)
-                player.runCommand(`fog @s remove "scarlet_night"`)
 
                 //Установка туманов
                 // Если у игрока сняты туманы 
@@ -769,7 +768,7 @@ export const coreFramework = {
                 const particleLoc = player.getHeadLocation()
                 const molang = new MolangVariableMap()
                 const hitDirection = { x: 0, y: 0, z: 0 }
-                molang.setVector3('variable.direction', hitDirection)
+                molang.setVector3('variable.direction', hitDirection); molang.setFloat('variable.count', 0.33)
 
                 if (player.wellness < 0.5 && Math.random() > 0.6) {
                     player.dimension.spawnParticle('arx:blood_drop_bright', particleLoc, molang)

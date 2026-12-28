@@ -1,9 +1,5 @@
 # Автоматическая регистрация scores в мире
 
-# Переменная верификации и её настройка
-    scoreboard objectives add verify dummy Верификация
-    scoreboard players set @s verify 2
-
 # Различные переменные рандома
     scoreboard objectives add custom_random dummy Спец_ранд 
 

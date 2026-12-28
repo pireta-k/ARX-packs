@@ -18,7 +18,7 @@
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "Blocks/💛 Moderate.md",
+                    "file": "Blocks/❤️ Crucial.md",
                     "mode": "source",
                     "source": false,
                     "backlinks": null,
@@ -26,7 +26,7 @@
                     "inlineTitle": null
                   },
                   "icon": "lucide-file",
-                  "title": "💛 Moderate"
+                  "title": "❤️ Crucial"
                 }
               }
             ]
@@ -44,8 +44,8 @@
                   "state": {
                     "file": "Material rarities.canvas",
                     "viewState": {
-                      "x": 1358.504226731782,
-                      "y": 267.4347125344915,
+                      "x": 1926.793803336397,
+                      "y": 285.42532238164506,
                       "zoom": -0.6666666666666667
                     }
                   },
@@ -222,12 +222,12 @@
   },
   "active": "320c3bb69e289173",
   "lastOpenFiles": [
-    "Blocks/💙 Optional.md",
+    "Blocks/💛 Moderate.md",
     "Material rarities.canvas",
+    "Blocks/💙 Optional.md",
     "Details/Вылет при взаимодействии с другим игроком.md",
     "Details/Добавить больше эмбиэнт-партиклов.md",
     "Details/Доработать зарытое сокровище.md",
-    "Blocks/💛 Moderate.md",
     "Blocks/💚 Done.md",
     "Blocks/❤️ Crucial.md",
     "Details/Переделать крафт шахмат.md",

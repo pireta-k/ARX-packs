@@ -23,8 +23,6 @@
 # Одежда
     effect @a[hasitem={item=arx:amul_ruby, location=slot.armor.legs}, scores={freezing=!..-1001}] fire_resistance 1 0 true
 
-# Обнаружение и автофикс некоторых ошибок
-    execute as @a[tag=self] run tellraw @a[scores={verify=2}] { "rawtext": [ { "text": "§4Обнаружена ошибка у @s core>>tags>>self" } ] }
     tag @a remove self
 
 # Эффекты брони
