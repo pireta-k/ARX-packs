@@ -387,10 +387,17 @@ world.beforeEvents.entityHurt.subscribe((event) => {
         if (!e.gDP('hasRegisteredCharacter')) {
             event.cancel = true
         }
-        // Fatal. Enter knockout without vanilla death.
+        // Fatal. Enter knockout without vanilla death — unless the player holds a totem of undying
+        // (mainhand or offhand), in which case let the lethal damage through so the engine
+        // revives them (vanilla totem-on-death behavior). Knockout must not swallow it.
         else if (fatal) {
-            event.cancel = true
-            Knockout.enter(e)
+            const mainHandItem = getItem(e, 'mainhand')
+            const offHandItem = getItem(e, 'offhand')
+            const hasTotem = (mainHandItem?.typeId ?? '') === 'minecraft:totem_of_undying' || (offHandItem?.typeId ?? '') === 'minecraft:totem_of_undying'
+            if (!hasTotem) {
+                event.cancel = true
+                Knockout.enter(e)
+            }
         }
     }
 
@@ -530,7 +537,9 @@ world.afterEvents.entityHitEntity.subscribe((hitEvent) => {
                     damaged.applyDamage(damageAmount, { cause: "ramAttack", damagingEntity: damager })
                     damaged.addEffect('slowness', 20, { amplifier: 1, showParticles: false })
                     sDP(damaged, 'blockingResistanceCD', 1)
-                    iDP(damaged, 'attackCD', 50)
+                    // Backstab on a blocking player penalises the blocker's weapon cd; cap it so repeated
+                    // from-behind hits cannot run the cooldown away (runaway "кд разгоняется" bug)
+                    sDP(damaged, 'attackCD', Math.min(gDP(damaged, 'attackCD', 0) + 50, 100))
                 }
                 else {
                     if (damager.typeId === 'minecraft:player') damager.sendMessage('§cВы слишком ослаблены, чтобы нанести удар в спину')

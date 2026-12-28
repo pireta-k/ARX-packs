@@ -529,7 +529,7 @@ export const enLocalization = {
     "chat.messageType.thought": 'Thought',
 
     "chat.cannot_send_empty": 'Can\'t send an empty special-type message',
-    'chat.cannot_speak_when_unconsciousness': 'Cannot speak when unconsciousness',
+    'chat.cannot_speak_when_unconsciousness': 'You can\'t speak right now',
     'chat.hypersynergy_is_not_ready': 'Hypersynergy amulet is on cooldown...',
 
     "suicide.title": 'Suicide',

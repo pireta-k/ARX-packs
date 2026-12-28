@@ -128,6 +128,8 @@ export const coreFramework = {
 
                 // Attack CD
                 let attackCD = player.getDynamicProperty("attackCD")
+                // Hard cap: any source (repeated block-break hits etc.) cannot run attackCD away
+                if (attackCD > 100) { sDP(player, 'attackCD', 100); attackCD = 100 }
                 if (attackCD > 0 || player.getDynamicProperty("prohibit_damage") > 0) {
                     // Attack cd deacreasing
                     if (attackCD > 0) { iDP(player, 'attackCD', -1); attackCD -= 1 }
