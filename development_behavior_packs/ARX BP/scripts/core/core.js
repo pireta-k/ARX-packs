@@ -892,6 +892,18 @@ export const coreFramework = {
             for (const player of data.players) Weight.recount(player)
         }
     },
+    // Overload status in actionbar (  + unreduced load/max fraction while overloaded)
+    overloadStatus: {
+        tickSpeed: 10,
+        preFilterPlayers: p => !!gDP(p, 'overLoading'),
+        operations: (data) => {
+            for (const player of data.playersF) {
+                const load = gDP(player, 'weightLoading') ?? 0
+                const max = gDP(player, 'weighLimit') ?? 1
+                sendToActionBar(player, 'overloadStatus', `\uE101 §c${load}§f/${max}`, 2)
+            }
+        }
+    },
     // Mana calculation
     manaCalc: {
         tickSpeed: 2,

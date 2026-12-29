@@ -12,7 +12,6 @@ import { onConsume } from './food/onConsume'
 import { registerCharacter } from "./registerCharacter"
 import { showDialog } from './dialogues'
 import { isEntityInCube } from './core/music_core'
-import { interactWithViciousDemonSpawner } from './bosses/vicious_demon'
 import { Weight } from "./items/weight"
 import { fl, sl } from './lang/fetchLocalization'
 
@@ -59,10 +58,6 @@ import { infoAboutStats } from "./info/infoAboutStats"
 import { sendToActionBar } from "./core/actionBarCore"
 import { launchBlocking } from "./items/on_use_general"
 
-/**
- * Type of Arx release
- * @typedef { 'alpha' | 'beta' | 'special' | 'stable' } ArxReleaseType
- */
 /** 
  * Requires 3 numbers, like [1, 5, 53]
  * @typedef { number[] } ArxVersion 
@@ -70,7 +65,7 @@ import { launchBlocking } from "./items/on_use_general"
 
 /**
  * Arx release data
- * @property {ArxReleaseType} type - release type
+ * @property { 'alpha' | 'beta' | 'special' | 'stable' } type - release type
  * @property {ArxVersion} version - Arx version
  * @property {string} repository - link to github
  * @property {string} uuid - uuid of Arx BP
@@ -395,6 +390,12 @@ world.beforeEvents.entityHurt.subscribe((event) => {
             if (!hasTotem) {
                 event.cancel = true
                 Knockout.enter(e)
+            }
+            // Totem effect
+            else {
+                system.runTimeout(() => {
+                    if (gDP(e, 'stress') > 0) sDP(e, 'stress', 0)
+                }, 1)
             }
         }
     }

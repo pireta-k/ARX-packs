@@ -4,59 +4,27 @@
     "type": "split",
     "children": [
       {
-        "id": "5b1dc44714e09ce9",
-        "type": "split",
+        "id": "40b405c134ced8ca",
+        "type": "tabs",
         "children": [
           {
-            "id": "8809d67628e17366",
-            "type": "tabs",
-            "dimension": 67.88793103448276,
-            "children": [
-              {
-                "id": "320c3bb69e289173",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "Blocks/❤️ Crucial.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": null,
-                    "propertiesDisplay": null,
-                    "inlineTitle": null
-                  },
-                  "icon": "lucide-file",
-                  "title": "❤️ Crucial"
-                }
-              }
-            ]
-          },
-          {
-            "id": "40b405c134ced8ca",
-            "type": "tabs",
-            "dimension": 32.112068965517246,
-            "children": [
-              {
-                "id": "d59ba551b6f1f749",
-                "type": "leaf",
-                "state": {
-                  "type": "canvas",
-                  "state": {
-                    "file": "Material rarities.canvas",
-                    "viewState": {
-                      "x": 1926.793803336397,
-                      "y": 285.42532238164506,
-                      "zoom": -0.6666666666666667
-                    }
-                  },
-                  "icon": "lucide-layout-dashboard",
-                  "title": "Material rarities"
-                }
-              }
-            ]
+            "id": "d59ba551b6f1f749",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Blocks/❤️ Crucial.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "❤️ Crucial"
+            }
           }
-        ],
-        "direction": "horizontal"
+        ]
       }
     ],
     "direction": "vertical"
@@ -220,16 +188,16 @@
       "bases:Create new base": false
     }
   },
-  "active": "320c3bb69e289173",
+  "active": "d59ba551b6f1f749",
   "lastOpenFiles": [
+    "Blocks/💙 Optional.md",
+    "Blocks/💚 Done.md",
     "Blocks/💛 Moderate.md",
     "Material rarities.canvas",
-    "Blocks/💙 Optional.md",
+    "Blocks/❤️ Crucial.md",
     "Details/Вылет при взаимодействии с другим игроком.md",
     "Details/Добавить больше эмбиэнт-партиклов.md",
     "Details/Доработать зарытое сокровище.md",
-    "Blocks/💚 Done.md",
-    "Blocks/❤️ Crucial.md",
     "Details/Переделать крафт шахмат.md",
     "Details/Механика ветра.md",
     "Blocks/Заметки из дискорда (Kate).md",

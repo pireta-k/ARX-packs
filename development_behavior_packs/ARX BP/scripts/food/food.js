@@ -288,14 +288,16 @@ export function onFoodConsume(player, itemStack) {
     // Decrease from trait
     if (checkForTrait(player, 'fastidious')) happinessBonus -= 200
 
-    // Если мы ещё не проголодались
+    // Если мы ещё не проголодались — вкус не показываем, пишем только «сыт»
+    let fullZeroedBonus = false
     if (player.getDynamicProperty('foodCD') > 1 && happinessBonus > 0) {
         happinessBonus = 0
         new Chat.Message(player, 'food.full', { type: 'thought', contentIsLocalizationKey: true }).send()
+        fullZeroedBonus = true
     }
 
-    // Send message
-    notifyAboutFoodTastiness(player, happinessBonus)
+    // Send message (not when 'full' note replaced the taste message)
+    if (!fullZeroedBonus) notifyAboutFoodTastiness(player, happinessBonus)
 
     // Выдаем счастье
     iDP(player, 'stress', -happinessBonus)
