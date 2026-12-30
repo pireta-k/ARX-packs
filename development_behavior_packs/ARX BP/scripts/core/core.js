@@ -95,8 +95,9 @@ export const coreFramework = {
         tickSpeed: 1,
         operations: (data) => {
             for (const player of data.players) {
-                const stressLevel = gDP(player, 'stressLevel', 0)
 
+                // Stress
+                const stressLevel = gDP(player, 'stressLevel', 0)
                 let stressMsg
                 switch (stressLevel) {
                     case -4: stressMsg = '\uE201'.repeat(4); break
@@ -111,7 +112,25 @@ export const coreFramework = {
                 }
                 stressMsg = adjustTextLength(stressMsg, 12, ' ')
 
-                player.onScreenDisplay.setTitle(stressMsg)
+                // Mana
+                let manaMsg = ''
+                const manaDisplayMode = gDP(player, 'myRule:manaDisplayMode')
+
+                if (manaDisplayMode !== 'none') {
+                    const manaMax = EffectStacker.get('maxMana').count(player)
+                    const manaCurrentRaw = gDP(player, 'mp', 0)
+                    const manaCurrent = manaDisplayMode === 'integers' ? Math.floor(manaCurrentRaw) : +manaCurrentRaw.toFixed(1)
+
+                    manaMsg = `\uE2FF${manaCurrent}/§w${manaMax}` // Add empty glyph to the string start to fix number parcing
+                }
+                manaMsg = adjustTextLength(manaMsg, 40)
+
+                // Mana glyph
+                const manaGlyphMsg = manaDisplayMode === 'none' ? ' '.repeat(3) : '\uE10D'
+
+
+                const result = stressMsg + manaMsg + manaGlyphMsg
+                player.onScreenDisplay.setTitle(result)
             }
         }
     },

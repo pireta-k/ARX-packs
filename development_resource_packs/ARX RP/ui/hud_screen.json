@@ -10,10 +10,10 @@
           {
             "stress_bar": {
               "type": "label",
-              "offset": [-91, -48],
+              "offset": [2, -3],
               "text": "#text",
-              "anchor_from": "bottom_middle",
-              "anchor_to": "left_middle",
+              "anchor_from": "bottom_left",
+              "anchor_to": "bottom_left",
               "bindings": [
                 {
                   "binding_name": "#hud_title_text_string"
@@ -33,14 +33,45 @@
           {
             "mana_bar": {
               "type": "label",
-              "text": "A/B §bmana",
-              "offset": [91, -48],
-              "anchor_from": "bottom_middle",
-              "anchor_to": "right_middle",
+              "text": "#text",
+              "offset": [-3, -2],
+              "anchor_from": "bottom_right",
+              "anchor_to": "bottom_right",
+              "shadow": true,
               "bindings": [
                 {
                   "binding_name": "#show_survival_ui",
                   "binding_name_override": "#visible"
+                },
+                {
+                  "binding_name": "#hud_title_text_string"
+                },
+                {
+                  "binding_type": "view",
+                  "source_property_name": "(%.40s * ((#hud_title_text_string - (%.12s * #hud_title_text_string))) - '\t')",
+                  "target_property_name": "#text"
+                }
+              ],
+              "controls": [
+                {
+                  "mana_glyph": {
+                    "type": "label",
+                    "text": "#text_glyph",
+                    "offset": [-3, -10],
+                    "anchor_from": "bottom_right",
+                    "anchor_to": "bottom_right",
+                    "shadow": false,
+                    "bindings": [
+                      {
+                        "binding_name": "#hud_title_text_string"
+                      },
+                      {
+                        "binding_type": "view",
+                        "source_property_name": "(%.3s * ((#hud_title_text_string - (%.52s * #hud_title_text_string))) - '\t')",
+                        "target_property_name": "#text_glyph"
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -52,7 +83,13 @@
               "text": "Upper test text",
               "anchor_from": "bottom_middle",
               "anchor_to": "center",
-              "ignored": "(not $desktop_screen)"
+              "bindings": [
+                {
+                  "binding_name": "#hotbar_visible_not_centered", // #hotbar_visible_not_centered is true when we use pocket mode
+                  "binding_name_override": "#visible",
+                  "binding_type": "global"
+                }
+              ]
             }
           },
           {
