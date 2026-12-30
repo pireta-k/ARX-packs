@@ -1,7 +1,7 @@
 // Arx core manager
 
 // Basic Imports
-import { system, world, EntityComponentTypes, EquipmentSlot, MolangVariableMap, EntityHealthComponent } from "@minecraft/server"
+import { system, world, EntityComponentTypes, EquipmentSlot, MolangVariableMap, EntityHealthComponent, Player } from "@minecraft/server"
 
 import { getScore, setScore } from '../arxLib/scoresOperations'
 import { XP } from '../skills'
@@ -33,6 +33,7 @@ import { Weight } from "../items/weight"
 import { WeaponSkillsSystem } from "../items/weaponSkills"
 import { Knockout } from "../knockout"
 import { random } from "../arxLib/random"
+import { adjustTextLength } from "../arxLib/converters"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -86,6 +87,32 @@ export const coreFramework = {
         tickSpeed: 1,
         operations: () => {
             world.getDimension("minecraft:overworld").runCommand("function core_parts_NAP/core")
+        }
+    },
+
+    // HUD system
+    hud: {
+        tickSpeed: 1,
+        operations: (data) => {
+            for (const player of data.players) {
+                const stressLevel = gDP(player, 'stressLevel', 0)
+
+                let stressMsg
+                switch (stressLevel) {
+                    case -4: stressMsg = '\uE201'.repeat(4); break
+                    case -3: stressMsg = '\uE201'.repeat(3); break
+                    case -2: stressMsg = '\uE201'.repeat(2); break
+                    case -1: stressMsg = '\uE201'; break
+                    case 4: stressMsg = '\uE200'.repeat(4); break
+                    case 3: stressMsg = '\uE200'.repeat(3); break
+                    case 2: stressMsg = '\uE200'.repeat(2); break
+                    case 1: stressMsg = '\uE200'; break
+                    default: stressMsg = ''
+                }
+                stressMsg = adjustTextLength(stressMsg, 12, ' ')
+
+                player.onScreenDisplay.setTitle(stressMsg)
+            }
         }
     },
 

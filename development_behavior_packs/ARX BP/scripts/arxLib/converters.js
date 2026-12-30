@@ -387,3 +387,50 @@ export function objectClone(obj) {
     }
     return result
 }
+
+/** 
+ * For English letters and numbers only
+ * @param {String} text 
+ * @param {Number} maxLineLength - number of bytes
+ * @param {string} [symbolToPaste='\t']
+ * @returns {string}
+ */
+export function fastAdjustTextLength(text, maxLineLength, symbolToPaste = '\t') {
+    return text.slice(0, maxLineLength).padEnd(maxLineLength, symbolToPaste);
+}
+
+/** 
+ * @param {String} text 
+ * @param {Number} maxLineLength - number of bytes
+ * @param {string} [symbolToPaste='\t']
+ * @returns {string}
+ */
+export function adjustTextLength(text, maxLineLength, symbolToPaste = '\t') {
+    while (getUnicodeSize(text) > maxLineLength) {
+        text = text.slice(0, text.length - 2);
+    }
+    return text + symbolToPaste.repeat(maxLineLength - getUnicodeSize(text));
+}
+
+/** 
+ * @param {String} char 
+ */
+export function toUnicode(char) {
+    return (char.slice(0, 1).charCodeAt(0).toString(16).padStart(4, '0')).split('').map(n => parseInt(n, 16));
+}
+
+/** 
+ * @param {String} text 
+ * @returns {Number} 
+ */
+export function getUnicodeSize(text) {
+    let totalSize = 0;
+    for (let char of text.split('')) {
+        const code = toUnicode(char);
+        if (code[2] < 8 && code[0] == 0 && code[1] == 0) totalSize += 1;
+        else if (code[1] < 8 && code[0] == 0) totalSize += 2;
+        else totalSize += 3;
+    }
+
+    return totalSize;
+}
