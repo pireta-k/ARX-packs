@@ -235,10 +235,10 @@ export class Chat {
                     const direction = vector.normalize(diff)
 
                     // Check for obstructions
-                    let obstrucionMult = 1
+                    let obstructionMult = 1
                     try {
                         const block = this.#sourceEntity.dimension.getBlockFromRay(head1, direction, { maxDistance: baseDistance, includePassableBlocks: false, includeLiquidBlocks: false })?.block
-                        obstrucionMult = !!block ? 2 : 1
+                        obstructionMult = !!block ? 2 : 1
                     }
                     catch { }
 
@@ -256,7 +256,7 @@ export class Chat {
                         }
                     }
 
-                    return convertDistance(baseDistance * obstrucionMult * viewDirectionMult)
+                    return convertDistance(baseDistance * obstructionMult * viewDirectionMult)
 
                 // Simplest pathing. Just measures distance
                 case 'simple':
@@ -347,7 +347,7 @@ export class Chat {
                         }
 
                         if (rune in runeCiphers) {
-                            if (!gDP(this.#sourceEntity, 'amul_hypersynergyCD') > 0) {
+                            if (!(gDP(this.#sourceEntity, 'amul_hypersynergyCD') > 0)) {
                                 cipherRuneSequence(p, rune, amulet?.getTags())
                                 // Выдаем КД
                                 if (amuletId === 'arx:amul_hypersynergy') sDP(p, 'amul_hypersynergyCD', 100)
@@ -673,7 +673,8 @@ function speechEmote(player, phrase) {
 
 export function msgFromGuide(player, message) {
     if (!player || !message) {
-        console.warn(`Попытка отправить сообщение от гида игроку ${player.name} с содержанием ${message} с отсутствием достаточного числа аргументов`)
+        console.warn('msgFromGuide: not enough arguments (player or message missing)')
+        return
     }
     player.sendMessage(`[§aГид§f] > ${message}`)
     player.runCommand('playsound random.orb @s ~ ~ ~')

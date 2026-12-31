@@ -53,42 +53,42 @@
                 }
               ]
             }
-          },
-          {
-            "test_bar_upper": {
-              "type": "label",
-              "offset": [0, -57],
-              "text": "Upper test text",
-              "anchor_from": "bottom_middle",
-              "anchor_to": "center",
-              "bindings": [
-                {
-                  "binding_name": "#hotbar_visible_not_centered", // #hotbar_visible_not_centered is true when we use pocket mode
-                  "binding_name_override": "#visible",
-                  "binding_type": "global"
-                }
-              ]
-            }
-          },
-          {
-            "test_bar": {
-              "type": "label",
-              "offset": [0, -48],
-              "text": "#text",
-              "anchor_from": "bottom_middle",
-              "anchor_to": "center",
-              "bindings": [
-                {
-                  "binding_name": "#hud_title_text_string"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(%.2s * (#hud_title_text_string - (%.2s * #hud_title_text_string)))",
-                  "target_property_name": "#text"
-                }
-              ]
-            }
           }
+          // {
+          //   "test_bar_upper": {
+          //     "type": "label",
+          //     "offset": [0, -57],
+          //     "text": "Upper test text",
+          //     "anchor_from": "bottom_middle",
+          //     "anchor_to": "center",
+          //     "bindings": [
+          //       {
+          //         "binding_name": "#hotbar_visible_not_centered", // #hotbar_visible_not_centered is true when we use pocket mode
+          //         "binding_name_override": "#visible",
+          //         "binding_type": "global"
+          //       }
+          //     ]
+          //   }
+          // },
+          // {
+          //   "test_bar": {
+          //     "type": "label",
+          //     "offset": [0, -48],
+          //     "text": "#text",
+          //     "anchor_from": "bottom_middle",
+          //     "anchor_to": "center",
+          //     "bindings": [
+          //       {
+          //         "binding_name": "#hud_title_text_string"
+          //       },
+          //       {
+          //         "binding_type": "view",
+          //         "source_property_name": "(%.2s * (#hud_title_text_string - (%.2s * #hud_title_text_string)))",
+          //         "target_property_name": "#text"
+          //       }
+          //     ]
+          //   }
+          // }
         ]
       }
     ]

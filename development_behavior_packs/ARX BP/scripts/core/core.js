@@ -176,9 +176,9 @@ export const coreFramework = {
                 // Hard cap: any source (repeated block-break hits etc.) cannot run attackCD away
                 if (attackCD > 100) { sDP(player, 'attackCD', 100); attackCD = 100 }
                 if (attackCD > 0 || player.getDynamicProperty("prohibit_damage") > 0) {
-                    // Attack cd deacreasing
+                    // Attack cd decreasing
                     if (attackCD > 0) { iDP(player, 'attackCD', -1); attackCD -= 1 }
-                    // Block cd deacreasing
+                    // Block cd decreasing
                     if (player.getDynamicProperty("prohibit_damage") > 0) iDP(player, 'prohibit_damage', -1)
 
                     // DISPLAY 
@@ -275,7 +275,7 @@ export const coreFramework = {
 
                 // === Revive processing ===
 
-                if (player.getProperty('arx:is_knocked') === false, player.isSneaking) {
+                if (player.getProperty('arx:is_knocked') === false && player.isSneaking) {
 
                     // Определяем скорость ресанья
                     let reviveSpeedValue = 1
@@ -325,7 +325,7 @@ export const coreFramework = {
                         // Проверяем, есть ли хотя бы один тот, кто ресает
                         let someoneWhoIsHelpingMe = false
                         for (const nearbyPlayer of nearbyPlayers) {
-                            if (nearbyPlayer.getProperty('arx:is_knocked') === false, nearbyPlayer.isSneaking) {
+                            if (nearbyPlayer.getProperty('arx:is_knocked') === false && nearbyPlayer.isSneaking) {
                                 someoneWhoIsHelpingMe = true
                             }
                         }
@@ -432,7 +432,7 @@ export const coreFramework = {
                 const clicks = player.getDynamicProperty('anticheat:autoclick_tracker')
                 if (clicks > 0) {
                     if (clicks > 2) {
-                        console.warn(`${player.name} имеет подозрителькую скорость клика: ${clicks}/0.1сек`)
+                        console.warn(`${player.name} has a suspicious click speed: ${clicks}/0.1sec`)
                     }
                     sDP(player, 'anticheat:autoclick_tracker', 0)
                 }
@@ -458,7 +458,7 @@ export const coreFramework = {
         preFilterPlayers: p => p.isMoving && p.getGameMode() !== 'Creative' && p.getGameMode() !== 'Spectator',
         operations: (data) => {
             for (const p of data.playersF) {
-                iDP(p, "statistics:distance", 1.04 * (gDP(p, 'speedPower') / 100))
+                iDP(p, "statistics:distance", 1.04 * ((gDP(p, 'speedPower') ?? 0) / 100))
             }
         }
     },
@@ -544,9 +544,9 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.playersF) {
                 // Заводим JS переменные
-                let stress = player.getDynamicProperty('stress') // Стресс
+                let stress = player.getDynamicProperty('stress') ?? 0 // Стресс
                 let stressLevel = player.getDynamicProperty('stressLevel') // Уровень стресса
-                let stressDynamic = player.getDynamicProperty('stressDynamic') // Корректирующая динамика
+                let stressDynamic = player.getDynamicProperty('stressDynamic') ?? 0 // Корректирующая динамика
 
                 // Случайные события
                 const goodTimesProb = (checkForTrait(player, 'skilled_fisherman') && checkForItem(player, 'mainhand', 'minecraft:fishing_rod')) ? 0.0002 : 0.0001
@@ -725,7 +725,7 @@ export const coreFramework = {
                     player.runCommand(`fog @s push arx:overworld_night_fog "night"`)
                 }
                 // Поверхность, ночь (далеко от источника света)
-                else if (player.location.y > 54 && !isDay() && !player.lightLevel < 6) {
+                else if (player.location.y > 54 && !isDay() && player.lightLevel >= 6) {
                     player.runCommand(`fog @s push arx:overworld_night_bright_fog "nightbright"`)
                 }
             }
@@ -736,20 +736,20 @@ export const coreFramework = {
         tickSpeed: 20,
         preFilterPlayers: p => !['Creative', 'Spectator'].includes(p.getGameMode()) && gDP(p, 'hasRegisteredCharacter'),
         operations: (data) => {
-            for (const player of data.playersF) {
-                let freezing = player.getDynamicProperty('freezing')
+            for (const p of data.playersF) {
+                let freezing = p.getDynamicProperty('freezing') ?? 0
 
                 // Определяем блокировку холода
                 let blockFreezing = false
-                if (player.getDynamicProperty('freezingBlockByPotion') > 0) (blockFreezing = true)
-                if (checkForItem(player, "legs", "arx:snow_bars_scarf") && !checkForItem(player, "chest", undefined)) (blockFreezing = true)
-                if (player.getDynamicProperty('respawnDelay') > 0) { blockFreezing = true }
-                if (player.hasTag('heating_by_heater_block_activate')) { blockFreezing = true }
+                if (p.getDynamicProperty('freezingBlockByPotion') > 0) (blockFreezing = true)
+                if (checkForItem(p, "legs", "arx:snow_bars_scarf") && !checkForItem(p, "chest", undefined)) (blockFreezing = true)
+                if (p.getDynamicProperty('respawnDelay') > 0) { blockFreezing = true }
+                if (p.hasTag('heating_by_heater_block_activate')) { blockFreezing = true }
 
                 // Увеличение холода
-                if (isInBiomeWithTag(player, ['frozen', 'cold'], 'any') && !blockFreezing) { freezing += 1 }
+                if (isInBiomeWithTag(p, ['frozen', 'cold'], 'any') && !blockFreezing) { freezing += 1 }
                 // Увеличение жары
-                else if (player.dimension.id === 'minecraft:nether' && player.getDynamicProperty('heatingBlockByPotion') == 0 && player.getDynamicProperty('heatingBlockByScroll') == 0) { freezing -= 1 }
+                else if (p.dimension.id === 'minecraft:nether' && p.getDynamicProperty('heatingBlockByPotion') == 0 && p.getDynamicProperty('heatingBlockByScroll') == 0) { freezing -= 1 }
                 // Уменьшение значений
                 else if (freezing > 12) { freezing -= 10 }
                 else if (freezing > 0) { freezing -= 1 }
@@ -773,7 +773,7 @@ export const coreFramework = {
 
                     const resultLine = symbolLine + message + symbolLine
 
-                    sendToActionBar(player, 'freezing', resultLine, 20)
+                    sendToActionBar(p, 'freezing', resultLine, 20)
                 }
 
                 // Урон
@@ -782,12 +782,12 @@ export const coreFramework = {
                 // Можно ли вообще нанести урон
                 const freezingAbs = Math.abs(freezing)
                 if (freezingAbs > 20) {
-                    if (random.percent(freezingAbs)) {
-                        player.runCommand(`damage @s 1 ${damageType}`)
+                    if (random.percent(Math.min(freezingAbs, 100))) {
+                        p.runCommand(`damage @s 1 ${damageType}`)
                     }
                 }
 
-                sDP(player, 'freezing', freezing)
+                sDP(p, 'freezing', freezing)
             }
         }
     },
@@ -1071,7 +1071,7 @@ export const coreFramework = {
     // Schizophrenia 
     schizophrenia: {
         tickSpeed: 20,
-        preFilterPlayers: p => checkForTrait(p, 'schizophrenic') && !player.getProperty('arx:is_knocked'),
+        preFilterPlayers: p => checkForTrait(p, 'schizophrenic') && !p.getProperty('arx:is_knocked'),
         operations: (data) => {
             for (const player of data.playersF) {
                 if (Math.random() < 0.01) {
@@ -1116,7 +1116,7 @@ export const coreFramework = {
     },
     // Paranoid masochist 
     paranoidMasochist: {
-        preFilterPlayers: p => checkForTrait(p, 'paranoid_mas') && !player.getProperty('arx:is_knocked'),
+        preFilterPlayers: p => checkForTrait(p, 'paranoid_mas') && !p.getProperty('arx:is_knocked'),
         tickSpeed: 20,
         operations: (data) => {
             for (const player of data.playersF) {

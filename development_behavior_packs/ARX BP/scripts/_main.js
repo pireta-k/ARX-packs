@@ -104,7 +104,7 @@ world.afterEvents.playerButtonInput.subscribe((event) => {
             if (item) {
                 // Update staff display data
                 const itemTags = item.getTags()
-                let staffChannels
+                let staffChannels = 1
                 for (const tag of itemTags) {
                     if (tag.includes('staff_channels_')) {
                         staffChannels = +tag.slice(15)
@@ -154,7 +154,7 @@ world.afterEvents.playerSpawn.subscribe(async (event) => {
     player.nameTag = player.RPName ?? ''
 
     // Restart music
-    sDP(player, 'musicLocation', undefined)
+    sDP(player, 'musicLocation', '')
 
     sDP(player, 'camera:activeCamera', false)
     sDP(player, 'camera:tickCountdownToNextTimecode', 0)
@@ -1097,7 +1097,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
                             p.teleport(spawn, { dimension: world.getDimension('minecraft:overworld') })
                         })
                     } else {
-                        p.sendMessage('§cCannot do it beacuse Arx spawn do not exist')
+                        p.sendMessage('§cCannot do it because the Arx spawn does not exist')
                     }
 
                     break
@@ -1239,43 +1239,6 @@ system.beforeEvents.startup.subscribe(initEvent => {
             const p = origin.initiator ?? origin.sourceEntity
             Cache.resetCaches()
             p.sendMessage('Cache cleared')
-        }
-    )
-
-    // Check delay
-    ccr.registerCommand(
-        {
-            name: 'arx:check-eval-delay',
-            description: 'Run a JS code cnd check it\'s delay',
-            permissionLevel: CommandPermissionLevel.Admin,
-            cheatsRequired: true,
-            mandatoryParameters: [
-                {
-                    name: 'arx:command',
-                    type: CustomCommandParamType.String
-                }
-            ]
-        },
-        (origin, command) => {
-            const me = origin.initiator ?? origin.sourceEntity
-            if (!gDP(world, 'allowUnsafeCommands')) {
-                me.sendMessage('§cUnsafe commands are disabled in your world')
-                return
-            }
-            system.run(() => {
-                try {
-                    const start = new Date()
-                    for (let i = 0; i < 10000; i++) {
-                        eval(command)
-                    }
-                    const end = new Date()
-                    const diff = end - start
-                    me.sendMessage('§bPing x10000§f: ' + diff + 'ms')
-                }
-                catch (error) {
-                    me.sendMessage('§cEval runtime error§f: ' + error)
-                }
-            })
         }
     )
 

@@ -14,6 +14,7 @@ import { channelRomanNums } from "./channelRomanNums";
 import { fl, sl } from "../lang/fetchLocalization";
 import { checkForItem } from "../items/checkForItem";
 import { WeaponSkillsSystem } from "../items/weaponSkills";
+import { Chat } from "../chat";
 
 // Использование предметов
 world.afterEvents.itemUse.subscribe((event) => { // Обнаружаем юзание предмета на ПКМ
@@ -212,19 +213,14 @@ export function useStaff(player, forceChannel = undefined) {
         }
         else {
             player.runCommand("playanimation @s animation.arx.no")
-            sl(player, 'magic.spell.insufficient_mp', [spellCostReq, smartRound(spellCostReq - player.getDynamicProperty('mp'))])
+            new Chat.Message(player, fl(player, 'magic.spell.insufficient_mp', [spellCostReq]), { type: 'thought' }).send()
         }
     }
     // Если заклинания нет
     else {
         player.runCommand("playanimation @s animation.arx.no")
-        sl(player, 'magic.spell.not_prepared', [channelRomanNums[activeChannel - 1]])
+        new Chat.Message(player, fl(player, 'magic.spell.not_prepared', [channelRomanNums[activeChannel - 1]]), { type: 'thought' }).send()
     }
-}
-
-function smartRound(num) {
-    const rounded = Math.round(num * 10) / 10;
-    return rounded % 1 === 0 ? Math.trunc(rounded) : rounded;
 }
 
 function withdrawMP(player, spellCostReq, spellCostMult, spellData) {

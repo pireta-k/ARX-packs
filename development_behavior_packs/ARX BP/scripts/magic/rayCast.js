@@ -1,5 +1,17 @@
 import { getEntityFamilies } from '../_main'
 import { gDP } from '../arxLib/dp'
+import { vector } from '../arxLib/3d'
+
+/**
+ * Result of a ricocheting magic ray cast.
+ * @typedef {object} RayCastResult
+ * @property {import("@minecraft/server").Entity|undefined} target
+ * @property {{from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: 'entity'|'block'|'empty'}[]} path
+ * @property {{location: import("@minecraft/server").Vector3, normal: import("@minecraft/server").Vector3, block: import("@minecraft/server").Block}[]} bounces
+ * @property {number} bounceCount
+ * @property {number} distancePassed
+ * @property {'entity'|'distance'|'bounceLimit'|'blocked'} stopReason
+ */
 
 const DEFAULT_MAX_BOUNCES = 20
 const RAY_EPSILON = 0.05
@@ -7,23 +19,17 @@ const ENTITY_HIT_RADIUS = 0.75
 
 /**
  * Casts a magic ray that can ricochet from blocks.
- *
- * Return shape:
- * {
- *   target: Entity | undefined,
- *   path: [{ from: Vector3, to: Vector3, type: 'entity' | 'block' | 'empty' }],
- *   bounces: [{ location: Vector3, normal: Vector3, block: Block }],
- *   bounceCount: number,
- *   distancePassed: number,
- *   stopReason: 'entity' | 'distance' | 'bounceLimit' | 'blocked'
- * }
+ * @param {import("@minecraft/server").Player} player
+ * @param {number} distance
+ * @param {{maxBounces?: number}} [options]
+ * @returns {RayCastResult}
  */
 export function rayCast(player, distance, options = {}) {
     const dimension = player.dimension
     const maxBounces = options.maxBounces ?? DEFAULT_MAX_BOUNCES
 
     let from = player.getHeadLocation()
-    let direction = normalize(player.getViewDirection())
+    let direction = vector.normalize(player.getViewDirection())
     let distanceLeft = distance
     let distancePassed = 0
 
@@ -50,7 +56,7 @@ export function rayCast(player, distance, options = {}) {
         }
 
         if (!blockHit) {
-            path.push({ from, to: add(from, multiply(direction, distanceLeft)), type: 'empty' })
+            path.push({ from, to: vector.sum(from, vector.multiplyScalar({ ...direction }, distanceLeft)), type: 'empty' })
             return {
                 target: undefined,
                 path,
@@ -83,7 +89,7 @@ export function rayCast(player, distance, options = {}) {
         }
 
         direction = reflect(direction, blockHit.normal)
-        if (length(direction) === 0) {
+        if (vector.getLength(direction) === 0) {
             return {
                 target: undefined,
                 path,
@@ -94,7 +100,7 @@ export function rayCast(player, distance, options = {}) {
             }
         }
 
-        from = add(blockHit.location, multiply(blockHit.normal, RAY_EPSILON))
+        from = vector.sum(blockHit.location, vector.multiplyScalar({ ...blockHit.normal }, RAY_EPSILON))
         distanceLeft -= RAY_EPSILON
         distancePassed += RAY_EPSILON
     }
@@ -109,6 +115,14 @@ export function rayCast(player, distance, options = {}) {
     }
 }
 
+/**
+ * Traces the ray against the nearest solid block within maxDistance.
+ * @param {import("@minecraft/server").Dimension} dimension
+ * @param {import("@minecraft/server").Vector3} from
+ * @param {import("@minecraft/server").Vector3} direction
+ * @param {number} maxDistance
+ * @returns {{block: import("@minecraft/server").Block, location: import("@minecraft/server").Vector3, normal: import("@minecraft/server").Vector3, distance: number}|undefined}
+ */
 function getBlockHit(dimension, from, direction, maxDistance) {
     let hit
     try {
@@ -137,6 +151,13 @@ function getBlockHit(dimension, from, direction, maxDistance) {
     }
 }
 
+/**
+ * Computes the ray's entry point into an axis-aligned block box.
+ * @param {import("@minecraft/server").Vector3} from
+ * @param {import("@minecraft/server").Vector3} direction
+ * @param {import("@minecraft/server").Vector3} blockLocation
+ * @returns {{location: import("@minecraft/server").Vector3, normal: import("@minecraft/server").Vector3, distance: number}|undefined}
+ */
 function getBlockIntersection(from, direction, blockLocation) {
     const bounds = {
         minX: blockLocation.x,
@@ -179,7 +200,7 @@ function getBlockIntersection(from, direction, blockLocation) {
     if (exitDistance < RAY_EPSILON) return undefined
 
     const distance = Math.max(entryDistance, RAY_EPSILON)
-    const location = add(from, multiply(direction, distance))
+    const location = vector.sum(from, vector.multiplyScalar({ ...direction }, distance))
 
     return {
         location,
@@ -188,6 +209,16 @@ function getBlockIntersection(from, direction, blockLocation) {
     }
 }
 
+/**
+ * Slab intersection for one axis of the block AABB.
+ * @param {number} origin
+ * @param {number} direction
+ * @param {number} min
+ * @param {number} max
+ * @param {import("@minecraft/server").Vector3} minNormal
+ * @param {import("@minecraft/server").Vector3} maxNormal
+ * @returns {{entryDistance: number, exitDistance: number, entryNormal: import("@minecraft/server").Vector3}|undefined}
+ */
 function processAxis(origin, direction, min, max, minNormal, maxNormal) {
     if (Math.abs(direction) < 0.000001) {
         if (origin < min || origin > max) {
@@ -219,6 +250,17 @@ function processAxis(origin, direction, min, max, minNormal, maxNormal) {
     }
 }
 
+/**
+ * Finds the closest entity hit by the ray segment among dimension candidates.
+ * @param {import("@minecraft/server").Dimension} dimension
+ * @param {import("@minecraft/server").Vector3} from
+ * @param {import("@minecraft/server").Vector3} direction
+ * @param {number} maxDistance
+ * @param {import("@minecraft/server").Entity} caster
+ * @param {boolean} isFirstSegment
+ * @param {string} casterId
+ * @returns {{entity: import("@minecraft/server").Entity, location: import("@minecraft/server").Vector3, distance: number}|undefined}
+ */
 function getEntityHit(dimension, from, direction, maxDistance, caster, isFirstSegment, casterId) {
     const candidates = dimension.getEntities({
         location: from,
@@ -242,17 +284,25 @@ function getEntityHit(dimension, from, direction, maxDistance, caster, isFirstSe
     return closestHit
 }
 
+/**
+ * Casts the ray against an entity's candidate target points.
+ * @param {import("@minecraft/server").Entity} entity
+ * @param {import("@minecraft/server").Vector3} from
+ * @param {import("@minecraft/server").Vector3} direction
+ * @param {number} maxDistance
+ * @returns {{entity: import("@minecraft/server").Entity, location: import("@minecraft/server").Vector3, distance: number}|undefined}
+ */
 function getEntityRayHit(entity, from, direction, maxDistance) {
     const points = getEntityTargetPoints(entity)
     let closestHit
 
     for (const point of points) {
-        const toPoint = subtract(point, from)
-        const projection = dot(toPoint, direction)
+        const toPoint = vector.subtract(point, from)
+        const projection = vector.dot(toPoint, direction)
         if (projection < RAY_EPSILON || projection > maxDistance + RAY_EPSILON) continue
 
-        const closestPoint = add(from, multiply(direction, projection))
-        const missDistance = vectorDistance(point, closestPoint)
+        const closestPoint = vector.sum(from, vector.multiplyScalar({ ...direction }, projection))
+        const missDistance = vector.getLength(vector.subtract(point, closestPoint))
         if (missDistance > ENTITY_HIT_RADIUS) continue
 
         const hit = {
@@ -266,6 +316,11 @@ function getEntityRayHit(entity, from, direction, maxDistance) {
     return closestHit
 }
 
+/**
+ * Candidate points on an entity used for ray hit-testing (head, body, feet).
+ * @param {import("@minecraft/server").Entity} entity
+ * @returns {import("@minecraft/server").Vector3[]}
+ */
 function getEntityTargetPoints(entity) {
     const points = []
     try {
@@ -285,9 +340,11 @@ function getEntityTargetPoints(entity) {
 }
 
 /**
- * Направление удара лучом по жертве (последний сегмент path до entity).
- * Для area — сегмент из areaRayPaths, ближайший к жертве.
- * Если путь не найден — направление взгляда кастера.
+ * Impact direction of the ray on a victim (last entity path segment).
+ * For area spells picks the area segment nearest the victim; falls back to the caster's view direction.
+ * @param {{initiator?: import("@minecraft/server").Entity, isAreaSpell?: boolean, areaRayPaths?: {type: string, to: import("@minecraft/server").Vector3}[][], rayCast?: {path?: {type: string}[]}}} spellData
+ * @param {import("@minecraft/server").Entity} victim
+ * @returns {import("@minecraft/server").Vector3}
  */
 export function getRayImpactDirection(spellData, victim) {
     const caster = spellData?.initiator
@@ -308,7 +365,7 @@ export function getRayImpactDirection(spellData, victim) {
             const segment = rayPath.find(s => s.type === 'entity')
             if (!segment) continue
 
-            const dist = vectorDistance(segment.to, victimPoint)
+            const dist = vector.getLength(vector.subtract(segment.to, victimPoint))
             if (dist < bestDistance) {
                 bestDistance = dist
                 bestSegment = segment
@@ -331,13 +388,25 @@ export function getRayImpactDirection(spellData, victim) {
     return fallback()
 }
 
+/**
+ * Normalized direction of a path segment (falls back to +z if zero-length).
+ * @param {{from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3}} segment
+ * @returns {import("@minecraft/server").Vector3}
+ */
 function directionFromSegment(segment) {
-    const dir = subtract(segment.to, segment.from)
-    const normalized = normalize(dir)
-    if (length(normalized) === 0) return { x: 0, y: 0, z: 1 }
+    const dir = vector.subtract(segment.to, segment.from)
+    const normalized = vector.normalize(dir)
+    if (vector.getLength(normalized) === 0) return { x: 0, y: 0, z: 1 }
     return normalized
 }
 
+/**
+ * Whether the entity is the ray's caster (same reference, id DP, or player name).
+ * @param {import("@minecraft/server").Entity} entity
+ * @param {import("@minecraft/server").Entity} caster
+ * @param {string} casterId
+ * @returns {boolean}
+ */
 function isCasterEntity(entity, caster, casterId) {
     if (!entity || !caster) return false
     if (entity === caster) return true
@@ -350,52 +419,12 @@ function isCasterEntity(entity, caster, casterId) {
         && entity?.name === caster?.name
 }
 
+/**
+ * Reflects a direction vector off a surface normal (bounce).
+ * @param {import("@minecraft/server").Vector3} direction
+ * @param {import("@minecraft/server").Vector3} normal
+ * @returns {import("@minecraft/server").Vector3}
+ */
 function reflect(direction, normal) {
-    return normalize(subtract(direction, multiply(normal, 2 * dot(direction, normal))))
-}
-
-function normalize(vector) {
-    const vectorLength = length(vector)
-    if (vectorLength === 0) return { x: 0, y: 0, z: 0 }
-    return {
-        x: vector.x / vectorLength,
-        y: vector.y / vectorLength,
-        z: vector.z / vectorLength
-    }
-}
-
-function length(vector) {
-    return Math.sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z)
-}
-
-function vectorDistance(a, b) {
-    return length(subtract(a, b))
-}
-
-function add(a, b) {
-    return {
-        x: a.x + b.x,
-        y: a.y + b.y,
-        z: a.z + b.z
-    }
-}
-
-function subtract(a, b) {
-    return {
-        x: a.x - b.x,
-        y: a.y - b.y,
-        z: a.z - b.z
-    }
-}
-
-function multiply(vector, multiplier) {
-    return {
-        x: vector.x * multiplier,
-        y: vector.y * multiplier,
-        z: vector.z * multiplier
-    }
-}
-
-function dot(a, b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z
+    return vector.normalize(vector.subtract(direction, vector.multiplyScalar({ ...normal }, 2 * vector.dot(direction, normal))))
 }

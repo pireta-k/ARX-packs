@@ -4,8 +4,15 @@ import { system, MolangVariableMap } from "@minecraft/server"
 import { spellRegistry } from './spells/_spellRegistry';
 import { rayCast } from './rayCast';
 import { EffectStacker } from '../effectStacker';
+import { vector } from '../arxLib/3d';
+import { gDP } from '../arxLib/dp';
 
-// Создает и возвращает объект spellData, хранящий в себе всё, что может пригодиться в обработке заклинания
+/**
+ * Builds the spellData object carrying everything a spell handler may need (initiator, area flag, ray/area targets).
+ * @param {import("@minecraft/server").Player} player
+ * @param {string} runeSequence
+ * @returns {{initiator: import("@minecraft/server").Player, isAreaSpell: boolean, spellDistance?: number, rayTarget?: import("@minecraft/server").Entity, rayCast?: {path: {from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[], target?: import("@minecraft/server").Entity}, areaRayPaths: {from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[], targets: import("@minecraft/server").Entity[], singleTarget?: import("@minecraft/server").Entity}}
+ */
 export function prepareSpellData(player, runeSequence) {
     // Vars
     const spellData = {}
@@ -64,11 +71,11 @@ export function prepareSpellData(player, runeSequence) {
 }
 
 /**
- * Основная функция вызова заклинания. 
- * Напрямую вызывает заклинание, не проверяя требуемые условия
- * Управляет всей внутренней логикой заклинания
- * @param {Player} player
+ * Main spell cast entry point. Runs a spell directly without checking its required conditions.
+ * @param {import("@minecraft/server").Player} player
  * @param {string} runeSequence
+ * @param {object} [spellData] Prepared spell data; built from the rune sequence when omitted.
+ * @returns {'noSpell'|'noValidEntity'|'wrongEntityType'|'ok'}
  */
 export function castJSSpell(player, runeSequence, spellData = undefined) {
     // Получаем нужное нам заклинание из реестра
@@ -104,6 +111,11 @@ export function castJSSpell(player, runeSequence, spellData = undefined) {
 }
 
 // Create spell trace
+/**
+ * Spawns the spell's ray particle trail (area: one trail per areaRayPaths segment; single: the rayCast path).
+ * @param {{isAreaSpell: boolean, areaRayPaths?: {from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[], initiator: import("@minecraft/server").Entity, rayCast?: {path?: {from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[]}}} spellData
+ * @param {string} colorFromSpell
+ */
 function spawnRayTrail(spellData, colorFromSpell) {
     if (spellData.isAreaSpell) {
         for (const rayPath of spellData.areaRayPaths ?? []) {
@@ -118,6 +130,13 @@ function spawnRayTrail(spellData, colorFromSpell) {
     }
 }
 
+/**
+ * Emits magic-trace particles along a list of ray path segments (universal particles plus softened small ones).
+ * @param {import("@minecraft/server").Entity} initiator
+ * @param {string} colorFromSpell
+ * @param {number} [delayTicks=0.25]
+ * @param {{from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[]} [rayPath]
+ */
 function spawnParticleTrail(initiator, colorFromSpell, delayTicks = 0.25, rayPath = undefined) {
     // Setting up a particle color
     const color = hexToParticleRgb(colorFromSpell) ?? { red: 1, green: 1, blue: 1 }
@@ -134,6 +153,17 @@ function spawnParticleTrail(initiator, colorFromSpell, delayTicks = 0.25, rayPat
     }
 }
 
+/**
+ * Emits universal and small trace particles between two points, spread across delayTicks.
+ * @param {import("@minecraft/server").Entity} initiator
+ * @param {import("@minecraft/server").Vector3} p0
+ * @param {import("@minecraft/server").Vector3} p1
+ * @param {import("@minecraft/server").MolangVariableMap} universalMolang
+ * @param {import("@minecraft/server").MolangVariableMap} smallMolang
+ * @param {number} delayTicks
+ * @param {number} [delayOffset=0]
+ * @returns {number} Total ticks the segment took (universalSteps * delayTicks).
+ */
 function spawnParticleTrailSegment(initiator, p0, p1, universalMolang, smallMolang, delayTicks, delayOffset = 0) {
     const dx = p1.x - p0.x;
     const dy = p1.y - p0.y;
@@ -170,6 +200,11 @@ function spawnParticleTrailSegment(initiator, p0, p1, universalMolang, smallMola
     return universalSteps * delayTicks
 }
 
+/**
+ * Parses a '#rrggbb' hex color into normalized 0..1 rgb components.
+ * @param {string} hex
+ * @returns {{red: number, green: number, blue: number}|undefined}
+ */
 function hexToParticleRgb(hex) {
     if (hex) {
         const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -179,6 +214,12 @@ function hexToParticleRgb(hex) {
     }
 }
 
+/**
+ * Blends a color toward white by a given strength (0..1).
+ * @param {{red: number, green: number, blue: number}} color
+ * @param {number} [strength=0.5]
+ * @returns {{red: number, green: number, blue: number}}
+ */
 function softenColor(color, strength = 0.5) {
     return {
         red: color.red * strength + (1 - strength),
@@ -187,6 +228,12 @@ function softenColor(color, strength = 0.5) {
     }
 }
 
+/**
+ * Collects entities visible to the caster within spellDistance (excludes furniture/untargetable families) and their visible hit points.
+ * @param {import("@minecraft/server").Player} player
+ * @param {number} spellDistance
+ * @returns {{targets: import("@minecraft/server").Entity[], paths: {from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3, type: string}[]}}
+ */
 function getAreaTargets(player, spellDistance) {
     const targets = []
     const paths = []
@@ -200,7 +247,7 @@ function getAreaTargets(player, spellDistance) {
         if (!visiblePoint) continue
 
         targets.push(entity)
-        if (!isSamePlayer(entity, player)) {
+        if (!(entity === player || (gDP(entity, 'id') != null && gDP(entity, 'id') === gDP(player, 'id')))) {
             paths.push([{ from, to: visiblePoint, type: 'entity' }])
         }
     }
@@ -208,15 +255,23 @@ function getAreaTargets(player, spellDistance) {
     return { targets, paths }
 }
 
+/**
+ * First entity target point not occluded by a solid block along the ray from the caster.
+ * @param {import("@minecraft/server").Player} player
+ * @param {import("@minecraft/server").Entity} entity
+ * @param {import("@minecraft/server").Vector3} from
+ * @param {number} spellDistance
+ * @returns {import("@minecraft/server").Vector3|undefined}
+ */
 function getVisibleEntityPoint(player, entity, from, spellDistance) {
-    if (isSamePlayer(entity, player)) return from
+    if (entity === player || (gDP(entity, 'id') != null && gDP(entity, 'id') === gDP(player, 'id'))) return from
 
     for (const point of getEntityTargetPoints(entity)) {
-        const directionRaw = subtract(point, from)
-        const distance = length(directionRaw)
+        const directionRaw = vector.subtract(point, from)
+        const distance = vector.getLength(directionRaw)
         if (distance > spellDistance || distance === 0) continue
 
-        const direction = normalize(directionRaw)
+        const direction = vector.normalize(directionRaw)
         let blockHit
         try {
             blockHit = player.dimension.getBlockFromRay(from, direction, {
@@ -234,6 +289,11 @@ function getVisibleEntityPoint(player, entity, from, spellDistance) {
     return undefined
 }
 
+/**
+ * Candidate points on an entity used for ray hit-testing (head, body, feet).
+ * @param {import("@minecraft/server").Entity} entity
+ * @returns {import("@minecraft/server").Vector3[]}
+ */
 function getEntityTargetPoints(entity) {
     const points = []
     try {
@@ -250,30 +310,4 @@ function getEntityTargetPoints(entity) {
     }
 
     return points
-}
-
-function isSamePlayer(entity, player) {
-    return entity?.typeId === 'minecraft:player' && entity?.name === player?.name
-}
-
-function normalize(vector) {
-    const vectorLength = length(vector)
-    if (vectorLength === 0) return { x: 0, y: 0, z: 0 }
-    return {
-        x: vector.x / vectorLength,
-        y: vector.y / vectorLength,
-        z: vector.z / vectorLength
-    }
-}
-
-function length(vector) {
-    return Math.sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z)
-}
-
-function subtract(a, b) {
-    return {
-        x: a.x - b.x,
-        y: a.y - b.y,
-        z: a.z - b.z
-    }
 }
