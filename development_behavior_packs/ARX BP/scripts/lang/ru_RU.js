@@ -423,9 +423,7 @@ export const ruLocalization = {
     'weapon_skills.skill.slasher.name': 'Нагибатор',
     'weapon_skills.skill.slasher.description': '$0$% шанс пробить блокировку врага и нанести ему $1$x от вашего базового урона',
 
-    'stress.on_level_change.wrapper': '$0$ Мне $1$',
-    'stress.on_level_change.better': 'лучше',
-    'stress.on_level_change.worse': 'хуже',
+    
 
     // Skills
     'skills.levelup': 'Новый уровень',

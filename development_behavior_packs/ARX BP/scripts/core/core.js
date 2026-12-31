@@ -96,20 +96,23 @@ export const coreFramework = {
         operations: (data) => {
             for (const player of data.players) {
 
-                // Stress
-                const stressLevel = gDP(player, 'stressLevel', 0)
-                let stressMsg
-                switch (stressLevel) {
-                    case -4: stressMsg = '\uE201'.repeat(4); break
-                    case -3: stressMsg = '\uE201'.repeat(3); break
-                    case -2: stressMsg = '\uE201'.repeat(2); break
-                    case -1: stressMsg = '\uE201'; break
-                    case 4: stressMsg = '\uE200'.repeat(4); break
-                    case 3: stressMsg = '\uE200'.repeat(3); break
-                    case 2: stressMsg = '\uE200'.repeat(2); break
-                    case 1: stressMsg = '\uE200'; break
-                    default: stressMsg = ''
-                }
+                // Stress (fractional: вторая половина полосы = N полных + половинка; 4 — максимум)
+                const stressVal = gDP(player, 'stress', 0)
+                const stressNegative = stressVal < 0
+                const stressAbs = Math.abs(stressVal)
+                let stressMag
+                if (stressAbs <= 250) stressMag = 0
+                else if (stressAbs <= 500) stressMag = 0.5
+                else if (stressAbs <= 1500) stressMag = stressAbs <= 1000 ? 1 : 1.5
+                else if (stressAbs <= 2500) stressMag = stressAbs <= 2000 ? 2 : 2.5
+                else if (stressAbs <= 3500) stressMag = stressAbs <= 3000 ? 3 : 3.5
+                else stressMag = 4
+                const stressFullGlyph = stressNegative ? '\uE202' : '\uE200'
+                const stressHalfGlyph = stressNegative ? '\uE203' : '\uE201'
+                const stressFullCount = Math.floor(stressMag)
+                const stressShowHalf = stressMag % 1 !== 0 && stressFullCount < 4
+                let stressMsg = (stressFullCount > 0 ? stressFullGlyph.repeat(stressFullCount) : '')
+                    + (stressShowHalf ? stressHalfGlyph : '')
                 stressMsg = adjustTextLength(stressMsg, 12, ' ')
 
                 // Mana
@@ -121,15 +124,11 @@ export const coreFramework = {
                     const manaCurrentRaw = gDP(player, 'mp', 0)
                     const manaCurrent = manaDisplayMode === 'integers' ? Math.floor(manaCurrentRaw) : +manaCurrentRaw.toFixed(1)
 
-                    manaMsg = `\uE2FF${manaCurrent}/§w${manaMax}` // Add empty glyph to the string start to fix number parcing
+                    manaMsg = `\uE2FF${manaCurrent}/§w${manaMax}\uE10D` // Add empty glyph to the string start to fix number parcing
                 }
-                manaMsg = adjustTextLength(manaMsg, 40)
+                manaMsg = adjustTextLength(manaMsg, 30)
 
-                // Mana glyph
-                const manaGlyphMsg = manaDisplayMode === 'none' ? ' '.repeat(3) : '\uE10D'
-
-
-                const result = stressMsg + manaMsg + manaGlyphMsg
+                const result = stressMsg + manaMsg
                 player.onScreenDisplay.setTitle(result)
             }
         }
@@ -650,19 +649,6 @@ export const coreFramework = {
                     if (traitRand < traitProbability) {
                         acquireTrait(player, [2, 3, 4])
                     }
-                }
-
-                // Say to player
-                let stressLevelOld = gDP(player, 'stressLevel', 0)
-                if (stressLevelOld != stressLevel) {
-
-                    const stressLevelAbs = Math.abs(stressLevel)
-
-                    const word1 = stressLevelOld < stressLevel ? fl(player, 'stress.on_level_change.worse') : fl(player, 'stress.on_level_change.better')
-                    const icon = stressLevel > 0 ? '' : stressLevel === 0 ? '' : ''
-                    const iconRepeated = icon.repeat(stressLevelAbs != 0 ? stressLevelAbs : 1)
-
-                    new Chat.Message(player, fl(player, 'stress.on_level_change.wrapper', [iconRepeated, word1]), { type: 'thought' }).send()
                 }
 
                 // Записываем полученные переменные в DP
@@ -1463,7 +1449,6 @@ export function displayMPAndAdjacent(player) {
         const activeTarget = player.getDynamicProperty(`channel_${activeChannel}_target`)
 
         sendToActionBar(player, 'magicChannel', `§d${channelRomanNums[activeChannel - 1]} ` + fl(player, 'magic.channel'), 2)
-        sendToActionBar(player, 'MP', `${manaStr} `, 2)
     }
     // Мы держим руну
     else if (itemTags?.includes('is_rune')) {
@@ -1474,32 +1459,6 @@ export function displayMPAndAdjacent(player) {
         const activeChannel = getActiveStaffChannel(player, channels, false)
 
         sendToActionBar(player, 'magicChannel', `§d${channelRomanNums[activeChannel - 1]} ` + fl(player, 'magic.channel'), 2)
-        sendToActionBar(player, 'MP', `${manaStr} `, 2)
-    }
-    // Мы держим волшебную палочку
-    else if (itemTags?.includes('is_wand')) {
-
-        // Определяем каналы
-        let channels
-        for (const tag of itemTags) {
-            if (tag.includes('wand_channels_')) {
-                channels = parseInt(tag.slice(14))
-            }
-        }
-
-        // Не удалось определить каналы
-        if (channels === undefined) {
-            console.warn(`Не удалось считать количество каналов на палочке. Игрок ${player}, предмет ${item.typeId}`)
-            return undefined
-        }
-
-        const activeChannel = getActiveStaffChannel(player, channels, false)
-        const currentChannel = `channel_${activeChannel}_target`
-        const targetRuCurrent = player.getDynamicProperty(currentChannel) === 1 ? '§aна себя' : '§6на другого'
-        const targetRuOpposite = player.getDynamicProperty(currentChannel) === 1 ? '§6на другого' : '§aна себя'
-
-        sendToActionBar(player, 'magicChannel', `§d${channelRomanNums[activeChannel - 1]}§f канал ${targetRuCurrent}§f -> §o${targetRuOpposite}`, 2)
-        sendToActionBar(player, 'MP', `${manaStr}`, 2)
     }
     // У нас амулет гиперсинергии
     else if (checkForItem(player, "Legs", 'arx:amul_hypersynergy') || checkForItem(player, "Legs", 'arx:amul_hypersynergy_improved') || checkForItem(player, "Legs", 'arx:amul_hypersynergy_superior')) {
@@ -1513,9 +1472,5 @@ export function displayMPAndAdjacent(player) {
         const activeChannel = getActiveStaffChannel(player, channels, false)
 
         sendToActionBar(player, 'magicChannel', `§7${channelRomanNums[activeChannel - 1]} канал`, 2)
-        sendToActionBar(player, 'MP', `${manaStr}`, 2)
     }
-
-    // Выводим ману в любом случае
-    sendToActionBar(player, 'MP', `${manaStr}`, 2)
 }

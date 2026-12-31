@@ -790,9 +790,7 @@ export const enLocalization = {
     'effectStacker.basicStrength.sharp_wskill_buff': 'weapon\'s Sharp skill',
     'effectStacker.basicStrength.heavy_wskill_buff': 'weapon\'s Heavy skill',
 
-    'stress.on_level_change.wrapper': '$0$ I feel $1$',
-    'stress.on_level_change.better': 'better',
-    'stress.on_level_change.worse': 'worse',
+    
 
     'temperature.freezing': 'You\'re freezing',
     'temperature.hot': 'You\'re overheating',

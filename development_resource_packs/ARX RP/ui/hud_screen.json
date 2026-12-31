@@ -48,30 +48,8 @@
                 },
                 {
                   "binding_type": "view",
-                  "source_property_name": "(%.40s * ((#hud_title_text_string - (%.12s * #hud_title_text_string))) - '\t')",
+                  "source_property_name": "(%.30s * ((#hud_title_text_string - (%.12s * #hud_title_text_string))) - '\t')",
                   "target_property_name": "#text"
-                }
-              ],
-              "controls": [
-                {
-                  "mana_glyph": {
-                    "type": "label",
-                    "text": "#text_glyph",
-                    "offset": [-3, -10],
-                    "anchor_from": "bottom_right",
-                    "anchor_to": "bottom_right",
-                    "shadow": false,
-                    "bindings": [
-                      {
-                        "binding_name": "#hud_title_text_string"
-                      },
-                      {
-                        "binding_type": "view",
-                        "source_property_name": "(%.3s * ((#hud_title_text_string - (%.52s * #hud_title_text_string))) - '\t')",
-                        "target_property_name": "#text_glyph"
-                      }
-                    ]
-                  }
                 }
               ]
             }
