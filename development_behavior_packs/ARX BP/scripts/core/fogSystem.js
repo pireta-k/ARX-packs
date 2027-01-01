@@ -31,12 +31,30 @@ export const fogSystem = {
      * @type {FogRule[]}
      */
     rules: [
-        { fogId: 'arx:mine_fog', when: p => p.location.y < 55 },
-        { fogId: 'arx:pnv_fog', when: p => p.hasTag('electrical_engineering_available') && checkForItem(p, 'helmet', 'arx:night_vision_device') },
-        { fogId: 'arx:redglasses_fog', when: p => checkForItem(p, 'helmet', 'arx:glasses_red') },
-        { fogId: 'arx:true_demon_fog', when: p => checkForItem(p, 'Legs', 'arx:amul_demon_essence') },
-        { fogId: 'arx:overworld_night_fog', when: p => p.location.y > 54 && !isDay() && p.lightLevel < 6 },
-        { fogId: 'arx:overworld_night_bright_fog', when: p => p.location.y > 54 && !isDay() && p.lightLevel >= 6 },
+        {
+            fogId: 'arx:mine_fog',
+            when: p => p.location.y < 55
+        },
+        {
+            fogId: 'arx:pnv_fog',
+            when: p => p.hasTag('electrical_engineering_available') && checkForItem(p, 'helmet', 'arx:night_vision_device')
+        },
+        {
+            fogId: 'arx:redglasses_fog',
+            when: p => checkForItem(p, 'helmet', 'arx:glasses_red')
+        },
+        {
+            fogId: 'arx:true_demon_fog',
+            when: p => checkForItem(p, 'Legs', 'arx:amul_demon_essence')
+        },
+        {
+            fogId: 'arx:overworld_night_fog',
+            when: p => p.location.y > 54 && !isDay() && p.lightLevel < 6
+        },
+        {
+            fogId: 'arx:overworld_night_bright_fog',
+            when: p => p.location.y > 54 && !isDay() && p.lightLevel >= 6
+        },
     ],
 
     /**
@@ -62,16 +80,14 @@ export const fogSystem = {
     run(data) {
         for (const p of data.players) {
             const wanted = this.resolve(p)
-            try {
-                const fs = p.fogSettings
-                const stack = fs.getStack()
-                const tags = fs.getTags()
-                const oursIdx = stack.findIndex((id, i) => tags[i] === this.tag)
-                const oursId = oursIdx >= 0 ? stack[oursIdx] : null
-                if (oursId === wanted && (wanted === null || oursIdx === stack.length - 1)) continue
-                fs.remove(this.tag)
-                if (wanted) fs.push(wanted, this.tag)
-            } catch (e) { /* player left / restricted-execution — silent */ }
+            const fs = p.fogSettings
+            const stack = fs.getStack()
+            const tags = fs.getTags()
+            const oursIdx = stack.findIndex((id, i) => tags[i] === this.tag)
+            const oursId = oursIdx >= 0 ? stack[oursIdx] : null
+            if (oursId === wanted && (wanted === null || oursIdx === stack.length - 1)) continue
+            fs.remove(this.tag)
+            if (wanted) fs.push(wanted, this.tag)
         }
     },
 }
