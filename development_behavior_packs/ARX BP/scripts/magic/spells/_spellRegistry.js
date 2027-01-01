@@ -680,7 +680,7 @@ export let spellRegistry = {
         color: '#1e61e5',
         description: 'заклинание снятия туманов на 1 мин',
         onlyOnPlayers: true,
-        handler: (entity) => { setScore(entity, 'no_fog', 60) }
+        handler: (entity) => { sDP(entity, 'no_fog', 60) }
     },
 
     // Blindness spells

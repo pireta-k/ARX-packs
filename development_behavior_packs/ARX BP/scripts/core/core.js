@@ -34,6 +34,7 @@ import { WeaponSkillsSystem } from "../items/weaponSkills"
 import { Knockout } from "../knockout"
 import { random } from "../arxLib/random"
 import { adjustTextLength } from "../arxLib/converters"
+import { fogSystem } from "./fogSystem"
 
 /** TO-DO
 OPTIONAL overclock: {    <- If this key exists, can overclock, else cannot 
@@ -677,59 +678,11 @@ export const coreFramework = {
             }
         }
     },
-    // Fogs
+    // Fogs (delegated to core/fogSystem: rules + native tag-scoped stack logic live there)
     fogs: {
-        condition: () => gDP(world, 'enableFogs') !== false,
-        tickSpeed: 20,
-        operations: (data) => {
-            for (const player of data.players) {
-                // Уменьшение no_fog
-                if (getScore(player, "no_fog") > 0) {
-                    player.runCommand('scoreboard players add @s no_fog -1')
-                }
-
-                // Снятие туманов
-                player.runCommand(`fog @s remove "redglasses_fog"`)
-                player.runCommand(`fog @s remove "night_vision_device_fog"`)
-                player.runCommand(`fog @s remove "default"`)
-                player.runCommand(`fog @s remove "night"`)
-                player.runCommand(`fog @s remove "nightbright"`)
-                player.runCommand(`fog @s remove "true_demon"`)
-                player.runCommand(`fog @s remove "mines"`)
-
-                //Установка туманов
-                // Если у игрока сняты туманы 
-                if (getScore(player, 'no_fog') > 0) {
-                    player.runCommand(`fog @s push minecraft:fog_default "default"`)
-                }
-                // Шахты
-                else if (player.location.y < 55) {
-                    player.runCommand(`fog @s push arx:mine_fog "mines"`)
-                }
-
-                // Прибор ночного зрения
-                else if (player.hasTag('electrical_engineering_available') && checkForItem(player, 'helmet', 'arx:night_vision_device')) {
-                    player.runCommand(`fog @s push arx:pnv_fog "night_vision_device_fog"`)
-                }
-                // Очки
-                else if (checkForItem(player, 'helmet', 'arx:glasses_red')) {
-                    player.runCommand(`fog @s push arx:redglasses_fog "redglasses_fog"`)
-                }
-                // Амулет тера крысы
-                else if (checkForItem(player, 'Legs', 'arx:amul_demon_essence')) {
-                    player.runCommand(`fog @s push arx:true_demon_fog "true_demon"`)
-                }
-
-                // Поверхность, ночь (рядом с источником света)
-                else if (player.location.y > 54 && !isDay() && player.lightLevel < 6) {
-                    player.runCommand(`fog @s push arx:overworld_night_fog "night"`)
-                }
-                // Поверхность, ночь (далеко от источника света)
-                else if (player.location.y > 54 && !isDay() && player.lightLevel >= 6) {
-                    player.runCommand(`fog @s push arx:overworld_night_bright_fog "nightbright"`)
-                }
-            }
-        }
+        condition: () => fogSystem.condition(),
+        tickSpeed: fogSystem.tickSpeed,
+        operations: (data) => fogSystem.run(data)
     },
     // Temperature
     temperature: {
@@ -1370,6 +1323,7 @@ world.afterEvents.worldLoad.subscribe(async () => {
 const dynamicPropertiesToDecrease = {
     'noRainFog': undefined,
     'noNightFog': undefined,
+    'no_fog': undefined,
     'statsBonusByFiolix': undefined,
     'scrollOfHealingCD': (p) => new Chat.Message(p, fl(p, 'on_dp_reach_0.healing_scroll'), { type: 'thought' }).send(),
     'autoHPRegenCD': undefined,
